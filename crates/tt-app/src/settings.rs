@@ -286,6 +286,8 @@ fn app_language(prefs: &Preferences) -> Lang {
 pub struct Settings {
     pub window: SettingsWindow,
     pub(crate) autostart: Option<Autostart>,
+    /// The look and language when the dialog opened, which Cancel puts back.
+    pub(crate) before: (Look, Lang),
     /// The backups listed on the backup tab, by row.
     pub(crate) backups: Vec<tt_store::backup::BackupInfo>,
 }
@@ -309,8 +311,15 @@ impl App {
             self.forms.settings = Some(Settings {
                 window,
                 autostart: autostart.ok(),
+                before: (self.look, self.lang),
                 backups: Vec::new(),
             });
+        }
+        let before = (self.look, self.lang);
+        if let Some(settings) = &mut self.forms.settings
+            && !settings.window.window().is_visible()
+        {
+            settings.before = before;
         }
         self.fill_settings();
         if let Some(settings) = &self.forms.settings {
@@ -387,8 +396,8 @@ impl App {
             Msg::Save => self.save_settings(),
             Msg::Cancel => {
                 let _ = window.hide();
-                let prefs = self.prefs.clone();
-                self.restyle(Look::from_prefs(&prefs), app_language(&prefs));
+                let (look, lang) = settings.before;
+                self.restyle(look, lang);
             }
         }
     }

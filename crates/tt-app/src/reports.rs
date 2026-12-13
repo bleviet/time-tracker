@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use chrono::{DateTime, Datelike, Months, NaiveDate, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
-use slint::{CloseRequestResponse, ComponentHandle, ModelRc, VecModel};
+use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, VecModel};
 use tt_core::calendar::Calendar;
 use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::model::{Preferences, Task, TimeEntry, names_match};
@@ -435,6 +435,12 @@ impl App {
             Msg::ToggleTask(row, excluded) => {
                 if let Some(name) = reports.listed.get(row) {
                     reports.form.set_excluded(&name.clone(), excluded);
+                    // A click already shows it; this keeps the model in step for scripts.
+                    let model = reports.window.get_tasks();
+                    if let Some(mut task) = model.row_data(row) {
+                        task.excluded = excluded;
+                        model.set_row_data(row, task);
+                    }
                 }
             }
             Msg::Generate => self.choose_report_file(),
