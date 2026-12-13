@@ -6,4 +6,5 @@ pub mod commands;
 pub mod config;
 pub mod day;
 pub mod suggest;
+pub mod tray;
 pub mod view;
