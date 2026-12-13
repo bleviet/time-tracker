@@ -1,8 +1,9 @@
 //! The time tracker desktop app: tray icon, floating timer window, interruption dialog.
 //!
-//! Startup order, fastest visible feedback first: single-instance lock, preferences (for the
-//! language), tray icon, then the database and the timer's startup steps, then the timer
-//! window and the Slint event loop. Slint runs only its software renderer.
+//! Startup order, fastest visible feedback first: single-instance lock, the first start's
+//! import of the Python app's data ([`first_run`]), preferences (for the language), tray
+//! icon, then the database and the timer's startup steps, then the timer window and the Slint
+//! event loop. Slint runs only its software renderer.
 //!
 //! Layout for the windows that follow: each window gets a module under `src/` and a `.slint`
 //! file under `ui/` exported from `ui/app.slint`; its command turns on in
@@ -17,6 +18,7 @@ pub mod config;
 pub mod day;
 #[cfg(feature = "dev-hooks")]
 mod dev;
+pub mod first_run;
 pub mod forms;
 pub mod history;
 pub mod platform;
@@ -34,6 +36,7 @@ use std::sync::Arc;
 
 use slint::ComponentHandle;
 use tt_core::i18n::{Lang, tr};
+use tt_core::model::LanguagePref;
 use tt_core::timer::TimerRules;
 use tt_os::lock::LockKind;
 use tt_os::{InstanceError, InstanceGuard};
@@ -62,15 +65,21 @@ pub fn run(options: Options) -> ExitCode {
             None
         }
     };
+    let first_run = match first_run::prepare(&paths) {
+        Ok(imported) => imported,
+        Err(e) => {
+            let lang = config::language(LanguagePref::Auto, sys_locale::get_locale().as_deref());
+            return fail(lang, &first_run::failed_text(&e, lang));
+        }
+    };
     let mut startup_errors = Vec::new();
-    let loaded = prefs::import_python(&paths.preferences(), &paths.python().settings_yaml)
-        .unwrap_or_else(|e| {
-            startup_errors.push(format!("{}: {e}", paths.preferences().display()));
-            prefs::Loaded {
-                prefs: Default::default(),
-                notices: Vec::new(),
-            }
-        });
+    let loaded = prefs::load(&paths.preferences()).unwrap_or_else(|e| {
+        startup_errors.push(format!("{}: {e}", paths.preferences().display()));
+        prefs::Loaded {
+            prefs: Default::default(),
+            notices: Vec::new(),
+        }
+    });
     let lang = config::language(loaded.prefs.language, sys_locale::get_locale().as_deref());
     marks.mark("prefs");
 
@@ -120,6 +129,7 @@ pub fn run(options: Options) -> ExitCode {
         clock,
         tray,
         paths,
+        first_run,
     }) {
         Ok(app) => app,
         Err(e) => {

@@ -303,6 +303,7 @@ fn start(seed: &Path, lang: Lang, theme: Theme, scale: f64) -> Result<(), Error>
         zone,
         clock,
         tray: tt_app::tray::Tray::none(),
+        first_run: None,
         paths: tt_os::DataPaths {
             data_dir: dir.join(format!("{}-{theme:?}", lang.code())),
             config_dir: dir.join(format!("{}-{theme:?}", lang.code())),

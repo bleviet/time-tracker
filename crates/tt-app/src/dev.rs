@@ -21,6 +21,7 @@
 //! | `task create\|archive\|restore <name>` | the task window's New and Save, or Archive and Restore |
 //! | `backup create` / `backup restore <file>` / `backup scheduled` | Backup Now, Restore from a file, the scheduled check |
 //! | `confirm yes` / `confirm no` | answers the open question |
+//! | `message ok` | closes the message dialog |
 
 use std::fs;
 use std::path::PathBuf;
@@ -94,6 +95,7 @@ pub fn run(app: &mut App, line: &str) {
         "task" => app.dev_task(rest),
         "backup" => app.dev_backup(rest),
         "confirm" => app.handle(Msg::Confirm(rest == "yes")),
+        "message" => app.handle(Msg::MessageClosed),
         "history" => crate::history::dev::run(app, rest),
         "state" => {}
         _ => eprintln!("dev: unknown command {line:?}"),

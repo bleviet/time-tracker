@@ -7,6 +7,7 @@
 //! dialog; nothing here panics on I/O.
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
@@ -14,7 +15,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use chrono_tz::Tz;
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tt_core::i18n::{Lang, tr};
-use tt_core::model::{Preferences, PrefsNotice};
+use tt_core::model::{Preferences, PrefsNotice, TaskId, TaskKind};
 use tt_core::timer::{Away, Effect, Event, State, Timer};
 use tt_os::DataPaths;
 use tt_store::Store;
@@ -22,6 +23,7 @@ use tt_store::Store;
 use crate::commands::{self, Command, MenuEntry};
 use crate::config::Look;
 use crate::day::Day;
+use crate::first_run::{Imported, KindQuestion};
 use crate::forms::Forms;
 use crate::history::{self, History};
 use crate::suggest::suggestions;
@@ -63,6 +65,11 @@ pub enum Msg {
     /// The answer to a question of [`Forms`].
     Confirm(bool),
     History(history::Msg),
+    /// Yes to a first start's question whether a task is of `kind`.
+    SetKind {
+        task: TaskId,
+        kind: TaskKind,
+    },
 }
 
 impl From<TrayEvent> for Msg {
@@ -167,6 +174,8 @@ pub struct Setup {
     pub clock: Clock,
     pub tray: Tray,
     pub paths: DataPaths,
+    /// What the first start copied from the Python app.
+    pub first_run: Option<Imported>,
 }
 
 pub struct App {
@@ -191,6 +200,8 @@ pub struct App {
     pub(crate) paths: DataPaths,
     pub(crate) forms: Forms,
     pub(crate) history: History,
+    /// First-start questions not asked yet.
+    pub(crate) pending_kinds: VecDeque<KindQuestion>,
     _ticker: slint::Timer,
     #[cfg(feature = "dev-hooks")]
     pub(crate) dev: crate::dev::Hooks,
@@ -209,6 +220,7 @@ impl App {
             clock,
             tray,
             paths,
+            first_run,
         } = setup;
         let look = Look::from_prefs(&prefs);
         let window = ui::tool_window(TimerWindow::new)?;
@@ -240,6 +252,7 @@ impl App {
             paths,
             forms: Forms::default(),
             history: History::default(),
+            pending_kinds: VecDeque::new(),
             _ticker: ticker,
             #[cfg(feature = "dev-hooks")]
             dev: crate::dev::Hooks::from_env(),
@@ -257,6 +270,9 @@ impl App {
                 body: body.join("\n"),
                 warning: true,
             });
+        }
+        if let Some(imported) = first_run {
+            app.welcome(imported);
         }
         app.render();
         Ok(app)
@@ -351,6 +367,7 @@ impl App {
                     let _ = dialog.hide();
                 }
                 self.message_lines.clear();
+                self.ask_next_kind();
             }
             Msg::TrayActivated => self.show_timer(),
             Msg::TimerClosed if self.prefs.minimize_to_tray => self.hide_timer(),
@@ -364,8 +381,10 @@ impl App {
                 if let Some(msg) = self.forms.confirm.answer(yes) {
                     self.handle(msg);
                 }
+                self.ask_next_kind();
             }
             Msg::History(msg) => self.history_msg(msg, now),
+            Msg::SetKind { task, kind } => self.set_kind(task, kind),
         }
         self.render();
     }
@@ -687,6 +706,12 @@ impl App {
         );
         let _ = dialog.show();
         ui::raise(dialog.window());
+    }
+
+    pub(crate) fn message_open(&self) -> bool {
+        self.messages
+            .as_ref()
+            .is_some_and(|d| d.window().is_visible())
     }
 
     /// The restore question (`question`) or the message dialog, created on first use.
