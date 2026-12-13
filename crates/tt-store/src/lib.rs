@@ -5,6 +5,7 @@
 
 mod accountings;
 pub mod backup;
+mod changes;
 mod entries;
 pub mod prefs;
 mod schema;

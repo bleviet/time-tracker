@@ -112,6 +112,29 @@ impl Entries<'_> {
         Ok(self.get(id)?.expect("the row was just inserted"))
     }
 
+    /// Inserts `entry` exactly as it was, id included, as an undo puts back a deleted entry.
+    /// Fails when an entry with that id exists.
+    pub fn restore(&self, entry: &TimeEntry) -> Result<()> {
+        self.conn
+            .prepare_cached(
+                "INSERT INTO time_entries (id, task_id, start_utc, end_utc, duration_seconds, \
+                 interruption, notes, created_utc, heartbeat_utc) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            )?
+            .execute(params![
+                entry.id.0,
+                entry.task_id.0,
+                Instant(entry.start),
+                entry.end.map(Instant),
+                entry.duration_seconds,
+                Interrupt(entry.interruption),
+                entry.notes,
+                Instant(entry.created_at),
+                entry.heartbeat_at.map(Instant),
+            ])?;
+        Ok(())
+    }
+
     /// Writes every field of `entry` except `created_at`.
     pub fn update(&self, entry: &TimeEntry) -> Result<()> {
         let changed = self
