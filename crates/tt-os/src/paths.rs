@@ -104,7 +104,7 @@ impl DataPaths {
         self.config_dir.join("report_settings.yaml")
     }
 
-    /// Lock file for the single-instance guard. New in the Rust app.
+    /// Lock file for [`crate::InstanceGuard`]. New in the Rust app.
     pub fn instance_lock(&self) -> PathBuf {
         self.data_dir.join("timetracker.lock")
     }
