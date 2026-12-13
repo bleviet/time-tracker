@@ -11,6 +11,7 @@ mod fixture;
 mod i18n;
 mod run;
 pub mod sqlite;
+pub mod xlsx;
 
 pub use check::{Check, Mismatch, Rule};
 pub use fixture::{Fixture, Golden, Origin};

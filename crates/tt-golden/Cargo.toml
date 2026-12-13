@@ -8,12 +8,17 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+roxmltree = "0.21"
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 similar = "3"
 toml = "1"
 tt-core.workspace = true
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[dev-dependencies]
+rust_xlsxwriter.workspace = true
 
 [[test]]
 name = "golden"
