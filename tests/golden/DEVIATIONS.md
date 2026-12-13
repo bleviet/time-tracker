@@ -74,6 +74,19 @@ A v1 file holds only what the Python export wrote, so a v1 restore cannot bring 
 
 `python3 tests/golden/derive_backup_overlays.py` computes the `backup/` overlay files from these rules with Python's `json`, `sqlite3`, and `zoneinfo`. `--check` reports a committed file that differs. `restore_into_seed.json` records two restores into the seed database: the Python v1 file, and the v2 file of the seed itself, which brings back every row.
 
+## Counting time per day
+
+PR 6 adds `tt_core::days`, the one function that decides which local calendar day each tracked second belongs to. The history window, the timer's daily total (PR 5), and the reports (PR 7) all count through it.
+
+| Rule | Why |
+|---|---|
+| An entry counts on every local day it touches, cut at local midnight in the user's zone. | Quirk 10. ArbZG counts per calendar day. |
+| A running entry counts from its start up to now. Its stored `duration_seconds` is a stale save and is not read. | Quirk 12. |
+| Entries of archived tasks count like any other. | Quirk 1. |
+| Day boundaries and each part's share come from UTC instants, so a DST day has 23 or 25 hours. | Quirk 15. |
+| A closed entry counts its recorded `duration_seconds`, even when that differs from end minus start: a lock the Python app dropped (quirk 13, 2026-03-27 in the seed) or a Python DST night (7200 s for one real hour on 2026-03-29). Across midnight, the recorded seconds are spread over the days in proportion to the real time spent on each. Part *i* gets `floor(recorded × elapsed_i / span) − floor(recorded × elapsed_(i−1) / span)`, where `elapsed_i` is the real time from the entry's start to the end of part *i*. The parts are whole seconds and add up to the recorded duration exactly. | A day total never invents or loses recorded time, and nothing is known about when within the entry a dropped lock happened. Schema v2 keeps stored durations as recorded. |
+| An entry whose end is not after its start puts its recorded seconds on its start day. A negative recorded duration counts as 0. | Bad rows must not break a day view. |
+
 ## Decisions
 
 | # | Quirk | Decision | Lands in PR | Overlay files |
