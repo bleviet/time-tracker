@@ -61,3 +61,27 @@ tempfile = "3"
 [package.metadata.wix]
 include = ["packaging/windows/main.wxs"]
 
+# Debian package: `cargo deb -p tt-app`, see packaging/linux/build.sh. Winit opens the display
+# and keyboard libraries at run time, so dpkg-shlibdeps ($auto) cannot see them: listed by hand.
+[package.metadata.deb]
+name = "timetracker"
+maintainer = "Le Viet Bach <bleviet@gmail.com>"
+copyright = "2026 bleviet"
+license-file = ["../../LICENSE", "0"]
+extended-description = "Tracks working time from the tray: start a task, see the timer, get asked about time away from the locked screen, and report the week."
+section = "utils"
+priority = "optional"
+depends = "$auto, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libx11-xcb1, libxcursor1, libxi6"
+assets = [
+  ["target/release/tt-app", "usr/bin/", "755"],
+  ["../../packaging/linux/io.github.bleviet.timetracker.desktop", "usr/share/applications/", "644"],
+  ["../../packaging/icons/linux/16x16.png", "usr/share/icons/hicolor/16x16/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/22x22.png", "usr/share/icons/hicolor/22x22/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/24x24.png", "usr/share/icons/hicolor/24x24/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/32x32.png", "usr/share/icons/hicolor/32x32/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/48x48.png", "usr/share/icons/hicolor/48x48/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/64x64.png", "usr/share/icons/hicolor/64x64/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/128x128.png", "usr/share/icons/hicolor/128x128/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/256x256.png", "usr/share/icons/hicolor/256x256/apps/io.github.bleviet.timetracker.png", "644"],
+  ["../../packaging/icons/linux/512x512.png", "usr/share/icons/hicolor/512x512/apps/io.github.bleviet.timetracker.png", "644"],
+]

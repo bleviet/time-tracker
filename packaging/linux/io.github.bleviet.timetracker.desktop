@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Time Tracker
+Comment=Track working time from the tray
+Exec=tt-app
+Icon=io.github.bleviet.timetracker
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=time;tracking;timesheet;
+StartupNotify=false
