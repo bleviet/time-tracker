@@ -7,8 +7,8 @@ use crate::calendar::is_weekend;
 use crate::days::{day_bounds, segments};
 use crate::i18n::{Lang, tr, tr_args};
 use crate::model::{
-    ChangeSet, EntryDraft, NewTask, Task, TaskChoice, TaskId, TaskKind, TimeEntry, local_to_utc,
-    names_match,
+    ChangeSet, EntryDraft, EntryEdit, EntryId, NewTask, Task, TaskChoice, TaskId, TaskKind,
+    TimeEntry, local_to_utc, names_match,
 };
 
 /// What a history command decided.
@@ -26,15 +26,40 @@ pub enum Outcome {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Plan {
     pub changes: ChangeSet,
-    /// What puts the day back as it was, for Ctrl+Z.
-    pub undo: Option<UndoRecord>,
+    /// The undo record without the ids of the entries the change creates.
+    undo: UndoRecord,
 }
 
-/// The day's entries before a change, to put back on undo.
+impl Plan {
+    /// What reverses this plan, for Ctrl+Z, once the store applied it and returned the
+    /// entries it created.
+    pub fn undo_record(&self, created: &[TimeEntry]) -> UndoRecord {
+        UndoRecord {
+            created: created.iter().map(|e| e.id).collect(),
+            ..self.undo.clone()
+        }
+    }
+}
+
+/// What one change did, so [`undo`] can reverse it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UndoRecord {
+    /// The day the change was made on.
     pub date: NaiveDate,
+    /// The entries the change deleted or edited, as they were before.
     pub before: Vec<TimeEntry>,
+    /// The entries the change created.
+    pub created: Vec<EntryId>,
+}
+
+impl UndoRecord {
+    fn of(date: NaiveDate, before: Vec<TimeEntry>) -> UndoRecord {
+        UndoRecord {
+            date,
+            before,
+            created: Vec::new(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,6 +81,9 @@ pub enum Question {
     ClearStatus {
         date: NaiveDate,
         status: DayStatus,
+    },
+    DeleteEntry {
+        entry: EntryId,
     },
 }
 
@@ -138,6 +166,10 @@ impl Question {
                     ],
                 ),
             ),
+            Question::DeleteEntry { .. } => (
+                tr(lang, "action.delete"),
+                tr(lang, "history.delete_confirm").to_owned(),
+            ),
         };
         Prompt {
             kind: PromptKind::Question,
@@ -215,11 +247,34 @@ impl ManualEntry {
         entries: &[TimeEntry],
         confirmed: &[Question],
     ) -> Outcome {
-        let calendar = &ctx.rules.calendar;
-        if calendar.is_holiday(self.date) || self.date.weekday() == Weekday::Sun {
-            return Outcome::Refused(Refusal::WorkOnDayOff {
-                holiday: calendar.holiday_name(self.date, ctx.lang),
-            });
+        self.plan(None, ctx, tasks, entries, confirmed)
+    }
+
+    /// Checks these values for `entry` as [`ManualEntry::decide`] checks a new entry, with
+    /// `entry` itself left out of the overlap check, and plans the change in place. `entries`
+    /// must hold every entry that touches the new date. A running entry ends here, so stop
+    /// the timer first.
+    pub fn decide_edit(
+        &self,
+        entry: &TimeEntry,
+        ctx: &HistoryContext,
+        tasks: &[Task],
+        entries: &[TimeEntry],
+        confirmed: &[Question],
+    ) -> Outcome {
+        self.plan(Some(entry), ctx, tasks, entries, confirmed)
+    }
+
+    fn plan(
+        &self,
+        editing: Option<&TimeEntry>,
+        ctx: &HistoryContext,
+        tasks: &[Task],
+        entries: &[TimeEntry],
+        confirmed: &[Question],
+    ) -> Outcome {
+        if let Some(refusal) = refuse_work_on(self.date, ctx) {
+            return Outcome::Refused(refusal);
         }
         if self.start >= self.end {
             return Outcome::Refused(Refusal::EndNotAfterStart);
@@ -236,6 +291,7 @@ impl ManualEntry {
         // A running entry lasts until further notice.
         if entries
             .iter()
+            .filter(|e| editing.is_none_or(|old| old.id != e.id))
             .any(|e| e.start < end && e.end.is_none_or(|e_end| e_end > start))
         {
             return Outcome::Refused(Refusal::Overlap);
@@ -262,22 +318,70 @@ impl ManualEntry {
                 TaskChoice::Create(NewTask::new(name, ctx.now))
             }
         };
-        Outcome::Apply(Plan {
-            changes: ChangeSet {
-                create_entries: vec![EntryDraft {
-                    task,
-                    start,
-                    end,
-                    // A time skipped by the spring DST switch can put the end first.
-                    duration_seconds: (end - start).num_seconds().max(0),
-                    notes: Some(self.notes.clone()),
-                    created_at: ctx.now,
-                }],
-                ..ChangeSet::default()
+        // A time skipped by the spring DST switch can put the end first.
+        let duration_seconds = (end - start).num_seconds().max(0);
+        let notes = Some(self.notes.clone());
+        Outcome::Apply(match editing {
+            None => Plan {
+                changes: ChangeSet {
+                    create_entries: vec![EntryDraft {
+                        task,
+                        start,
+                        end,
+                        duration_seconds,
+                        notes,
+                        created_at: ctx.now,
+                    }],
+                    ..ChangeSet::default()
+                },
+                undo: UndoRecord::of(self.date, Vec::new()),
             },
-            undo: None,
+            Some(old) => Plan {
+                changes: ChangeSet {
+                    edit_entries: vec![EntryEdit {
+                        id: old.id,
+                        task,
+                        start,
+                        end,
+                        duration_seconds,
+                        notes,
+                    }],
+                    ..ChangeSet::default()
+                },
+                undo: UndoRecord::of(local_date(old, ctx), vec![old.clone()]),
+            },
         })
     }
+}
+
+/// Why no work can be booked on `date`, if it is a holiday or a Sunday: the first check of a
+/// manual entry, which the window also makes before it opens the dialog.
+pub fn refuse_work_on(date: NaiveDate, ctx: &HistoryContext) -> Option<Refusal> {
+    let calendar = &ctx.rules.calendar;
+    (calendar.is_holiday(date) || date.weekday() == Weekday::Sun).then(|| Refusal::WorkOnDayOff {
+        holiday: calendar.holiday_name(date, ctx.lang),
+    })
+}
+
+/// Deletes `entry` from the day's table, after asking: the whole entry, both parts of one
+/// across midnight. Stop the timer first when it runs, so the undo puts back a closed entry.
+pub fn delete_entry(entry: &TimeEntry, ctx: &HistoryContext, confirmed: &[Question]) -> Outcome {
+    let question = Question::DeleteEntry { entry: entry.id };
+    if !confirmed.contains(&question) {
+        return Outcome::Ask(question);
+    }
+    Outcome::Apply(Plan {
+        changes: ChangeSet {
+            delete_entries: vec![entry.id],
+            ..ChangeSet::default()
+        },
+        undo: UndoRecord::of(local_date(entry, ctx), vec![entry.clone()]),
+    })
+}
+
+/// The local date an entry starts on.
+fn local_date(entry: &TimeEntry, ctx: &HistoryContext) -> NaiveDate {
+    entry.start.with_timezone(&ctx.zone).date_naive()
 }
 
 enum Found<'t> {
@@ -297,7 +401,7 @@ fn find_task<'t>(tasks: &'t [Task], matches: impl Fn(&Task) -> bool) -> Found<'t
     }
 }
 
-/// The closed entries that lie wholly on `date`. Day status changes and undo replace these.
+/// The closed entries that lie wholly on `date`. Day status changes replace these.
 /// An entry across midnight, or one still running, stays: part of it belongs elsewhere.
 fn entries_within(date: NaiveDate, ctx: &HistoryContext, entries: &[TimeEntry]) -> Vec<TimeEntry> {
     let (day_start, day_end) = day_bounds(date, ctx.zone);
@@ -388,26 +492,25 @@ pub fn cycle_day_status(
     Outcome::Apply(Plan {
         changes: ChangeSet {
             delete_entries: within.iter().map(|e| e.id).collect(),
-            restore_entries: Vec::new(),
             create_entries,
+            ..ChangeSet::default()
         },
-        undo: Some(UndoRecord {
-            date,
-            before: within,
-        }),
+        undo: UndoRecord::of(date, within),
     })
 }
 
-/// Puts the day of `record` back as it was: deletes what lies wholly on the day now and
-/// restores the old entries with their ids. Applying it twice gives the same rows.
-/// `entries` must hold every entry that touches the day.
-pub fn undo(record: &UndoRecord, ctx: &HistoryContext, entries: &[TimeEntry]) -> ChangeSet {
+/// Reverses the change of `record`: deletes the entries it created and puts back the ones it
+/// deleted or edited, with their ids and every column. Entries the timer or a later change
+/// wrote stay. Applying it twice gives the same rows.
+pub fn undo(record: &UndoRecord) -> ChangeSet {
     ChangeSet {
-        delete_entries: entries_within(record.date, ctx, entries)
+        delete_entries: record
+            .created
             .iter()
-            .map(|e| e.id)
+            .copied()
+            .chain(record.before.iter().map(|e| e.id))
             .collect(),
         restore_entries: record.before.clone(),
-        create_entries: Vec::new(),
+        ..ChangeSet::default()
     }
 }

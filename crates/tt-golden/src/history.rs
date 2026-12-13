@@ -86,9 +86,7 @@ fn day_status_steps(check: &mut Check) {
                 }
                 "undo" => {
                     let record = undo_stack.pop().expect("a change to undo");
-                    let entries = entries_on(&seed.store, record.date, &seed.context);
-                    let changes = undo(&record, &seed.context, &entries);
-                    seed.store.apply(&changes).expect("undo applies");
+                    seed.store.apply(&undo(&record)).expect("undo applies");
                     (Vec::new(), record.date)
                 }
                 other => panic!("unknown action {other}"),
@@ -142,8 +140,8 @@ fn run(
                 confirmed.push(question);
             }
             Outcome::Apply(plan) => {
-                seed.store.apply(&plan.changes).expect("changes apply");
-                return (messages, plan.undo);
+                let created = seed.store.apply(&plan.changes).expect("changes apply");
+                return (messages, Some(plan.undo_record(&created)));
             }
         }
     }

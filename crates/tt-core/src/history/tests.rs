@@ -8,7 +8,8 @@ use super::*;
 use crate::calendar::{Calendar, State};
 use crate::i18n::Lang;
 use crate::model::{
-    ChangeSet, EntryId, Interruption, Task, TaskChoice, TaskId, TaskKind, TimeEntry, local_to_utc,
+    ChangeSet, EntryEdit, EntryId, Interruption, Task, TaskChoice, TaskId, TaskKind, TimeEntry,
+    local_to_utc,
 };
 use crate::regulations::WorkRules;
 
@@ -152,7 +153,7 @@ fn the_cycle_leaves_entries_that_cross_midnight() {
         panic!("expected a plan");
     };
     assert_eq!(plan.changes.delete_entries, [EntryId(16)]);
-    assert_eq!(plan.undo.unwrap().before, [entries[1].clone()]);
+    assert_eq!(plan.undo_record(&[]).before, [entries[1].clone()]);
 }
 
 #[test]
@@ -213,19 +214,165 @@ fn the_cycle_restores_an_archived_vacation_task_or_creates_one_in_the_language()
 }
 
 #[test]
-fn undo_puts_the_day_back_and_twice_gives_the_same_rows() {
-    let record = UndoRecord {
+fn undo_deletes_what_the_change_created_and_puts_back_what_it_removed() {
+    let tasks = [
+        task(1, "Dev", TaskKind::Work, false),
+        task(8, "Vacation", TaskKind::Vacation, false),
+    ];
+    let work = entry(25, 1, "2026-03-12 08:00", Some("2026-03-12 12:00"));
+    let question = Question::ReplaceWork {
         date: date("2026-03-12"),
-        before: vec![entry(25, 1, "2026-03-12 08:00", Some("2026-03-12 12:00"))],
+        status: DayStatus::Vacation,
     };
-    let after_cycle = [entry(114, 8, "2026-03-12 09:00", Some("2026-03-12 16:30"))];
-    let first = undo(&record, &ctx(Lang::En), &after_cycle);
-    assert_eq!(first.delete_entries, [EntryId(114)]);
-    assert_eq!(first.restore_entries, record.before);
-    // Run again on the rows the first undo left: it deletes and restores the same entry.
-    let second = undo(&record, &ctx(Lang::En), &record.before);
-    assert_eq!(second.delete_entries, [EntryId(25)]);
-    assert_eq!(second.restore_entries, record.before);
+    let Outcome::Apply(plan) = cycle_day_status(
+        date("2026-03-12"),
+        &ctx(Lang::En),
+        &tasks,
+        std::slice::from_ref(&work),
+        &[question],
+    ) else {
+        panic!("expected a plan");
+    };
+    let vacation = entry(114, 8, "2026-03-12 09:00", Some("2026-03-12 16:30"));
+    let record = plan.undo_record(std::slice::from_ref(&vacation));
+    assert_eq!(record.date, date("2026-03-12"));
+    let changes = undo(&record);
+    // The entry it created goes; the one it deleted comes back, also when it is still there
+    // because the undo ran before, so a second run gives the same rows.
+    assert_eq!(changes.delete_entries, [EntryId(114), EntryId(25)]);
+    assert_eq!(changes.restore_entries, [work]);
+    assert!(changes.create_entries.is_empty() && changes.edit_entries.is_empty());
+}
+
+#[test]
+fn an_edit_is_checked_like_a_new_entry_but_may_overlap_its_old_self() {
+    let tasks = [
+        task(1, "Dev", TaskKind::Work, false),
+        task(6, "Old Migration", TaskKind::Work, true),
+    ];
+    let mut old = entry(30, 1, "2026-03-13 08:00", Some("2026-03-13 10:00"));
+    old.interruption = Interruption::Handled;
+    let next = entry(31, 1, "2026-03-13 10:00", Some("2026-03-13 12:00"));
+    let entries = [old.clone(), next];
+    let edit = |day: &str, name: &str, start: &str, end: &str| {
+        manual(day, name, start, end).decide_edit(&old, &ctx(Lang::En), &tasks, &entries, &[])
+    };
+
+    let Outcome::Apply(plan) = edit("2026-03-13", "dev", "08:30", "10:00") else {
+        panic!("an edit inside its own old time applies");
+    };
+    assert_eq!(
+        plan.changes.edit_entries,
+        [EntryEdit {
+            id: EntryId(30),
+            task: TaskChoice::Existing(TaskId(1)),
+            start: at("2026-03-13 08:30"),
+            end: at("2026-03-13 10:00"),
+            duration_seconds: 5_400,
+            notes: Some(String::new()),
+        }]
+    );
+    assert!(plan.changes.create_entries.is_empty() && plan.changes.delete_entries.is_empty());
+    let record = plan.undo_record(&[]);
+    assert_eq!(
+        (record.date, record.before),
+        (date("2026-03-13"), vec![old.clone()])
+    );
+
+    assert_eq!(
+        edit("2026-03-13", "Dev", "08:30", "10:30"),
+        Outcome::Refused(Refusal::Overlap)
+    );
+    assert_eq!(
+        edit("2026-03-15", "Dev", "08:00", "09:00"),
+        Outcome::Refused(Refusal::WorkOnDayOff { holiday: None })
+    );
+    assert_eq!(
+        edit("2026-03-13", "Dev", "10:00", "09:00"),
+        Outcome::Refused(Refusal::EndNotAfterStart)
+    );
+    assert_eq!(
+        edit("2026-10-30", "Dev", "16:00", "18:00"),
+        Outcome::Refused(Refusal::InFuture)
+    );
+    assert_eq!(
+        edit("2026-03-13", "  ", "08:00", "09:00"),
+        Outcome::Refused(Refusal::EmptyTaskName)
+    );
+    assert_eq!(
+        edit("2026-03-13", "Old Migration", "08:00", "09:00"),
+        Outcome::Ask(Question::RestoreTask {
+            task: TaskId(6),
+            name: "Old Migration".to_owned()
+        })
+    );
+    assert_eq!(
+        edit("2026-03-13", "Workshop", "08:00", "09:00"),
+        Outcome::Ask(Question::CreateTask {
+            name: "Workshop".to_owned()
+        })
+    );
+}
+
+#[test]
+fn moving_an_entry_to_another_day_undoes_on_its_old_day() {
+    let tasks = [task(1, "Dev", TaskKind::Work, false)];
+    let old = entry(30, 1, "2026-03-13 08:00", Some("2026-03-13 10:00"));
+    let Outcome::Apply(plan) = manual("2026-03-16", "Dev", "08:00", "10:00").decide_edit(
+        &old,
+        &ctx(Lang::En),
+        &tasks,
+        &[],
+        &[],
+    ) else {
+        panic!("expected a plan");
+    };
+    assert_eq!(plan.changes.edit_entries[0].start, at("2026-03-16 08:00"));
+    let changes = undo(&plan.undo_record(&[]));
+    assert_eq!(changes.delete_entries, [EntryId(30)]);
+    assert_eq!(changes.restore_entries, [old]);
+}
+
+#[test]
+fn a_delete_asks_first_and_takes_the_whole_entry() {
+    let night = entry(15, 1, "2026-03-05 22:00", Some("2026-03-06 01:30"));
+    let question = Question::DeleteEntry { entry: EntryId(15) };
+    assert_eq!(
+        delete_entry(&night, &ctx(Lang::En), &[]),
+        Outcome::Ask(question.clone())
+    );
+    let prompt = question.prompt(Lang::En);
+    assert_eq!(
+        (prompt.kind, prompt.title.as_str(), prompt.text.as_str()),
+        (
+            PromptKind::Question,
+            "Delete",
+            "Are you sure you want to delete this entry?"
+        )
+    );
+    let Outcome::Apply(plan) = delete_entry(&night, &ctx(Lang::En), &[question]) else {
+        panic!("expected a plan");
+    };
+    assert_eq!(plan.changes.delete_entries, [EntryId(15)]);
+    let record = plan.undo_record(&[]);
+    assert_eq!(record.date, date("2026-03-05"));
+    let changes = undo(&record);
+    assert_eq!(changes.delete_entries, [EntryId(15)]);
+    assert_eq!(changes.restore_entries, [night]);
+}
+
+#[test]
+fn a_new_entry_undoes_by_deleting_it() {
+    let tasks = [task(1, "Dev", TaskKind::Work, false)];
+    let Outcome::Apply(plan) =
+        manual("2026-03-13", "Dev", "17:00", "18:00").decide(&ctx(Lang::En), &tasks, &[], &[])
+    else {
+        panic!("expected a plan");
+    };
+    let created = entry(120, 1, "2026-03-13 17:00", Some("2026-03-13 18:00"));
+    let changes = undo(&plan.undo_record(&[created]));
+    assert_eq!(changes.delete_entries, [EntryId(120)]);
+    assert!(changes.restore_entries.is_empty());
 }
 
 #[test]

@@ -1,6 +1,7 @@
 use chrono::{DateTime, Utc};
 use tt_core::model::{
-    ChangeSet, EntryDraft, Interruption, NewTask, NewTimeEntry, TaskChoice, TaskId, TaskKind,
+    ChangeSet, EntryDraft, EntryEdit, EntryId, Interruption, NewTask, NewTimeEntry, TaskChoice,
+    TaskId, TaskKind,
 };
 use tt_store::Store;
 
@@ -106,9 +107,8 @@ fn delete_then_restore_puts_the_same_row_back() {
         .unwrap();
     assert!(store.entries().all().unwrap().is_empty());
     let undo = ChangeSet {
-        delete_entries: Vec::new(),
         restore_entries: before.clone(),
-        create_entries: Vec::new(),
+        ..ChangeSet::default()
     };
     store.apply(&undo).unwrap();
     assert_eq!(store.entries().all().unwrap(), before);
@@ -149,10 +149,93 @@ fn a_failing_change_leaves_every_row_unchanged() {
             "2026-03-07T07:00:00Z",
             "2026-03-07T08:00:00Z",
         )],
+        ..ChangeSet::default()
     });
     assert!(result.is_err());
     let mut expected = before;
     expected.extend(extra);
     assert_eq!(store.entries().all().unwrap(), expected);
     assert_eq!(store.tasks().all().unwrap().len(), 1);
+}
+
+#[test]
+fn an_edit_changes_the_entry_in_place_and_closes_it() {
+    let (mut store, _) = store();
+    let before = store.entries().all().unwrap().remove(0);
+    let created = store
+        .apply(&ChangeSet {
+            edit_entries: vec![EntryEdit {
+                id: before.id,
+                task: TaskChoice::Create(NewTask::new("Review", utc("2026-10-30T16:00:00Z"))),
+                start: utc("2026-03-03T08:00:00Z"),
+                end: utc("2026-03-03T09:30:00Z"),
+                duration_seconds: 5_400,
+                notes: Some("moved".to_owned()),
+            }],
+            ..ChangeSet::default()
+        })
+        .unwrap();
+    assert!(created.is_empty());
+    let after = store.entries().get(before.id).unwrap().unwrap();
+    let review = store.tasks().find_by_name("Review").unwrap().unwrap();
+    assert_eq!(after.task_id, review.id);
+    assert_eq!(
+        (after.start, after.end, after.duration_seconds),
+        (
+            utc("2026-03-03T08:00:00Z"),
+            Some(utc("2026-03-03T09:30:00Z")),
+            5_400
+        )
+    );
+    assert_eq!(after.notes.as_deref(), Some("moved"));
+    assert_eq!(after.heartbeat_at, None);
+    // What the edit does not set stays.
+    assert_eq!(
+        (after.created_at, after.interruption),
+        (before.created_at, before.interruption)
+    );
+
+    // An undo deletes the edited row and restores the old one; twice gives the same rows.
+    let undo = ChangeSet {
+        delete_entries: vec![before.id],
+        restore_entries: vec![before.clone()],
+        ..ChangeSet::default()
+    };
+    store.apply(&undo).unwrap();
+    assert_eq!(
+        store.entries().all().unwrap(),
+        std::slice::from_ref(&before)
+    );
+    store.apply(&undo).unwrap();
+    assert_eq!(store.entries().all().unwrap(), [before]);
+}
+
+#[test]
+fn an_edit_of_a_missing_entry_fails_and_writes_nothing() {
+    let (mut store, work) = store();
+    let before = store.entries().all().unwrap();
+    let result = store.apply(&ChangeSet {
+        edit_entries: vec![EntryEdit {
+            id: EntryId(99),
+            task: TaskChoice::Existing(work),
+            start: utc("2026-03-03T08:00:00Z"),
+            end: utc("2026-03-03T09:00:00Z"),
+            duration_seconds: 3_600,
+            notes: None,
+        }],
+        create_entries: vec![draft(
+            TaskChoice::Existing(work),
+            "2026-03-04T07:00:00Z",
+            "2026-03-04T08:00:00Z",
+        )],
+        ..ChangeSet::default()
+    });
+    assert!(matches!(
+        result,
+        Err(tt_store::StoreError::NotFound {
+            table: "time_entries",
+            id: 99
+        })
+    ));
+    assert_eq!(store.entries().all().unwrap(), before);
 }

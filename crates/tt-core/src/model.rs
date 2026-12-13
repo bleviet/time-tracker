@@ -11,7 +11,7 @@ use chrono_tz::Tz;
 mod changes;
 mod preferences;
 
-pub use changes::{ChangeSet, EntryDraft, TaskChoice};
+pub use changes::{ChangeSet, EntryDraft, EntryEdit, TaskChoice};
 pub use preferences::{FontScale, LanguagePref, Preferences, PrefsNotice, Theme, UnlockDefault};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
