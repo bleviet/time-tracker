@@ -9,6 +9,9 @@ publish.workspace = true
 
 [dependencies]
 chrono = { version = "0.4.46", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
 tt-core.workspace = true
+tt-golden = { path = "../tt-golden" }
 tt-os = { path = "../tt-os" }
 tt-store.workspace = true
