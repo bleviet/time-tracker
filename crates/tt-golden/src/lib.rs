@@ -1,1 +1,22 @@
 //! Runs the Rust code against the golden fixtures in `tests/golden`.
+//!
+//! A category is a top-level folder of `tests/golden/expected/`. To add one, write a module
+//! with a `check` function, register it in [`CATEGORIES`], and list its name in
+//! `required.toml`. Each check compares every fixture of its folder with [`Check::output`]
+//! or [`Check::value`]. A fixture under `expected-rust/` replaces the one under `expected/`.
+
+mod check;
+mod compare;
+mod fixture;
+mod i18n;
+mod run;
+pub mod sqlite;
+
+pub use check::{Check, Mismatch, Rule};
+pub use fixture::{Fixture, Golden, Origin};
+pub use run::{Category, Outcome, Report, Selection, required, run};
+
+pub const CATEGORIES: &[Category] = &[Category {
+    name: "i18n",
+    check: i18n::check,
+}];

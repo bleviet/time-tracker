@@ -6,3 +6,15 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+
+[dependencies]
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+similar = "3"
+toml = "1"
+tt-core.workspace = true
+
+[[test]]
+name = "golden"
+harness = false
