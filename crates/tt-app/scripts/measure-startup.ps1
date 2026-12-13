@@ -2,7 +2,10 @@
 # timer window's first presented frame, adapted from the UI prototype's measure.ps1.
 #
 #   cargo build --release -p tt-app      (without dev-hooks)
-#   powershell -NoProfile -ExecutionPolicy Bypass -File crates\tt-app\scripts\measure-startup.ps1 -Seed <db> [-N 20]
+#   powershell -NoProfile -ExecutionPolicy Bypass -File crates\tt-app\scripts\measure-startup.ps1 -Seed <db> [-N 20] [-Exe <tt-app.exe>]
+#
+# -Exe measures another build, such as the copy the MSI installed (packaging\windows); the default
+# is target\release\tt-app.exe.
 #
 # Protocol (fixed before the first run):
 #   Each launch runs `tt-app --measure --data-dir <scratch>` on a copy of -Seed, so no real profile
@@ -10,22 +13,23 @@
 #   at each startup point; paint_ms is when a zero timer queued on the first redraw fires, after
 #   Slint drew and presented the frame. One untimed launch first migrates the scratch database.
 #   cold = a fresh copy of the exe made with `xcopy /J` (unbuffered, so the image is not in the file
-#          cache and the path has no prefetch trace), launched after a process touched -HogGB GiB of
-#          memory. System DLLs stay cached: purging the standby list needs admin.
+#          cache and the path has no prefetch trace) into a coldcopies folder next to the exe,
+#          launched after a process touched -HogGB GiB of memory. System DLLs stay cached: purging
+#          the standby list needs admin.
 #   warm = the same exe launched twice back to back; the second launch is the sample.
 #   A run with no MEASURE line within -TimeoutMs, or a nonzero exit, counts as failed; the
 #   percentiles leave failed runs out and the summary prints how many there were.
 # Budget: tray_ms p90 < 100 and paint_ms p90 < 150, in both modes.
 param([Parameter(Mandatory)][string]$Seed, [int]$N = 20, [int]$HogGB = 8, [int]$TimeoutMs = 10000,
-      [string]$Out = '')
+      [string]$Out = '', [string]$Exe = '')
 
 $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
 $root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
-$exe = "$root\target\release\tt-app.exe"
+$exe = if ($Exe) { (Resolve-Path $Exe).Path } else { "$root\target\release\tt-app.exe" }
 $work = "$root\target\startup-bench"
 if (-not $Out) { $Out = "$work\results" }
-$coldDir = "$work\coldcopies"
+$coldDir = "$(Split-Path $exe)\coldcopies"
 $data = "$work\data"
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 if (Test-Path $coldDir) { Remove-Item -Recurse -Force $coldDir }
@@ -75,7 +79,7 @@ function Invoke-Once($exePath, $mode, $iter) {
 }
 
 $load = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
-Write-Host "start: cpu load $load%, N=$N, exe $([math]::Round((Get-Item $exe).Length / 1MB, 2)) MB"
+Write-Host "start: cpu load $load%, N=$N, exe $exe ($([math]::Round((Get-Item $exe).Length / 1MB, 2)) MB)"
 $prime = Invoke-Once $exe 'prime' 0
 if ($prime.error) { throw "the priming launch failed: $($prime.error)" }
 
