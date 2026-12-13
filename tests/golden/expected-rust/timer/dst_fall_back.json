@@ -1,0 +1,108 @@
+{
+ "description": "Run 1 real hour across the October DST switch (03:00 -> 02:00), starting at the first 02:15.",
+ "log": [
+  {
+   "at": "2026-10-25T02:15:00",
+   "event": {
+    "type": "app_start"
+   },
+   "observed": [
+    {
+     "at": "2026-10-25T02:15:00",
+     "body": "It's the weekend. Time to relax!",
+     "kind": "tray_message",
+     "title": "Holiday Notice"
+    }
+   ]
+  },
+  {
+   "at": "2026-10-25T02:15:00",
+   "event": {
+    "task_id": 1,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-10-25T02:15:00",
+     "kind": "task_started",
+     "task_id": 1
+    }
+   ]
+  },
+  {
+   "at": "2026-10-25T02:15:00",
+   "event": {
+    "seconds": 2699,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:44:59",
+   "observed": []
+  },
+  {
+   "at": "2026-10-25T02:59:59",
+   "event": {
+    "seconds": 1,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:45:00",
+   "observed": []
+  },
+  {
+   "at": "2026-10-25T02:00:00",
+   "event": {
+    "seconds": 900,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 01:00:00",
+   "observed": []
+  },
+  {
+   "at": "2026-10-25T02:15:00",
+   "event": {
+    "type": "stop"
+   },
+   "observed": [
+    {
+     "at": "2026-10-25T02:15:00",
+     "kind": "task_stopped",
+     "task_id": 1,
+     "total_seconds": 3600
+    }
+   ]
+  }
+ ],
+ "name": "dst_fall_back",
+ "tasks": [
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-10-25 02:15:00.000000",
+   "description": null,
+   "id": 1,
+   "is_active": 1,
+   "name": "Software Development"
+  },
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-10-25 02:15:00.000000",
+   "description": null,
+   "id": 2,
+   "is_active": 1,
+   "name": "Meetings"
+  }
+ ],
+ "time_entries": [
+  {
+   "created_at": "2026-10-25 02:15:00.000000",
+   "duration_seconds": 3600,
+   "end_time": "2026-10-25 02:15:00.000000",
+   "id": 1,
+   "interruption_handled": 0,
+   "notes": null,
+   "start_time": "2026-10-25 02:15:00.000000",
+   "task_id": 1,
+   "was_interrupted": 0
+  }
+ ]
+}

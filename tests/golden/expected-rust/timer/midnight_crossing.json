@@ -1,0 +1,131 @@
+{
+ "description": "An entry running across midnight, then a new entry on the next day.",
+ "log": [
+  {
+   "at": "2026-03-10T23:30:00",
+   "event": {
+    "type": "app_start"
+   },
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T23:30:00",
+   "event": {
+    "task_id": 1,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T23:30:00",
+     "kind": "task_started",
+     "task_id": 1
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T23:30:00",
+   "event": {
+    "seconds": 3600,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:30:00",
+   "observed": []
+  },
+  {
+   "at": "2026-03-11T00:30:00",
+   "event": {
+    "type": "stop"
+   },
+   "observed": [
+    {
+     "at": "2026-03-11T00:30:00",
+     "kind": "task_stopped",
+     "task_id": 1,
+     "total_seconds": 1800
+    }
+   ]
+  },
+  {
+   "at": "2026-03-11T00:30:00",
+   "event": {
+    "task_id": 1,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-03-11T00:30:00",
+     "kind": "task_started",
+     "task_id": 1
+    }
+   ]
+  },
+  {
+   "at": "2026-03-11T00:30:00",
+   "event": {
+    "seconds": 60,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:31:00",
+   "observed": []
+  },
+  {
+   "at": "2026-03-11T00:31:00",
+   "event": {
+    "type": "stop"
+   },
+   "observed": [
+    {
+     "at": "2026-03-11T00:31:00",
+     "kind": "task_stopped",
+     "task_id": 1,
+     "total_seconds": 1860
+    }
+   ]
+  }
+ ],
+ "name": "midnight_crossing",
+ "tasks": [
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-03-10 23:30:00.000000",
+   "description": null,
+   "id": 1,
+   "is_active": 1,
+   "name": "Software Development"
+  },
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-03-10 23:30:00.000000",
+   "description": null,
+   "id": 2,
+   "is_active": 1,
+   "name": "Meetings"
+  }
+ ],
+ "time_entries": [
+  {
+   "created_at": "2026-03-10 23:30:00.000000",
+   "duration_seconds": 3600,
+   "end_time": "2026-03-11 00:30:00.000000",
+   "id": 1,
+   "interruption_handled": 0,
+   "notes": null,
+   "start_time": "2026-03-10 23:30:00.000000",
+   "task_id": 1,
+   "was_interrupted": 0
+  },
+  {
+   "created_at": "2026-03-11 00:30:00.000000",
+   "duration_seconds": 60,
+   "end_time": "2026-03-11 00:31:00.000000",
+   "id": 2,
+   "interruption_handled": 0,
+   "notes": null,
+   "start_time": "2026-03-11 00:30:00.000000",
+   "task_id": 1,
+   "was_interrupted": 0
+  }
+ ]
+}
