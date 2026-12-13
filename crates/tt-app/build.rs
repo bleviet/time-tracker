@@ -11,6 +11,7 @@ fn main() {
     if env::var_os("CARGO_CFG_WINDOWS").is_some() {
         embed_manifest::embed_manifest(embed_manifest::new_manifest("TimeTracker"))
             .expect("embed the Windows manifest");
+        windows_resources();
     }
     println!("cargo:rerun-if-changed=build.rs");
 
@@ -32,6 +33,22 @@ fn main() {
                 .expect("write a tray icon");
         }
     }
+}
+
+/// The exe icon (Explorer, Start menu shortcut, Apps settings) and the version info in its
+/// Properties dialog. Only the `tt-app` binary gets them.
+fn windows_resources() {
+    let icon = "../../packaging/icons/icon.ico";
+    println!("cargo:rerun-if-changed={icon}");
+    let mut res = winresource::WindowsResource::new();
+    res.set_icon(icon)
+        .set("ProductName", "Time Tracker")
+        .set("FileDescription", "Time Tracker")
+        .set("InternalName", "tt-app")
+        .set("OriginalFilename", "tt-app.exe")
+        .set("LegalCopyright", "Copyright (c) 2026 bleviet, MIT License");
+    res.compile_for("tt-app")
+        .expect("compile the Windows resources (icon, version info)");
 }
 
 /// RGBA, 8 bits per channel, and the width of the square image.

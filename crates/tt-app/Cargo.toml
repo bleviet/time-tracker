@@ -51,7 +51,9 @@ zbus = { version = "5", default-features = false, features = ["blocking-api", "a
 embed-manifest = "1.5"
 png = "0.18"
 slint-build = "~1.18"
+winresource = { version = "0.1.34", default-features = false }
 
 [dev-dependencies]
 png = "0.18"
 tempfile = "3"
+
