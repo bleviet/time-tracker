@@ -12,6 +12,7 @@ mod reports;
 mod schema;
 mod sql;
 mod tasks;
+mod timer_repo;
 
 use std::fmt;
 use std::path::Path;
@@ -46,6 +47,11 @@ pub enum StoreError {
         table: &'static str,
         id: i64,
     },
+    /// The timer wrote to its running entry, and the database has no such entry.
+    NoRunningEntry {
+        task: i64,
+        since: chrono::DateTime<chrono::Utc>,
+    },
 }
 
 impl fmt::Display for StoreError {
@@ -66,6 +72,9 @@ impl fmt::Display for StoreError {
                 "{table}.{column} of row {id} holds {value:?}, which is not a date and time"
             ),
             StoreError::NotFound { table, id } => write!(f, "{table} has no row with id {id}"),
+            StoreError::NoRunningEntry { task, since } => {
+                write!(f, "no running entry of task {task} started at {since}")
+            }
         }
     }
 }
@@ -89,6 +98,7 @@ impl From<rusqlite::Error> for StoreError {
 pub struct Store {
     conn: Connection,
     migration: Migration,
+    timer_books: Option<timer_repo::TimerBooks>,
 }
 
 impl Store {
@@ -110,7 +120,11 @@ impl Store {
         conn.pragma_update(None, "foreign_keys", false)?;
         let migration = schema::migrate(&mut conn)?;
         conn.pragma_update(None, "foreign_keys", true)?;
-        Ok(Store { conn, migration })
+        Ok(Store {
+            conn,
+            migration,
+            timer_books: None,
+        })
     }
 
     /// The schema versions this open moved the database between. `from == to` when the
