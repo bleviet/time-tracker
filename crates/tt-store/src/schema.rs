@@ -265,7 +265,7 @@ fn rebuild_as_v2(tx: &Connection) -> Result<()> {
 }
 
 /// The names the Python history window recognized, in any case (quirk 19).
-fn legacy_kind(name: &str) -> TaskKind {
+pub(crate) fn legacy_kind(name: &str) -> TaskKind {
     [
         ("Vacation", TaskKind::Vacation),
         ("Sickness", TaskKind::Sickness),

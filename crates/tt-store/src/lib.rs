@@ -4,6 +4,7 @@
 //! current schema before it returns, so the repositories only ever see that schema.
 
 mod accountings;
+pub mod backup;
 mod entries;
 pub mod prefs;
 mod schema;
