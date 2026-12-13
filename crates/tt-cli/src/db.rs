@@ -75,7 +75,7 @@ fn info(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
 
     let prefs_path = path.with_file_name("user_prefs.json");
     if prefs_path.is_file() {
-        let loaded = prefs::load(&prefs_path, None)?;
+        let loaded = prefs::load(&prefs_path)?;
         writeln!(
             out,
             "preferences\t{}, {}",

@@ -20,8 +20,9 @@ pub fn check(check: &mut Check) {
 }
 
 /// Each case of `generate.py` `gen_settings`, as folders: `cwd/` is the working directory,
-/// `config/` the user config folder, `data/` the data folder with `user_prefs.json`. `load`
-/// takes the user config folder's YAML only, so `cwd/config/settings.yaml` has no way in.
+/// `config/` the user config folder, `data/` the data folder with `user_prefs.json`.
+/// `import_python` takes the user config folder's YAML only, so `cwd/config/settings.yaml` has
+/// no way in.
 fn settings_yaml(check: &mut Check) {
     let scratch = Scratch::new("settings-yaml");
     let mut cases = serde_json::Map::new();
@@ -40,11 +41,11 @@ fn settings_yaml(check: &mut Check) {
         if let Some(text) = user_yaml {
             scratch.write(&format!("{name}/config/settings.yaml"), text);
         }
-        let loaded = prefs::load(
+        let loaded = prefs::import_python(
             &scratch.path(&format!("{name}/data/user_prefs.json")),
-            Some(&scratch.path(&format!("{name}/config/settings.yaml"))),
+            &scratch.path(&format!("{name}/config/settings.yaml")),
         )
-        .expect("preferences load");
+        .expect("preferences import");
         cases.insert(
             name.to_owned(),
             json!({"preferences": preferences(&loaded.prefs), "notices": notices(&loaded)}),
@@ -68,7 +69,7 @@ fn user_prefs_json(check: &mut Check) {
         if let Some(text) = content.as_str() {
             scratch.write(&format!("{name}/user_prefs.json"), text);
         }
-        let loaded = prefs::load(&path, None).expect("preferences load");
+        let loaded = prefs::load(&path).expect("preferences load");
         cases.insert(
             name.clone(),
             json!({

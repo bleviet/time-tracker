@@ -35,7 +35,7 @@ pub fn check(check: &mut Check) {
         Store::open(&path).expect("seed.sqlite opens")
     };
     let mut seed = open_seed("seed");
-    let seed_prefs = prefs::load(&golden.input("user_prefs.json"), None)
+    let seed_prefs = prefs::load(&golden.input("user_prefs.json"))
         .expect("user_prefs.json loads")
         .prefs;
 

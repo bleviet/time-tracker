@@ -1,8 +1,8 @@
-//! The preferences file, `user_prefs.json`, read in place where the Python app keeps it.
+//! The preferences file, and the one-time import of the Python app's preferences.
 //!
-//! The Python app also read `settings.yaml` for some settings (quirk 8). The first load of a
-//! file the Python app wrote merges that YAML in and writes the result with `"version": 2`,
-//! so later loads read the JSON file alone. The Python app ignores the extra keys.
+//! The app keeps its own `user_prefs.json`, written with `"version": 2`. The Python app kept
+//! some settings in `settings.yaml` too (quirk 8): [`import_python`] merges both into one
+//! [`Preferences`] at the first start and writes nothing, so the Python files stay as they are.
 
 use std::fs::{self, File};
 use std::io::{self, ErrorKind, Write};
@@ -53,45 +53,38 @@ fn parse_yaml(text: &str) -> Option<Value> {
     }
 }
 
-/// Loads the preferences from `json` (normally `user_prefs.json`).
-///
-/// While `json` has no `"version": 2`, the settings in `legacy_yaml` (the old
-/// `settings.yaml` in the user config folder, never one in the working directory, quirk 9)
-/// fill the keys `json` lacks. When that YAML file exists, the merged result is saved to
-/// `json`, unless `json` itself is unreadable: an unreadable file stays for the user to see.
-///
-/// Missing files are not errors. Only failing to read or write a file that exists is.
-pub fn load(json: &Path, legacy_yaml: Option<&Path>) -> io::Result<Loaded> {
+/// Loads the app's preferences file. A missing file gives the defaults. Only failing to read
+/// a file that exists is an error.
+pub fn load(json: &Path) -> io::Result<Loaded> {
+    merge(json, None)
+}
+
+/// Reads the Python app's `user_prefs.json` with its `settings.yaml` (from the user config
+/// folder, never the working directory, quirk 9) filling the keys the JSON lacks. Writes
+/// nothing: the caller saves the result as the app's own file.
+pub fn import_python(json: &Path, settings_yaml: &Path) -> io::Result<Loaded> {
+    merge(json, Some(settings_yaml))
+}
+
+fn merge(json: &Path, yaml: Option<&Path>) -> io::Result<Loaded> {
     let unreadable = |path: &Path| PrefsNotice::Unreadable {
         file: path.display().to_string(),
     };
-    let json_source = read(json, parse_json)?;
-    let already_merged = matches!(&json_source, Source::Fields(fields)
-        if fields.get("version").and_then(Value::as_i64) >= Some(FORMAT_VERSION));
-    let yaml_source = match legacy_yaml {
-        Some(path) if !already_merged => read(path, parse_yaml)?,
-        _ => Source::Missing,
-    };
-
     let mut fields = Map::new();
     let mut notices = Vec::new();
-    match &yaml_source {
-        Source::Fields(yaml) => fields.extend(yaml.clone()),
-        Source::Unreadable => notices.extend(legacy_yaml.map(unreadable)),
-        Source::Missing => {}
-    }
-    match &json_source {
-        Source::Fields(json_fields) => fields.extend(json_fields.clone()),
-        Source::Unreadable => notices.push(unreadable(json)),
-        Source::Missing => {}
+    let sources = yaml
+        .map(|path| (path, parse_yaml as fn(&str) -> Option<Value>))
+        .into_iter()
+        .chain([(json, parse_json as fn(&str) -> Option<Value>)]);
+    for (path, parse) in sources {
+        match read(path, parse)? {
+            Source::Fields(found) => fields.extend(found),
+            Source::Unreadable => notices.push(unreadable(path)),
+            Source::Missing => {}
+        }
     }
     let (prefs, invalid) = Preferences::from_fields(&fields);
     notices.extend(invalid);
-
-    let yaml_found = !matches!(yaml_source, Source::Missing);
-    if yaml_found && !matches!(json_source, Source::Unreadable) {
-        save(json, &prefs)?;
-    }
     Ok(Loaded { prefs, notices })
 }
 

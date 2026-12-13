@@ -31,7 +31,7 @@ fn create(db: &Path, dir: &Path) -> Outcome<String> {
     let store = Store::open(db)?;
     let prefs_path = db.with_file_name("user_prefs.json");
     let prefs = if prefs_path.is_file() {
-        prefs::load(&prefs_path, None)?.prefs
+        prefs::load(&prefs_path)?.prefs
     } else {
         Preferences::default()
     };

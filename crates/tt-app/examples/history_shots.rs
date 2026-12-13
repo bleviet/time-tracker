@@ -173,7 +173,7 @@ fn start(
     let db = dir.join(format!("{}-{theme:?}.db", lang.code()));
     std::fs::copy(seed, &db)?;
     let mut store = Store::open(&db)?;
-    let mut prefs = prefs::load(prefs_file, None)?.prefs;
+    let mut prefs = prefs::load(prefs_file)?.prefs;
     prefs.theme = theme;
     prefs.font_scale = FontScale::try_from(scale)?;
     let zone = tt_store::LEGACY_ZONE;

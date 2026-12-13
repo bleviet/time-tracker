@@ -159,7 +159,7 @@ fn load_prefs(db: &Path, explicit: Option<&Path>) -> std::io::Result<Preferences
     if explicit.is_none() && !path.is_file() {
         return Ok(Preferences::default());
     }
-    let loaded = prefs::load(&path, None)?;
+    let loaded = prefs::load(&path)?;
     for notice in &loaded.notices {
         eprintln!("{}", notice.text(Lang::En));
     }

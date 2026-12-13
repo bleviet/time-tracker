@@ -23,7 +23,7 @@ impl Seed {
     pub(crate) fn open(golden: &Golden, scratch: &Scratch) -> Seed {
         let path = scratch.copy(&golden.input("seed.sqlite"));
         let store = Store::open(&path).expect("seed.sqlite opens");
-        let prefs = prefs::load(&golden.input("user_prefs.json"), None)
+        let prefs = prefs::load(&golden.input("user_prefs.json"))
             .expect("user_prefs.json loads")
             .prefs;
         Seed {

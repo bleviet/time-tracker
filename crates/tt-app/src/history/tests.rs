@@ -39,9 +39,7 @@ fn seed(lang: Lang) -> Seed {
     let path = dir.path().join("seed.sqlite");
     std::fs::copy(golden.input("seed.sqlite"), &path).unwrap();
     let store = Store::open(&path).unwrap();
-    let prefs = prefs::load(&golden.input("user_prefs.json"), None)
-        .unwrap()
-        .prefs;
+    let prefs = prefs::load(&golden.input("user_prefs.json")).unwrap().prefs;
     let scenario: Value =
         serde_json::from_slice(&std::fs::read(golden.input("scenario.json")).unwrap()).unwrap();
     let now = NaiveDateTime::parse_from_str(scenario["now"].as_str().unwrap(), "%Y-%m-%dT%H:%M:%S")

@@ -22,7 +22,7 @@ fn main() -> Result<(), Error> {
     let first = NaiveDate::parse_from_str(&format!("{month}-01"), "%Y-%m-%d")?;
     let now = NaiveDateTime::parse_from_str(now, "%Y-%m-%dT%H:%M:%S")?;
     let store = Store::open(db)?;
-    let prefs = prefs::load(prefs_file.as_ref(), None)?.prefs;
+    let prefs = prefs::load(prefs_file.as_ref())?.prefs;
     let ctx = context(
         &prefs,
         LEGACY_ZONE,

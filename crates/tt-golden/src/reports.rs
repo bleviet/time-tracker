@@ -19,7 +19,7 @@ pub fn check(check: &mut Check) {
     let golden = check.golden();
     let scratch = Scratch::new("reports");
     let seed = Seed::open(golden, &scratch);
-    let prefs = prefs::load(&golden.input("user_prefs.json"), None)
+    let prefs = prefs::load(&golden.input("user_prefs.json"))
         .expect("user_prefs.json loads")
         .prefs;
     let scenario: serde_json::Value = serde_json::from_slice(

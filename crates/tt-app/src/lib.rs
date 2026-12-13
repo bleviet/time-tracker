@@ -64,7 +64,7 @@ pub fn run(options: Options) -> ExitCode {
     };
     let mut startup_errors = Vec::new();
     let loaded =
-        prefs::load(&paths.preferences(), Some(&paths.settings_yaml())).unwrap_or_else(|e| {
+        prefs::import_python(&paths.preferences(), &paths.settings_yaml()).unwrap_or_else(|e| {
             startup_errors.push(format!("{}: {e}", paths.preferences().display()));
             prefs::Loaded {
                 prefs: Default::default(),
