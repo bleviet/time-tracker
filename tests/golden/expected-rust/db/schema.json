@@ -1,0 +1,56 @@
+{
+ "legacy_v1_after_init_db": [
+  {
+   "name": "time_entries_by_start",
+   "sql": "CREATE INDEX time_entries_by_start ON time_entries (start_utc)",
+   "type": "index"
+  },
+  {
+   "name": "accounting",
+   "sql": "CREATE TABLE accounting (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, attributes TEXT NOT NULL, is_active INTEGER NOT NULL CHECK (is_active IN (0, 1)), created_utc TEXT NOT NULL)",
+   "type": "table"
+  },
+  {
+   "name": "sqlite_sequence",
+   "sql": "CREATE TABLE sqlite_sequence(name,seq)",
+   "type": "table"
+  },
+  {
+   "name": "tasks",
+   "sql": "CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, description TEXT, kind TEXT NOT NULL CHECK (kind IN ('work', 'vacation', 'sickness', 'pause', 'time_off')), accounting_id INTEGER REFERENCES accounting (id), created_utc TEXT NOT NULL, archived_utc TEXT)",
+   "type": "table"
+  },
+  {
+   "name": "time_entries",
+   "sql": "CREATE TABLE time_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL REFERENCES tasks (id), start_utc TEXT NOT NULL, end_utc TEXT, duration_seconds INTEGER NOT NULL, interruption TEXT NOT NULL CHECK (interruption IN ('none', 'pending', 'handled')), notes TEXT, created_utc TEXT NOT NULL, heartbeat_utc TEXT)",
+   "type": "table"
+  }
+ ],
+ "seed_sqlite": [
+  {
+   "name": "time_entries_by_start",
+   "sql": "CREATE INDEX time_entries_by_start ON time_entries (start_utc)",
+   "type": "index"
+  },
+  {
+   "name": "accounting",
+   "sql": "CREATE TABLE accounting (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, attributes TEXT NOT NULL, is_active INTEGER NOT NULL CHECK (is_active IN (0, 1)), created_utc TEXT NOT NULL)",
+   "type": "table"
+  },
+  {
+   "name": "sqlite_sequence",
+   "sql": "CREATE TABLE sqlite_sequence(name,seq)",
+   "type": "table"
+  },
+  {
+   "name": "tasks",
+   "sql": "CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, description TEXT, kind TEXT NOT NULL CHECK (kind IN ('work', 'vacation', 'sickness', 'pause', 'time_off')), accounting_id INTEGER REFERENCES accounting (id), created_utc TEXT NOT NULL, archived_utc TEXT)",
+   "type": "table"
+  },
+  {
+   "name": "time_entries",
+   "sql": "CREATE TABLE time_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL REFERENCES tasks (id), start_utc TEXT NOT NULL, end_utc TEXT, duration_seconds INTEGER NOT NULL, interruption TEXT NOT NULL CHECK (interruption IN ('none', 'pending', 'handled')), notes TEXT, created_utc TEXT NOT NULL, heartbeat_utc TEXT)",
+   "type": "table"
+  }
+ ]
+}

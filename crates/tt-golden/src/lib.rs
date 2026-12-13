@@ -8,9 +8,12 @@
 mod calendar;
 mod check;
 mod compare;
+mod db;
 mod fixture;
 mod i18n;
 mod run;
+mod scratch;
+mod settings;
 pub mod sqlite;
 pub mod xlsx;
 
@@ -24,7 +27,15 @@ pub const CATEGORIES: &[Category] = &[
         check: calendar::check,
     },
     Category {
+        name: "db",
+        check: db::check,
+    },
+    Category {
         name: "i18n",
         check: i18n::check,
+    },
+    Category {
+        name: "settings",
+        check: settings::check,
     },
 ];

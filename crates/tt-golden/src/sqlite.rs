@@ -120,10 +120,19 @@ mod tests {
         assert_ne!(a, c);
     }
 
+    /// The Python fixture, not the Rust overlay: these tests check the Python inputs.
+    fn python_schema() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/golden/expected/db/schema.json"
+        );
+        serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+    }
+
     #[test]
     fn seed_database_matches_its_schema_fixture() {
         let golden = Golden::repo();
-        let schema = golden.fixture("db/schema.json").unwrap().json();
+        let schema = python_schema();
         let seed = Connection::open_with_flags(
             golden.input("seed.sqlite"),
             OpenFlags::SQLITE_OPEN_READ_ONLY,
@@ -137,7 +146,7 @@ mod tests {
 
     #[test]
     fn migrated_legacy_schema_has_the_seed_columns() {
-        let schema = Golden::repo().fixture("db/schema.json").unwrap().json();
+        let schema = python_schema();
         let legacy = columns_of_sql(schema_sql(&schema, "legacy_v1_after_init_db")).unwrap();
         assert_eq!(
             legacy,

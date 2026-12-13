@@ -2,5 +2,7 @@
 # Categories not listed show as "pending" and do not fail the run.
 categories = [
     "calendar",
+    "db",
     "i18n",
+    "settings",
 ]

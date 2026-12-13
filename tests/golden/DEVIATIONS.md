@@ -24,6 +24,26 @@ python3 tests/golden/diff_overlay.py
 
 The script prints a unified diff for each overlay file and prints nothing when `expected-rust/` is empty.
 
+## Schema v2
+
+PR 4 moves every database to the Rust schema the first time `tt_store::Store::open` opens it. `PRAGMA user_version` numbers the schema: 0 is a database the Python app wrote, 2 is the Rust schema. The migration runs in one transaction. If any row fails to convert, the database keeps version 0 and every row it had. Opening a version 2 database changes nothing.
+
+The migration rebuilds the three tables and copies each row with these rules:
+
+| Python column | Schema v2 column | Rule |
+|---|---|---|
+| `start_time`, `end_time`, `created_at`, `archived_at` | `start_utc`, `end_utc`, `created_utc`, `archived_utc` | The Python app stored naive wall-clock time from `datetime.now()`. It is read as `Europe/Berlin` time with Python's `fold=0` (PEP 495): a time that happens twice when summer time ends is its first occurrence, and a time skipped when summer time starts uses the offset from before the switch. The result is fixed-width UTC text, `2026-03-10T08:00:00.000000Z`. The new names make the Python app fail loudly instead of showing shifted times. |
+| `tasks.is_active`, `tasks.archived_at` | `tasks.archived_utc` | Archived means `is_active = 0`, as every Python query treats it. An archived task without `archived_at` gets its `created_at`. |
+| none | `tasks.kind` | `vacation`, `sickness`, or `pause` for the names `Vacation`, `Sickness`, `Pause` in any case (quirk 19), `work` otherwise. |
+| `tasks.accounting_id` | `tasks.accounting_id` | A link to a profile that does not exist becomes `NULL`. The Python app never enforced foreign keys. The Rust app does. |
+| `was_interrupted`, `interruption_handled` | `interruption` | `none`, `pending` (interrupted, not handled), or `handled`. The Python app never wrote handled without interrupted. |
+| none | `time_entries.heartbeat_utc` | `NULL`. PR 5 writes it while an entry runs (quirk 16). |
+| `id` | `id` | Kept. `AUTOINCREMENT` stops SQLite from handing out a deleted id again (quirk 25). |
+
+`duration_seconds`, names, descriptions, notes, and accounting `attributes` are copied unchanged. A stored duration is what the Python app recorded, so a DST night keeps its 7200 s or 0 s.
+
+`python3 tests/golden/derive_store_overlays.py` computes the `db/` and `settings/` overlay files from these rules with Python's `sqlite3` and `zoneinfo`. `--check` reports a committed file that differs.
+
 ## Decisions
 
 | # | Quirk | Decision | Lands in PR | Overlay files |
@@ -35,22 +55,22 @@ The script prints a unified diff for each overlay file and prints nothing when `
 | 5 | Excel parses only `MM.YYYY` and falls back to the current month. | Fix. The period is a typed `YearMonth`. Bad input is an error. | 7 | none yet |
 | 6 | German Excel shows English day names. | Fix. Day names come from the i18n tables. | 7 | none yet |
 | 7 | The report window always uses `BY`. | Fix. Reports use the configured state. | 12 | none yet |
-| 8 | Preferences are split between `user_prefs.json` and `settings.yaml`. | Fix. One preferences file. The YAML is read once at migration and merged in. | 4 | none yet |
-| 9 | `settings.yaml` is read from the working directory first. | Fix. Only the user config folder. | 4 | none yet |
+| 8 | Preferences are split between `user_prefs.json` and `settings.yaml`. | Fix. One preferences file: `user_prefs.json`, read in place. The first load of a file the Python app wrote merges the YAML from the user config folder: a key the JSON file holds wins, the YAML fills the rest, and the result is saved with `"version": 2`, so later loads skip the YAML. The files also carry the new `unlock_default` (quirk 13). | 4 | `expected-rust/settings/settings_yaml.json`, `expected-rust/settings/user_prefs_written_defaults.json` |
+| 9 | `settings.yaml` is read from the working directory first. | Fix. Only the user config folder. `TIMETRACKER_*` environment variables and a `.env` file in the working directory are not read either. The fixture's `db_url`, `config_dir`, and `data_dir` keys leave this file, because `tt-os` (PR 9) owns paths and tests them; `env_database_url` leaves with them. | 4 | `expected-rust/settings/settings_yaml.json` |
 | 10 | An entry that crosses midnight counts in full on both days in history. Reports use the start day. | Fix. Split entries at midnight everywhere, because ArbZG counts per calendar day. | 6, 7 | none yet |
 | 11 | History uses a fixed 10 h limit. `check_breaks` and `check_rest_periods` do nothing. | Fix. Use `max_daily_hours` everywhere. Warn on ArbZG §4 breaks (30 min after 6 h, 45 min after 9 h) and §5 rest (11 h). | 6 | none yet |
 | 12 | History counts open entries to now. Reports use the last saved duration. | Fix. Both count to now. | 7 | none yet |
 | 13 | Short locks, and any lock with `ask_on_unlock` off, drop the locked time silently. | Fix. Below the threshold the time counts as work. With `ask_on_unlock` off, the preference `unlock_default` (`work` or `break`, default `break`) applies without a prompt. | 5 | none yet |
-| 14 | The default threshold is 0, so every lock asks. | Fix. The default is 5 minutes, as `settings.yaml` intended. | 4, 5 | none yet |
+| 14 | The default threshold is 0, so every lock asks. | Fix. The default is 5 minutes, as `settings.yaml` intended. A value already stored in `user_prefs.json` is kept, because a stored 0 may be the user's choice. | 4, 5 | `expected-rust/settings/settings_yaml.json`, `expected-rust/settings/user_prefs_json.json`, `expected-rust/settings/user_prefs_written_defaults.json` |
 | 15 | The wall-clock timer counts a DST hour as 0 s or 7200 s. | Fix. Durations come from UTC instants. | 5 | none yet |
 | 16 | Crash recovery loses up to 59 s and adds a leading space to an empty note. | Fix. Persist a heartbeat every 10 s and close the entry at the last heartbeat. The note does not change. | 5 | none yet |
 | 17 | The detailed CSV does not escape quotes. Its Total row has six fixed commas. | Fix. RFC 4180 quoting with the `csv` crate. The Total row has one field per column. | 7 | none yet |
 | 18 | English holiday names depend on the OS locale. | Fix. Names come from a table in `tt-core`, per language. | 3 | none needed: the fixtures were generated under `en_US.UTF-8`, so every `name_en` in `calendar/` already equals the table (2784 of 2784) |
-| 19 | Reports detect vacation by name substring, history by exact name. | Fix. A task kind column. Migration sets the kind from the exact names `Vacation`, `Sickness`, and `Pause`. Substring matches such as `Bildungsurlaub` are listed for the user to confirm on first start. | 4, 6, 7 | none yet |
+| 19 | Reports detect vacation by name substring, history by exact name. | Fix. A task kind column. Migration sets the kind from the exact names `Vacation`, `Sickness`, and `Pause`. Substring matches such as `Bildungsurlaub` are listed for the user to confirm on first start. PR 4 adds the column (see Schema v2) and `TaskKind::suggested_by_name` for that list. | 4, 6, 7 | `expected-rust/db/legacy_v1_after_init_db.json`, `expected-rust/db/seed_after_migration.json` |
 | 20 | Time off on a holiday adds hours. | Fix. A holiday already meets the target. Time off on a holiday adds nothing and is flagged. | 7 | none yet |
 | 21 | A manual entry for an archived task's name creates a duplicate task. | Fix. Offer to restore the archived task, as the main window does. | 6 | none yet |
-| 22 | Name lookup lowercases ASCII only. | Fix. Unicode case folding in Rust, not SQL `lower()`. | 4 | none yet |
-| 23 | One invalid field resets all preferences silently. | Fix. Each invalid field falls back to its default on its own, with a notice. Invalid means the wrong JSON type or a value outside the field's domain: an unknown state, theme, language, or `unlock_default`, a font scale outside 0.5 to 2.0, a negative count, a `backup_time` that is not `HH:MM`. A file that does not parse gives defaults and a notice, and stays on disk unchanged. The notice texts are new i18n keys `prefs.invalid_field` and `prefs.unreadable`. | 4 | `expected-rust/i18n/en.json`, `expected-rust/i18n/de.json` |
+| 22 | Name lookup lowercases ASCII only. | Fix. Unicode case folding in Rust, not SQL `lower()`. `Tasks::find_by_name` prefers an active task, then the lowest id, where Python raised on two matches. | 4 | none in PR 4: unit tests in `tt-core` and `tt-store`. PR 5 changes `timer/start_by_name.json`. |
+| 23 | One invalid field resets all preferences silently. | Fix. Each invalid field falls back to its default on its own, with a notice. Invalid means the wrong JSON type or a value outside the field's domain: an unknown state, theme, language, or `unlock_default`, a font scale outside 0.5 to 2.0, a negative count, a `backup_time` that is not `HH:MM`. A file that does not parse gives defaults and a notice, and stays on disk unchanged. The notice texts are new i18n keys `prefs.invalid_field` and `prefs.unreadable`. | 4 | `expected-rust/settings/user_prefs_json.json`, `expected-rust/i18n/en.json`, `expected-rust/i18n/de.json` |
 | 24 | Backups lose archived tasks, inactive profiles, flags, and timestamps. | Fix. Backup format v2 holds every table and column. Restore reads v1 and v2. | 8 | none yet |
-| 25 | IDs are reused after a delete. | Fix. The new schema uses `AUTOINCREMENT`. | 4 | none yet |
-| 26 | Legacy migration puts `accounting_id` last. | Keep. Code reads columns by name, and the harness compares a schema by its set of columns. | 4 | none, keep |
+| 25 | IDs are reused after a delete. | Fix. The new schema uses `AUTOINCREMENT` (see Schema v2). | 4 | `expected-rust/db/schema.json`, `expected-rust/db/legacy_v1_after_init_db.json`, `expected-rust/db/seed_after_migration.json` |
+| 26 | Legacy migration puts `accounting_id` last. | Keep. Code reads columns by name. Schema v2 rebuilds every table, so a legacy database ends with the same columns in the same order as any other; `db/schema.json` lists the same statements for both. | 4 | none, keep |
