@@ -5,14 +5,16 @@ mod day;
 mod db;
 mod holidays;
 mod lockwatch;
+mod report;
 
 fn usage() -> String {
     format!(
-        "usage:\n  {}\n  lockwatch [SECONDS]  print screen lock and sleep events (default: until killed)\n  {}\n  {}\n  {}",
+        "usage:\n  {}\n  lockwatch [SECONDS]  print screen lock and sleep events (default: until killed)\n  {}\n  {}\n  {}\n  {}",
         holidays::USAGE,
         db::USAGE,
         backup::USAGE,
-        day::USAGE
+        day::USAGE,
+        report::USAGE
     )
 }
 
@@ -24,6 +26,7 @@ fn main() -> ExitCode {
         Some((command, rest)) if command == "db" => db::run(rest),
         Some((command, rest)) if command == "backup" => backup::run(rest),
         Some((command, rest)) if command == "day" => day::run(rest),
+        Some((command, rest)) if command == "report" => report::run(rest),
         _ => Err(usage()),
     };
     match result {
