@@ -134,13 +134,13 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 
 ### PR 3: Calendar and German holidays
 
-- [ ] Depends on: PR 2.
-- [ ] Files: `crates/tt-core/src/calendar/**`, `crates/tt-golden/required.toml`, `tests/golden/expected-rust/calendar/*` (only if quirk 18 changes English names).
-- [ ] Change: table-driven holidays for 16 states: fixed dates, Easter-relative dates (computus), Buß- und Bettag, and the state-specific rules the `holidays` 0.89 library applies. Working-day counts with `respect_holidays` and `respect_weekends`.
-- [ ] Result: `calendar` category passes for all 16 states, 2020 to 2035.
-- [ ] Unit: golden `calendar/*.json`; plus Easter dates 1900 to 2100 against a published table.
-- [ ] Live: `tt-cli holidays --state BY --year 2027` matches `uv run python -c` on the same call.
-- [ ] Perf: all 16 states × 16 years computed in < 50 ms.
+- [x] Depends on: PR 2. Stacked on `3f96af2`.
+- [x] Files: `crates/tt-core/src/calendar/**`, `crates/tt-golden/required.toml`, `tests/golden/expected-rust/calendar/*` (only if quirk 18 changes English names). Plus `crates/tt-golden/src/calendar.rs` (the category), `crates/tt-cli/src/holidays.rs` (the live command), `chrono` in the `tt-core`, `tt-golden` and `tt-cli` manifests, and the quirk 18 row of `DEVIATIONS.md`. No overlay: quirk 18 changes no fixture.
+- [x] Change: table-driven holidays for 16 states: fixed dates, Easter-relative dates (computus), Buß- und Bettag, and the state-specific rules the `holidays` 0.89 library applies. Working-day counts with `respect_holidays` and `respect_weekends`. `calendar/rules.rs` `RULES`: 26 rows of holiday, states and years, read from `holidays/countries/germany.py` (public category only, as the Python app asks; years 1991 to 2100). Quirk 18: English names come from `Holiday::name`. The fixtures were generated under `en_US.UTF-8`, so all 2784 `name_en` values already equal the library's `en_US` catalog, and no overlay is needed.
+- [x] Result: `calendar` category passes for all 16 states, 2020 to 2035. `golden: ... calendar: pass (16 files) ...` on Linux and the Windows host. Moving Frauentag MV to 2022 fails `MV.json`; renaming Labor Day fails all 16 files.
+- [x] Unit: golden `calendar/*.json`; plus Easter dates 1900 to 2100 against a published table. `easter_matches_the_published_table_from_1900_to_2100` checks all 201 years in `calendar/easter_1900_2100.txt`, from the Royal Observatory of Belgium table; the US Census Bureau table gives the same dates for 1900 to 2099. Five more tests cover dates outside the fixtures (two holidays on one day, Reformationstag 2017, the 1991 and 2100 bounds, Buß- und Bettag before and after 1995), with values from the Python app.
+- [x] Live: `tt-cli holidays --state BY --year 2027` matches `uv run python -c` on the same call. `diff` of the Python `CalendarService` output (run under `en_US.UTF-8`) and `tt-cli` output: empty, 27 lines, on Linux and with `tt-cli.exe` on Windows. The same diff over all 16 states and every year from 1985 to 2105 is empty (49,978 lines). Under `LANG=C` or `de_DE.UTF-8` the Python English column turns German on 12 lines; `tt-cli` does not (quirk 18).
+- [x] Perf: all 16 states × 16 years computed in < 50 ms. `cargo test -p tt-core --release -- --ignored --nocapture calendar_perf` computes everything the 16 fixtures hold: 13.1 ms median of 20 runs, range 12.6 to 13.6 ms, three invocations on WSL; 13.9 to 14.1 ms medians on the Windows host. The limit is the per-day scan of the 26 rules. Computing Easter once per query and storing states as a bit set took it from 35 ms.
 
 ### PR 4: Store: schema, migrations, repositories, preferences
 
