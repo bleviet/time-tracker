@@ -179,7 +179,7 @@ fn timer_window_shows_zero_while_idle_and_the_task_time_while_tracking() {
 }
 
 #[test]
-fn idle_tray_menu_lists_recent_tasks_unchecked_and_no_unfinished_windows() {
+fn idle_tray_menu_lists_recent_tasks_unchecked_and_the_finished_windows() {
     let f = Fixture::new();
     let menu = tray_menu(&f.snapshot(Lang::En, State::Idle));
     assert_eq!(
@@ -190,6 +190,7 @@ fn idle_tray_menu_lists_recent_tasks_unchecked_and_no_unfinished_windows() {
             "[ ] Meetings",
             "[ ] Software Development",
             "---",
+            "History",
             "Generate Monthly Report",
             "Manage Tasks",
             "Manage Accounting",
@@ -200,6 +201,7 @@ fn idle_tray_menu_lists_recent_tasks_unchecked_and_no_unfinished_windows() {
     );
     assert_eq!(command(&menu, "Meetings"), Command::Start(TaskId(2)));
     assert_eq!(command(&menu, "Manage Tasks"), Command::Tasks);
+    assert_eq!(command(&menu, "History"), Command::History);
     assert_eq!(command(&menu, "Quit"), Command::Quit);
 }
 
@@ -220,6 +222,7 @@ fn tracking_tray_menu_offers_stop_and_checks_the_tracked_task() {
             "[ ] Meetings",
             "[x] Software Development",
             "---",
+            "Verlauf",
             "Monatsbericht erstellen",
             "Aufgaben verwalten",
             "Kontierung verwalten",

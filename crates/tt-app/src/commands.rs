@@ -29,11 +29,6 @@ pub enum Command {
 pub const RECENT_IN_MENU: usize = 5;
 
 impl Command {
-    /// Whether this build has the window the command opens.
-    pub fn available(self) -> bool {
-        !matches!(self, Command::History)
-    }
-
     /// The menu id: stable text that [`Command::parse`] reads back.
     pub fn id(self) -> String {
         match self {
@@ -121,7 +116,6 @@ pub fn tray_menu(s: &Snapshot) -> Vec<MenuEntry> {
         Command::Settings,
     ]
     .into_iter()
-    .filter(|c| c.available())
     .filter_map(|c| Some(MenuEntry::item(c.window_label(lang)?, c)))
     .collect();
     if !windows.is_empty() {

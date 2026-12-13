@@ -13,6 +13,7 @@
 //! | `answer break` / `answer work` | answers the interruption dialog |
 //! | `restore yes` / `restore no` | answers the restore question |
 //! | `quit` | the quit command |
+//! | `history ...` | the history window: see `history::dev::run` |
 //! | `state` | nothing: only writes the state file |
 //! | `open <reports\|tasks\|accounting\|settings>` | opens the window |
 //! | `settings state <CODE>` / `settings autostart <on\|off>` | sets the field in the settings dialog and saves |
@@ -93,6 +94,7 @@ pub fn run(app: &mut App, line: &str) {
         "task" => app.dev_task(rest),
         "backup" => app.dev_backup(rest),
         "confirm" => app.handle(Msg::Confirm(rest == "yes")),
+        "history" => crate::history::dev::run(app, rest),
         "state" => {}
         _ => eprintln!("dev: unknown command {line:?}"),
     }

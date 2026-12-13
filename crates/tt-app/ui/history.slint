@@ -1,0 +1,926 @@
+import { Button, CheckBox, LineEdit, ListView, Palette, TextEdit } from "std-widgets.slint";
+import { Style, AppKeys, IconButton } from "style.slint";
+
+export enum DayKind { work, holiday, time-off, vacation, sickness }
+
+// One square of the month grid. `date` is ISO, for the callbacks.
+export struct CalendarCell {
+    day: int,
+    date: string,
+    in-month: bool,
+    kind: DayKind,
+    holiday: string,
+    warning: bool,
+    today: bool,
+}
+
+export struct EntryRow {
+    id: int,
+    task: string,
+    start: string,
+    end: string,
+    duration: string,
+    notes: string,
+}
+
+export struct SummaryRow {
+    task: string,
+    duration: string,
+}
+
+export struct HistoryLabels {
+    previous-month: string,
+    next-month: string,
+    legend: string,
+    vacation: string,
+    sickness: string,
+    holiday: string,
+    time-off: string,
+    hint: string,
+    regulations: string,
+    target: string,
+    hours: string,
+    limit: string,
+    breaks: string,
+    rest: string,
+    task: string,
+    start: string,
+    end: string,
+    duration: string,
+    notes: string,
+    add: string,
+    summary: string,
+    total: string,
+    overtime: string,
+    edit: string,
+    delete: string,
+    accounting: string,
+    tasks: string,
+    report: string,
+}
+
+// The day colors of the Python window, light and dark. Time off is new.
+global DayColors {
+    out property <color> selected: #1976d2;
+    out property <color> hover: #90caf9;
+    out property <color> warning: Style.dark ? #ff8a80 : #d32f2f;
+    out property <color> total: Style.dark ? #90caf9 : #1976d2;
+    out property <color> overtime: #f57c00;
+
+    public pure function fill(kind: DayKind) -> color {
+        if kind == DayKind.vacation {
+            return Style.dark ? #388e3c : #81c784;
+        }
+        if kind == DayKind.sickness {
+            return Style.dark ? #c62828 : #ef9a9a;
+        }
+        if kind == DayKind.holiday {
+            return Style.dark ? #1565c0 : #64b5f6;
+        }
+        if kind == DayKind.time-off {
+            return Style.dark ? #7b1fa2 : #ce93d8;
+        }
+        return transparent;
+    }
+
+    public pure function chip(kind: DayKind) -> color {
+        if kind == DayKind.vacation {
+            return Style.dark ? #1b5e20 : #81c784;
+        }
+        if kind == DayKind.sickness {
+            return Style.dark ? #b71c1c : #ef9a9a;
+        }
+        if kind == DayKind.holiday {
+            return Style.dark ? #1565c0 : #64b5f6;
+        }
+        return Style.dark ? #6a1b9a : #ce93d8;
+    }
+
+    public pure function chip-text(kind: DayKind) -> color {
+        if Style.dark {
+            return white;
+        }
+        if kind == DayKind.vacation {
+            return #1b5e20;
+        }
+        if kind == DayKind.sickness {
+            return #b71c1c;
+        }
+        if kind == DayKind.holiday {
+            return #0d47a1;
+        }
+        return #4a148c;
+    }
+}
+
+// A small flag: the day is an official holiday.
+component Flag inherits Path {
+    width: 0.7rem;
+    height: self.width;
+    viewbox-width: 12;
+    viewbox-height: 12;
+    commands: "M 2 1 L 2 11 M 2 1.5 L 10 1.5 L 8 4 L 10 6.5 L 2 6.5 Z";
+    stroke-width: 1.2px;
+}
+
+// A warning triangle: the day has a line in the regulation box.
+component WarningMark inherits Path {
+    width: 0.75rem;
+    height: self.width;
+    viewbox-width: 12;
+    viewbox-height: 12;
+    commands: "M 6 0.8 L 11.5 11 L 0.5 11 Z M 6 4 L 6 7.6 M 6 9 L 6 9.8";
+    fill: DayColors.warning;
+    stroke: Style.dark ? #202020 : white;
+    stroke-width: 1px;
+}
+
+component DayCell inherits Rectangle {
+    in property <CalendarCell> cell;
+    in property <bool> selected;
+    out property <bool> hovered: touch.has-hover;
+    callback select();
+    callback cycle();
+
+    background: root.cell.in-month ? DayColors.fill(root.cell.kind) : transparent;
+    border-width: 0.5px;
+    border-color: Palette.border;
+    accessible-role: button;
+    accessible-label: root.cell.holiday == "" ? root.cell.date : root.cell.date + ", " + root.cell.holiday;
+    accessible-action-default => { root.select(); }
+
+    Text {
+        text: root.cell.day;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        font-weight: root.cell.today ? 800 : 400;
+        color: root.cell.in-month ? Palette.foreground : Style.muted;
+        opacity: root.cell.in-month ? 1 : 0.55;
+    }
+
+    if root.cell.in-month && root.cell.kind == DayKind.holiday: Flag {
+        x: 3px;
+        y: 3px;
+        stroke: Style.dark ? white : #0d47a1;
+        fill: Style.dark ? white : #0d47a1;
+    }
+
+    if root.cell.in-month && root.cell.warning: WarningMark {
+        x: parent.width - self.width - 3px;
+        y: 3px;
+    }
+
+    Rectangle {
+        border-width: root.selected || touch.has-hover ? 2px : 0px;
+        border-color: root.selected ? DayColors.selected : DayColors.hover;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
+                root.cycle();
+            }
+        }
+        clicked => { root.select(); }
+    }
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <DayKind> kind;
+    in property <bool> flag;
+
+    background: DayColors.chip(root.kind);
+    border-radius: 4px;
+    min-width: layout.min-width;
+    height: 1.6rem;
+
+    layout := HorizontalLayout {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        spacing: 0.25rem;
+        alignment: center;
+
+        if root.flag: VerticalLayout {
+            alignment: center;
+            Flag {
+                stroke: DayColors.chip-text(root.kind);
+                fill: DayColors.chip-text(root.kind);
+            }
+        }
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            font-size: 0.85rem;
+            color: DayColors.chip-text(root.kind);
+        }
+    }
+}
+
+// The cells of a table row or header: task and notes stretch, times keep their width.
+component Columns inherits HorizontalLayout {
+    in property <[string]> texts;
+    in property <bool> head;
+    in property <color> color: Palette.foreground;
+
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    spacing: 0.75rem;
+
+    for text[i] in root.texts: Text {
+        property <bool> stretches: i == 0 || i == 4;
+        property <length> fixed: i == 3 ? 5.4rem : 4.4rem;
+        text: text;
+        horizontal-stretch: self.stretches ? 1 : 0;
+        preferred-width: self.stretches ? 0px : self.fixed;
+        min-width: self.stretches ? 2rem : self.fixed;
+        max-width: self.stretches ? 10000px : self.fixed;
+        overflow: elide;
+        wrap: no-wrap;
+        vertical-alignment: center;
+        font-weight: root.head ? 600 : 400;
+        color: root.head ? Style.muted : root.color;
+    }
+}
+
+export component HistoryWindow inherits Window {
+    in property <string> heading;
+    in property <HistoryLabels> labels;
+    in property <string> month-title;
+    in property <[string]> weekdays;
+    in property <[CalendarCell]> cells;
+    in property <int> selected: -1;
+    in property <string> target-hours;
+    in property <bool> check-limit;
+    in property <bool> check-breaks;
+    in property <bool> check-rest;
+    in property <string> warnings;
+    in property <string> date-title;
+    in property <[EntryRow]> rows;
+    in property <[SummaryRow]> summary;
+    in property <string> total;
+    in property <bool> over-limit;
+    in property <string> overtime;
+    in-out property <int> current-row: -1;
+    out property <length> natural-width: 70rem;
+    out property <length> natural-height: 46rem;
+    property <int> hovered: -1;
+    property <length> row-height: 2rem;
+    property <length> cell-height: 2.5rem;
+
+    callback month(int);
+    callback select(string);
+    callback move(int);
+    callback cycle(string);
+    callback add-entry();
+    callback edit-entry(int);
+    callback delete-entry(int);
+    callback undo();
+    callback target(int);
+    callback limit-toggled(bool);
+    callback breaks-toggled(bool);
+    callback rest-toggled(bool);
+    callback command(string);
+    /// Generate Report: the report window on the selected month.
+    callback report();
+    callback show-timer();
+
+    public function focus-keys() {
+        keys.focus();
+    }
+
+    title: heading;
+    icon: @image-url("../assets/icon-64.png");
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    preferred-width: root.natural-width;
+    preferred-height: root.natural-height;
+    min-width: 56rem;
+    min-height: 36rem;
+    forward-focus: keys;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        keys := FocusScope {
+            key-pressed(event) => {
+                if event.modifiers.control && !event.modifiers.shift && (event.text == "z" || event.text == "Z") {
+                    root.undo();
+                    return accept;
+                }
+                if event.text == Key.LeftArrow {
+                    root.move(-1);
+                    return accept;
+                }
+                if event.text == Key.RightArrow {
+                    root.move(1);
+                    return accept;
+                }
+                if event.text == Key.UpArrow {
+                    root.move(-7);
+                    return accept;
+                }
+                if event.text == Key.DownArrow {
+                    root.move(7);
+                    return accept;
+                }
+                if event.text == Key.PageUp {
+                    root.month(-1);
+                    return accept;
+                }
+                if event.text == Key.PageDown {
+                    root.month(1);
+                    return accept;
+                }
+                reject
+            }
+
+            HorizontalLayout {
+                padding: 1rem;
+                spacing: 1.25rem;
+
+                left := VerticalLayout {
+                    width: 28rem;
+                    spacing: 0.6rem;
+
+                    HorizontalLayout {
+                        spacing: 0.5rem;
+                        IconButton {
+                            accessible-label: root.labels.previous-month;
+                            glyph: "M 8 1.5 L 3.5 6 L 8 10.5";
+                            stroke: true;
+                            clicked => { root.month(-1); }
+                        }
+                        Text {
+                            text: root.month-title;
+                            horizontal-stretch: 1;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            font-size: 1.15rem;
+                            font-weight: 700;
+                            color: Palette.foreground;
+                        }
+                        IconButton {
+                            accessible-label: root.labels.next-month;
+                            glyph: "M 4 1.5 L 8.5 6 L 4 10.5";
+                            stroke: true;
+                            clicked => { root.month(1); }
+                        }
+                    }
+
+                    grid := Rectangle {
+                        height: root.row-height * 0.9 + root.cell-height * 6;
+                        property <length> cell-width: self.width / 7;
+
+                        for name[i] in root.weekdays: Text {
+                            x: i * grid.cell-width;
+                            y: 0;
+                            width: grid.cell-width;
+                            height: root.row-height * 0.9;
+                            text: name;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            font-size: 0.85rem;
+                            font-weight: 600;
+                            color: i >= 5 ? Style.stop : Style.muted;
+                        }
+
+                        for cell[i] in root.cells: DayCell {
+                            x: Math.mod(i, 7) * grid.cell-width;
+                            y: root.row-height * 0.9 + Math.floor(i / 7) * root.cell-height;
+                            width: grid.cell-width;
+                            height: root.cell-height;
+                            cell: cell;
+                            selected: i == root.selected;
+                            select => {
+                                root.select(cell.date);
+                                keys.focus();
+                            }
+                            cycle => { root.cycle(cell.date); }
+                            changed hovered => {
+                                if self.hovered {
+                                    root.hovered = i;
+                                } else if root.hovered == i {
+                                    root.hovered = -1;
+                                }
+                            }
+                        }
+
+                        if root.hovered >= 0 && root.hovered < root.cells.length && root.cells[root.hovered].holiday != "": Rectangle {
+                            property <int> column: Math.mod(root.hovered, 7);
+                            x: Math.min(self.column * grid.cell-width, grid.width - self.width);
+                            y: root.row-height * 0.9 + (Math.floor(root.hovered / 7) + 1) * root.cell-height + 2px;
+                            width: tip.preferred-width + 1rem;
+                            height: tip.preferred-height + 0.6rem;
+                            background: Style.dark ? #f5f5f5 : #303030;
+                            border-radius: 4px;
+                            tip := Text {
+                                text: root.cells[root.hovered].holiday;
+                                color: Style.dark ? #202020 : white;
+                                font-size: 0.85rem;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 0.4rem;
+                        alignment: start;
+                        Text {
+                            text: root.labels.legend;
+                            vertical-alignment: center;
+                            font-weight: 700;
+                            color: Palette.foreground;
+                        }
+                        Chip {
+                            text: root.labels.vacation;
+                            kind: DayKind.vacation;
+                        }
+                        Chip {
+                            text: root.labels.sickness;
+                            kind: DayKind.sickness;
+                        }
+                        Chip {
+                            text: root.labels.holiday;
+                            kind: DayKind.holiday;
+                            flag: true;
+                        }
+                        Chip {
+                            text: root.labels.time-off;
+                            kind: DayKind.time-off;
+                        }
+                    }
+
+                    Text {
+                        text: root.labels.hint;
+                        font-size: 0.8rem;
+                        font-italic: true;
+                        color: Style.muted;
+                        wrap: word-wrap;
+                    }
+
+                    Rectangle {
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        border-radius: 6px;
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            padding: 0.8rem;
+                            spacing: 0.45rem;
+                            alignment: start;
+
+                            Text {
+                                text: root.labels.regulations;
+                                font-weight: 700;
+                                color: Palette.foreground;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 0.4rem;
+                                alignment: start;
+                                Text {
+                                    text: root.labels.target;
+                                    vertical-alignment: center;
+                                    color: Palette.foreground;
+                                }
+                                IconButton {
+                                    accessible-label: "-";
+                                    glyph: "M 2 6 L 10 6";
+                                    stroke: true;
+                                    clicked => { root.target(-1); }
+                                }
+                                Text {
+                                    text: root.target-hours + " " + root.labels.hours;
+                                    min-width: 3.5rem;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                    font-weight: 600;
+                                    color: Palette.foreground;
+                                }
+                                IconButton {
+                                    accessible-label: "+";
+                                    glyph: "M 2 6 L 10 6 M 6 2 L 6 10";
+                                    stroke: true;
+                                    clicked => { root.target(1); }
+                                }
+                            }
+
+                            CheckBox {
+                                text: root.labels.limit;
+                                checked: root.check-limit;
+                                toggled => { root.limit-toggled(self.checked); }
+                            }
+                            CheckBox {
+                                text: root.labels.breaks;
+                                checked: root.check-breaks;
+                                toggled => { root.breaks-toggled(self.checked); }
+                            }
+                            CheckBox {
+                                text: root.labels.rest;
+                                checked: root.check-rest;
+                                toggled => { root.rest-toggled(self.checked); }
+                            }
+
+                            if root.warnings != "": Text {
+                                text: root.warnings;
+                                wrap: word-wrap;
+                                font-weight: 700;
+                                color: DayColors.warning;
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 0.5rem;
+
+                    Text {
+                        vertical-stretch: 0;
+                        text: root.date-title;
+                        font-size: 1.3rem;
+                        font-weight: 700;
+                        color: Palette.foreground;
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 3;
+                        border-width: 1px;
+                        border-color: Palette.border;
+
+                        VerticalLayout {
+                            Rectangle {
+                                height: root.row-height;
+                                background: Palette.alternate-background;
+                                Columns {
+                                    head: true;
+                                    texts: [root.labels.task, root.labels.start, root.labels.end, root.labels.duration, root.labels.notes];
+                                }
+                            }
+
+                            ListView {
+                                for row[i] in root.rows: Rectangle {
+                                    height: root.row-height;
+                                    background: i == root.current-row ? Palette.selection-background : Math.mod(i, 2) == 1 ? Palette.alternate-background : transparent;
+
+                                    ContextMenuArea {
+                                        Menu {
+                                            MenuItem {
+                                                title: root.labels.edit;
+                                                activated => { root.edit-entry(row.id); }
+                                            }
+                                            MenuItem {
+                                                title: root.labels.delete;
+                                                activated => { root.delete-entry(row.id); }
+                                            }
+                                        }
+
+                                        TouchArea {
+                                            pointer-event(event) => {
+                                                if event.kind == PointerEventKind.down {
+                                                    root.current-row = i;
+                                                }
+                                            }
+                                            double-clicked => { root.edit-entry(row.id); }
+
+                                            Columns {
+                                                texts: [row.task, row.start, row.end, row.duration, row.notes];
+                                                color: i == root.current-row ? Palette.selection-foreground : Palette.foreground;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 0;
+                        Button {
+                            text: "+ " + root.labels.add;
+                            primary: true;
+                            min-height: 2.6rem;
+                            clicked => { root.add-entry(); }
+                        }
+                    }
+
+                    Text {
+                        vertical-stretch: 0;
+                        text: root.labels.summary;
+                        font-weight: 700;
+                        color: Palette.foreground;
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 2;
+                        border-width: 1px;
+                        border-color: Palette.border;
+
+                        VerticalLayout {
+                            Rectangle {
+                                height: root.row-height;
+                                background: Palette.alternate-background;
+                                HorizontalLayout {
+                                    padding-left: 0.5rem;
+                                    padding-right: 0.5rem;
+                                    Text {
+                                        text: root.labels.task;
+                                        horizontal-stretch: 1;
+                                        vertical-alignment: center;
+                                        font-weight: 600;
+                                        color: Style.muted;
+                                    }
+                                    Text {
+                                        text: root.labels.duration;
+                                        vertical-alignment: center;
+                                        font-weight: 600;
+                                        color: Style.muted;
+                                    }
+                                }
+                            }
+
+                            ListView {
+                                for line[i] in root.summary: HorizontalLayout {
+                                    height: root.row-height;
+                                    padding-left: 0.5rem;
+                                    padding-right: 0.5rem;
+                                    Text {
+                                        text: line.task;
+                                        horizontal-stretch: 1;
+                                        overflow: elide;
+                                        vertical-alignment: center;
+                                        color: Palette.foreground;
+                                    }
+                                    Text {
+                                        text: line.duration;
+                                        vertical-alignment: center;
+                                        color: Palette.foreground;
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 1px;
+                                background: Palette.border;
+                            }
+
+                            HorizontalLayout {
+                                height: root.row-height;
+                                padding-left: 0.5rem;
+                                padding-right: 0.5rem;
+                                Text {
+                                    text: root.labels.total;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                    font-weight: 700;
+                                    color: root.over-limit ? DayColors.warning : DayColors.total;
+                                }
+                                Text {
+                                    text: root.total;
+                                    vertical-alignment: center;
+                                    font-weight: 700;
+                                    color: root.over-limit ? DayColors.warning : DayColors.total;
+                                }
+                            }
+
+                            if root.overtime != "": HorizontalLayout {
+                                height: root.row-height;
+                                padding-left: 0.5rem;
+                                padding-right: 0.5rem;
+                                Text {
+                                    text: root.labels.overtime;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                    font-italic: true;
+                                    color: DayColors.overtime;
+                                }
+                                Text {
+                                    text: root.overtime;
+                                    vertical-alignment: center;
+                                    font-italic: true;
+                                    color: DayColors.overtime;
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 0;
+                        spacing: 0.6rem;
+                        alignment: start;
+                        Button {
+                            text: root.labels.accounting;
+                            clicked => { root.command("accounting"); }
+                        }
+                        Button {
+                            text: root.labels.tasks;
+                            clicked => { root.command("tasks"); }
+                        }
+                        Button {
+                            text: root.labels.report;
+                            clicked => { root.report(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export struct FormLabels {
+    task: string,
+    date: string,
+    start: string,
+    end: string,
+    notes: string,
+    notes-placeholder: string,
+    date-format: string,
+    show-tasks: string,
+    ok: string,
+    cancel: string,
+}
+
+// Add or edit one entry. The task field suggests names as it is typed; the button beside
+// it lists every active task.
+export component ManualEntryDialog inherits Window {
+    in property <string> heading;
+    in property <FormLabels> labels;
+    in-out property <string> task <=> task-edit.text;
+    in-out property <string> date <=> date-edit.text;
+    in-out property <string> start <=> start-edit.text;
+    in-out property <string> end <=> end-edit.text;
+    in-out property <string> notes <=> notes-edit.text;
+    in property <[string]> names;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: content.preferred-height;
+    property <length> row-height: 2rem;
+
+    callback save();
+    callback cancel();
+    callback task-edited(string);
+    callback show-names();
+    callback pick(string);
+    callback dismiss-names();
+    callback show-timer();
+
+    public function focus-task() {
+        task-edit.focus();
+        task-edit.select-all();
+    }
+
+    title: heading;
+    icon: @image-url("../assets/icon-64.png");
+    always-on-top: true;
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: 30rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        FocusScope {
+            capture-key-pressed(event) => {
+                if event.text == Key.Escape {
+                    if root.names.length > 0 {
+                        root.dismiss-names();
+                    } else {
+                        root.cancel();
+                    }
+                    return accept;
+                }
+                reject
+            }
+
+            content := VerticalLayout {
+                padding: 1.5rem;
+                spacing: 1rem;
+
+                GridLayout {
+                    spacing: 0.6rem;
+
+                    Row {
+                        Text {
+                            text: root.labels.task;
+                            vertical-alignment: center;
+                            color: Palette.foreground;
+                        }
+                        HorizontalLayout {
+                            spacing: 0.3rem;
+                            task-edit := LineEdit {
+                                accessible-label: root.labels.task;
+                                edited(text) => { root.task-edited(text); }
+                                accepted => { root.save(); }
+                            }
+                            IconButton {
+                                accessible-label: root.labels.show-tasks;
+                                glyph: "M 2 4 L 6 8 L 10 4";
+                                stroke: true;
+                                clicked => { root.show-names(); }
+                            }
+                        }
+                    }
+                    Row {
+                        Text {
+                            text: root.labels.date;
+                            vertical-alignment: center;
+                            color: Palette.foreground;
+                        }
+                        date-edit := LineEdit {
+                            placeholder-text: root.labels.date-format;
+                            accessible-label: root.labels.date;
+                            accepted => { root.save(); }
+                        }
+                    }
+                    Row {
+                        Text {
+                            text: root.labels.start;
+                            vertical-alignment: center;
+                            color: Palette.foreground;
+                        }
+                        start-edit := LineEdit {
+                            placeholder-text: "HH:MM";
+                            accessible-label: root.labels.start;
+                            accepted => { root.save(); }
+                        }
+                    }
+                    Row {
+                        Text {
+                            text: root.labels.end;
+                            vertical-alignment: center;
+                            color: Palette.foreground;
+                        }
+                        end-edit := LineEdit {
+                            placeholder-text: "HH:MM";
+                            accessible-label: root.labels.end;
+                            accepted => { root.save(); }
+                        }
+                    }
+                    Row {
+                        Text {
+                            text: root.labels.notes;
+                            vertical-alignment: top;
+                            color: Palette.foreground;
+                        }
+                        notes-edit := TextEdit {
+                            height: 5rem;
+                            placeholder-text: root.labels.notes-placeholder;
+                            accessible-label: root.labels.notes;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: LayoutAlignment.end;
+                    spacing: 0.75rem;
+                    Button {
+                        text: root.labels.cancel;
+                        min-width: 6rem;
+                        clicked => { root.cancel(); }
+                    }
+                    Button {
+                        text: root.labels.ok;
+                        primary: true;
+                        min-width: 6rem;
+                        clicked => { root.save(); }
+                    }
+                }
+            }
+
+            if root.names.length > 0: Rectangle {
+                x: task-edit.absolute-position.x - root.absolute-position.x;
+                y: task-edit.absolute-position.y - root.absolute-position.y + task-edit.height;
+                width: task-edit.width;
+                height: Math.min(root.names.length, 6) * root.row-height + 2px;
+                background: Palette.alternate-background;
+                border-width: 1px;
+                border-color: Palette.border;
+                drop-shadow-blur: 6px;
+                drop-shadow-color: #00000040;
+
+                ListView {
+                    x: 1px;
+                    y: 1px;
+                    width: parent.width - 2px;
+                    height: parent.height - 2px;
+                    for name in root.names: Rectangle {
+                        height: root.row-height;
+                        background: pick.has-hover ? Palette.accent-background : transparent;
+                        Text {
+                            x: 0.6rem;
+                            width: parent.width - 1.2rem;
+                            text: name;
+                            overflow: elide;
+                            vertical-alignment: center;
+                            color: pick.has-hover ? Palette.accent-foreground : Palette.foreground;
+                        }
+                        pick := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.pick(name); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

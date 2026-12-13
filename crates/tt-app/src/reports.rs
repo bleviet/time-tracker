@@ -409,6 +409,15 @@ impl App {
         }
     }
 
+    /// The report window on `period`, as the history window's Generate Report opens it.
+    pub(crate) fn open_reports_on(&mut self, period: YearMonth, now: DateTime<Utc>) {
+        self.open_reports(now);
+        if let Some(reports) = &mut self.forms.reports {
+            reports.form.period = period;
+        }
+        self.load_report_month();
+    }
+
     pub(crate) fn reports_msg(&mut self, msg: Msg, now: DateTime<Utc>) {
         let Some(reports) = &mut self.forms.reports else {
             return;

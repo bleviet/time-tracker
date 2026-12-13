@@ -451,6 +451,7 @@ impl App {
         self.restyle(look, lang);
         self.relabel_settings();
         self.refresh_forms();
+        self.refresh_history();
     }
 
     /// The texts of the settings dialog that Rust writes: states, frequencies, the limit

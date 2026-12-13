@@ -23,6 +23,7 @@ use crate::commands::{self, Command, MenuEntry};
 use crate::config::Look;
 use crate::day::Day;
 use crate::forms::Forms;
+use crate::history::{self, History};
 use crate::suggest::suggestions;
 use crate::tray::{Tray, TrayEvent, TrayView};
 use crate::ui::{self, Place};
@@ -61,6 +62,7 @@ pub enum Msg {
     Backup(crate::backup::Msg),
     /// The answer to a question of [`Forms`].
     Confirm(bool),
+    History(history::Msg),
 }
 
 impl From<TrayEvent> for Msg {
@@ -188,6 +190,7 @@ pub struct App {
     message_lines: Vec<String>,
     pub(crate) paths: DataPaths,
     pub(crate) forms: Forms,
+    pub(crate) history: History,
     _ticker: slint::Timer,
     #[cfg(feature = "dev-hooks")]
     pub(crate) dev: crate::dev::Hooks,
@@ -236,6 +239,7 @@ impl App {
             message_lines: Vec::new(),
             paths,
             forms: Forms::default(),
+            history: History::default(),
             _ticker: ticker,
             #[cfg(feature = "dev-hooks")]
             dev: crate::dev::Hooks::from_env(),
@@ -272,8 +276,8 @@ impl App {
         &self.forms
     }
 
-    /// The windows on screen, by name: `timer`, `away`, `restore`, `message`, and those of
-    /// [`Forms::windows`].
+    /// The windows on screen, by name: `timer`, `away`, `restore`, `message`, those of
+    /// [`Forms::windows`], and those of [`History::visible_windows`].
     pub fn visible_windows(&self) -> Vec<(&'static str, &slint::Window)> {
         [
             ("timer", Some(self.window.window())),
@@ -285,6 +289,7 @@ impl App {
         .filter_map(|(name, window)| Some((name, window?)))
         .chain(self.forms.windows())
         .filter(|(_, window)| window.is_visible())
+        .chain(self.history.visible_windows())
         .collect()
     }
 
@@ -360,6 +365,7 @@ impl App {
                     self.handle(msg);
                 }
             }
+            Msg::History(msg) => self.history_msg(msg, now),
         }
         self.render();
     }
@@ -375,7 +381,41 @@ impl App {
             Command::Tasks => self.open_tasks(),
             Command::Accounting => self.open_accounting(),
             Command::Settings => self.open_settings(),
-            Command::History => {}
+            Command::History => self.history_msg(history::Msg::Open, now),
+        }
+    }
+
+    /// Runs one message of the history window, then what it asks of the shell.
+    fn history_msg(&mut self, msg: history::Msg, now: DateTime<Utc>) {
+        let mut env = history::Env {
+            store: &mut self.store,
+            prefs: &self.prefs,
+            ctx: history::context(&self.prefs, self.zone, now, self.lang),
+            look: self.look,
+        };
+        match self.history.handle(msg, &mut env) {
+            Ok(history::Out::Nothing) => {}
+            Ok(history::Out::Changed) => {
+                self.reload_day();
+                self.refresh_forms();
+            }
+            Ok(history::Out::StopTimer) => {
+                self.timer_event(Event::Stop, now);
+                if self.timer.state() == State::Idle {
+                    self.history_msg(history::Msg::Resume, now);
+                } else {
+                    self.history.cancel_change();
+                }
+            }
+            Ok(history::Out::Prefs(prefs)) => {
+                if let Err(e) = tt_store::prefs::save(&self.paths.preferences(), &prefs) {
+                    self.show_error(&format!("{}: {e}", self.paths.preferences().display()));
+                    return;
+                }
+                self.apply_prefs(prefs);
+            }
+            Ok(history::Out::Report(period)) => self.open_reports_on(period, now),
+            Err(e) => self.show_error(&e.to_string()),
         }
     }
 
@@ -412,6 +452,12 @@ impl App {
             Ok(day) => self.day = day,
             Err(e) => self.show_error(&e.to_string()),
         }
+        self.refresh_history();
+    }
+
+    /// Reads the history window's month again, when it is open.
+    pub(crate) fn refresh_history(&mut self) {
+        self.history_msg(history::Msg::Refresh, self.clock.now());
     }
 
     pub(crate) fn react(&mut self, effect: &Effect) {
@@ -457,6 +503,7 @@ impl App {
             self.messages = None;
         }
         self.forms.restyle(look, lang);
+        self.history.restyle(look, lang);
     }
 
     /// The tray and the timer window, from the current state.
@@ -716,13 +763,14 @@ impl App {
             .map(|(name, _)| name)
             .collect();
         format!(
-            "state={state} away_dialog={} restore_dialog={} message_dialog={} suggestions={} offset_s={} forms={}",
+            "state={state} away_dialog={} restore_dialog={} message_dialog={} suggestions={} offset_s={} forms={} {}",
             open(self.away.as_ref().map(|d| d.window())),
             open(self.question.as_ref().map(|d| d.window())),
             open(self.messages.as_ref().map(|d| d.window())),
             self.suggestion_model.row_count(),
             self.clock.offset.num_seconds(),
             forms.join(","),
+            self.history.dev_state(),
         )
     }
 }

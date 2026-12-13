@@ -18,6 +18,7 @@ pub mod day;
 #[cfg(feature = "dev-hooks")]
 mod dev;
 pub mod forms;
+pub mod history;
 pub mod platform;
 pub mod reports;
 pub mod settings;
