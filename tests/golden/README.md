@@ -195,9 +195,15 @@ Target and limit notifications while tracking live in `timer/target_and_limit.js
 
 `en.json` and `de.json` are the `TRANSLATIONS` tables. `tr(key)` returns the key itself when a table lacks it. Placeholders use Python `str.format` syntax, such as `{minutes}`.
 
+## expected-rust/
+
+The Rust rewrite fixes some quirks on purpose. A fix that changes a fixture puts a full replacement file at the same relative path under `expected-rust/`. The Rust harness, `crates/tt-golden`, compares against the `expected-rust/` file when it exists and against `expected/` otherwise. `generate.py` never reads or writes `expected-rust/`.
+
+[DEVIATIONS.md](DEVIATIONS.md) holds the keep or fix decision for each quirk below, the PR that lands it, and its overlay files. `python3 tests/golden/diff_overlay.py` prints the diff between each overlay file and the Python fixture it replaces.
+
 ## Known quirks captured as-is
 
-The fixtures record current behavior, including the following. Some are likely bugs. Decide for each one whether the rewrite keeps it, then update the fixture on purpose.
+The fixtures record current behavior, including the following. Some are likely bugs. [DEVIATIONS.md](DEVIATIONS.md) records whether the Rust app keeps or fixes each one.
 
 1. Reports skip archived tasks. Their hours vanish from the matrix, Excel, and detailed reports, the history window, backups, and the timer's daily total (`reports/`, `regulations/daily_2026-03.json` 2026-03-19, `timer/target_and_limit.json`).
 2. The matrix report leaves tasks without an active accounting profile out of Total Work and Overtime, including Pause, Vacation, Sickness, and the configured time-off days. A vacation day shows the full target as negative overtime (`reports/matrix/2026-03.en.csv`).

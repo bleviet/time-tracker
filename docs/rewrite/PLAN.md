@@ -1,6 +1,6 @@
 # Rust rewrite plan
 
-Status: draft for operator review, 2026-12-13. Nothing below has started.
+Status: accepted by the operator on 2026-12-13. Work runs on branch `rewrite/rust`.
 
 ## What changes
 
@@ -44,9 +44,9 @@ crates/
 
 Key crates: `slint ~1.18` (Slint 1.19 needs rustc 1.95; the Windows host has 1.93), `tray-icon`, `ksni`, `rusqlite` (bundled), `rust_xlsxwriter`, `serde`, `serde_json`, `serde_yaml`, `chrono` + `chrono-tz`, `directories`, `zbus`, `windows-sys`, `objc2`. No async runtime: every DB call is synchronous and takes well under a frame.
 
-## Quirk decisions (proposed, operator decides in PR 1)
+## Quirk decisions (accepted 2026-12-13)
 
-`tests/golden/README.md` lists 26 behaviors the fixtures record as-is. Proposal per quirk. *Keep* means the Rust app reproduces the Python output. *Fix* means an overlay file. *Decide* means a product call I can't make for you; the proposal is my recommendation.
+`tests/golden/README.md` lists 26 behaviors the fixtures record as-is. Proposal per quirk. *Keep* means the Rust app reproduces the Python output. *Fix* means an overlay file. *Decide* means a product call I can't make for you; the proposal is my recommendation. The operator accepted every proposal on 2026-12-13: each *Decide → fix* row is a fix, and #26 is keep. `tests/golden/DEVIATIONS.md` is the record.
 
 | # | Quirk (short) | Proposal | Lands in |
 |---|---|---|---|
@@ -269,7 +269,7 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 
 ## Open decisions for the operator
 
-1. The *decide* rows in the quirk table: 1, 2, 10, 11, 13.
+1. ~~The *decide* rows in the quirk table: 1, 2, 10, 11, 13.~~ Decided 2026-12-13: all fix, as proposed.
 2. Code signing: Windows (SmartScreen warns on unsigned exes) and macOS (Gatekeeper blocks unsigned apps). Both need paid certificates.
 3. Whether CI may run on GitHub Actions. That needs a push to `github.com/bleviet/time-tracker`.
 4. Minimum OS versions. Proposal: Windows 10 1809+, macOS 12+, Linux with a StatusNotifierItem tray (GNOME needs the AppIndicator extension).

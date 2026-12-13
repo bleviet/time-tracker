@@ -1,4 +1,4 @@
 # Generated fixtures are compared byte for byte: editors must not touch them.
-[expected/**]
+[{expected,expected-rust}/**]
 trim_trailing_whitespace = false
 insert_final_newline = false
