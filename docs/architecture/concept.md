@@ -1,3 +1,5 @@
+> The original design of the Python app in `app/`, kept for its history. The Rust app that replaces it is described in [overview.md](overview.md).
+
 To develop a robust, cross-platform time tracking application that meets your specific requirements for background execution, German localization, and report generation, I have designed a modular architecture.
 
 Per your preference, this architecture utilizes **Python** and adheres to best practices like Separation of Concerns and Extensibility.

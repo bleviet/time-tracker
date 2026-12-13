@@ -1,41 +1,28 @@
 # Internationalization (i18n)
 
-The application supports multiple languages with immediate UI updates and system locale detection.
+The app is in English and German. The language comes from the preferences (`language`), else from the OS locale; changing it in Settings relabels every window at once.
 
-## Architecture
+## Where the texts live
 
-The internationalization system is built as a standalone module `app.i18n` to decouple translation logic from the UI.
+- `tests/golden/expected/i18n/{en,de}.json`: the Python app's texts, recorded by `tests/golden/generate.py`. Never edit them by hand.
+- `tests/golden/expected-rust/i18n/{en,de}.json`: the full tables the Rust app uses, the Python texts plus the keys only the Rust app has. Add new keys here, in both files.
+- `crates/tt-core/build.rs` picks the files and `tt_core::i18n` embeds them. `tr(lang, key)` returns the text, or the key itself when it is missing, as Python's `tr()` did; `tr_args(lang, key, args)` fills `{name}` placeholders.
 
-### Key Components
+The files use sorted keys, a one-space indent, UTF-8 without escapes, and a trailing newline. Keys are grouped by window or feature (`settings.*`, `history.*`, `first_run.*`).
 
-1.  **`app.i18n.translations`**: Contains the dictionary of all translatable strings.
-    -   Structure: `{'en': {'key': 'value'}, 'de': {'key': 'wert'}}`
-    -   Keys are hierarchical (e.g., `settings.general`, `main.title`).
+## In the windows
 
-2.  **`app.i18n` Module**:
-    -   `tr(key, **kwargs)`: The core translation function. Returns the translated string for the current language. Supports Python-style string formatting.
-    -   `set_language(lang)`: Sets the current language and updates `QLocale`.
-    -   `detect_system_language()`: Detects the OS language (defaults to 'en' if not supported).
-    -   `on_language_changed(callback)`: Registry for observers.
+- Slint windows read texts through the `Tr` global in `crates/tt-app/ui/widgets.slint`: `Tr.t("settings.title")`. Rust answers its `lookup` callback from `tt_core::i18n` and sets its `lang` property (`apply_lang!` in `crates/tt-app/src/forms.rs`). Every binding that calls `Tr.t` depends on `lang`, so setting it relabels the window.
+- Texts built in Rust (the tray menu, notices, the history window's labels, reports) call `tr` or `tr_args` with the current `Lang` and are rebuilt after a language change.
+- Dates and numbers follow the language, for example `dd.mm.yyyy` and a decimal comma in German.
 
-3.  **Observer Pattern**:
-    -   UI components (Windows, Dialogs, Tray) subscribe to language changes via `on_language_changed`.
-    -   When language changes, they call their own `retranslate_ui()` method to update texts immediately.
+## Checks
 
-### Dynamic Updates
+- `cargo test -p tt-golden` checks that every key of the tables looks up to its text through `tr`.
+- Tests in `crates/tt-app/src/forms.rs`, `crates/tt-app/src/history/tests.rs` and `crates/tt-app/src/first_run/tests.rs` check that the keys the windows use exist in both languages.
 
-Unlike standard Qt applications that often require a restart or `.qm` file reloading, this application uses a lightweight dictionary-based approach.
+## Adding a language
 
-1.  User selects language in **Settings**.
-2.  `SettingsDialog` calls `set_language()`.
-3.  `set_language` updates `QLocale` (for dates/numbers) and notifies all subscribers.
-4.  Subscribers (e.g., `MainWindow`, `HistoryWindow`) execute `retranslate_ui()`.
-5.  All labels, buttons, and titles are updated instantly.
-
-## Adding a New Language
-
-1.  Open `app/i18n/translations.py`.
-2.  Add a new key to the `TRANSLATIONS` dictionary (e.g., `"fr"` for French).
-3.  Copy structure from `"en"` and translate values.
-4.  Update `SUPPORTED_LANGUAGES` in `app/i18n/__init__.py`.
-5.  Add the language to `get_available_languages()`.
+1. Add a variant to `tt_core::i18n::Lang`, with its code in `from_code` and `code`.
+2. Add `tests/golden/expected-rust/i18n/<code>.json` with every key, and add the code to the list in `crates/tt-core/build.rs` and the table in `tt_core::i18n`.
+3. Add the language to the settings dialog's list and to `config::language` in `crates/tt-app/src/config.rs`, which maps the OS locale.

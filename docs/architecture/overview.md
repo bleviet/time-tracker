@@ -1,86 +1,44 @@
 # Architecture Overview
 
-The Time Tracker application is built using a **Clean Architecture** approach, separating concerns into distinct layers. This ensures that business logic is decoupled from the UI and infrastructure, making the system testable and maintainable.
+The Time Tracker is a Cargo workspace (`Cargo.toml` at the top). The domain logic is pure and knows nothing of SQLite, the OS or the UI; the app crate wires the pieces together on one UI thread.
 
-## 1. High-Level Layers
+## Crates
 
-The application is structured into four main layers (inside the `app/` directory):
+| Crate | Responsibility | Depends on |
+|---|---|---|
+| `crates/tt-core` | Domain logic as pure functions over plain data, no I/O: the model (`Task`, `TimeEntry`, `TaskKind`, `Preferences`), German holidays (`calendar`), the timer state machine and lock policy (`timer`), counting time per day (`days`), working time rules (`regulations`), the history window's rules (`history`), the reports (`reports`), and the UI texts (`i18n`). The reports come back as bytes; the caller writes the file. | no workspace crate |
+| `crates/tt-store` | SQLite through `rusqlite`: the schema and its migration from the Python app's database, the repositories, the preferences file (`prefs`), backup and restore (`backup`), and `copy_database` for the first start. Every call is synchronous. | `tt-core` |
+| `crates/tt-os` | The OS: the session lock monitor (WTS messages on Windows, logind and ScreenSaver over D-Bus on Linux, distributed notifications and `NSWorkspace` on macOS), `DataPaths` (the one place that names every file), the single-instance guard and autostart. | none of the others |
+| `crates/tt-app` | The desktop app: tray icon, timer window and the other windows in Slint 1.18 on its software renderer. `App` in `src/shell.rs` holds all state on the UI thread; every event is a `Msg`. `src/first_run.rs` copies a Python app's data on the first start. | all of the above |
+| `crates/tt-cli` | A developer tool over the same crates: holidays, database info and migration, backups, a day's totals, reports, timer scenarios and a lock event log. Not shipped. | `tt-core`, `tt-store`, `tt-os`, `tt-golden` |
+| `crates/tt-golden` | Runs the domain and store code against the fixtures recorded from the Python app in `tests/golden` (see [tests/golden/README.md](../../tests/golden/README.md)). | `tt-core`, `tt-store` |
 
-| Layer | Directory | Responsibility | Dependencies |
-|-------|-----------|----------------|--------------|
-| **Domain** | `app/domain` | Operations-agnostic entities (Pydantic models). Contains the core data structures (`Task`, `TimeEntry`). | None |
-| **Services** | `app/services` | Pure business logic. Orchestrates operations, manages state (e.g., `TimerService`), and handles calculations. | Domain, Repository Interfaces |
-| **Infrastructure** | `app/infra` | External concerns: Database, File System, OS Hooks, Configuration. Implements repository interfaces. | Domain |
-| **Presentation (UI)** | `app/ui` | User Interface logic using PySide6 (Qt). Handles user input and visualizes state. | Services, Domain |
+`crates/tt-app/README.md` maps the app's files and the steps to add a window; `crates/tt-os/README.md` has the paths and the lock monitor's platforms.
 
-## 2. Directory Structure
+## Startup
 
-```text
-app/
-├── domain/             # Pydantic models (Schema definitions)
-│   └── models.py       # Task, TimeEntry, UserPreferences models
-├── services/           # Application Business Logic
-│   ├── timer_service.py    # Core state machine (Start/Stop/Pause)
-│   ├── calendar_service.py # Holiday & Weekend calculations
-│   └── report_service.py   # Report generation orchestration
-├── infra/              # Infrastructure Implementations
-│   ├── db.py               # SQLAlchemy Async Engine setup
-│   ├── repository.py       # Database access objects
-│   └── os_hooks/           # OS-specific monitoring (Idle detection)
-├── ui/                 # Presentation Layer
-│   ├── tray_icon.py        # Main Application Controller (SystemTrayApp)
-│   ├── main_window.py      # Floating Timer Widget
-│   ├── history_window.py   # Complex Management UI (Calendar/Tables)
-│   └── report_window.py    # Report Configuration Wizard
-└── i18n/               # Internationalization
-    └── translations.py     # Translation strings (EN/DE)
-```
+`tt_app::run` (in `crates/tt-app/src/lib.rs`):
 
-## 3. Core Components
+1. Resolves `DataPaths` from `%APPDATA%` or `$HOME`, or from `--data-dir`.
+2. Takes the single-instance lock; a second start exits at once.
+3. On the first start, copies the Python app's data into the app's own folder (`first_run::prepare`).
+4. Loads the preferences, creates the tray icon, opens the database and runs the timer's startup (closing what a crash left open), shows the timer window, starts the lock monitor, and enters the event loop.
 
-### SystemTrayApp (`app.ui.tray_icon`)
-The root controller of the application. It does not just manage the tray icon but orchestrates the entire application lifecycle:
-- Initializes the Async event loop.
-- Sets up the `TimerService` and `SystemMonitor`.
-- Manages window visibility (`MainWindow`, `HistoryWindow`).
-- Handles Global Shortcuts and System Events (Quit, Minimize).
+## Threads and events
 
-### TimerService (`app.services.timer_service`)
-The heart of the application. It acts as the "source of truth" for the tracking state.
-- **Pattern**: Observer (via Qt Signals).
-- **Responsibility**: Tracks current entry, notifies UI of ticks (every second), handles Pause/Resume logic.
-- **Persistence**: Periodically auto-saves active entries to prevent data loss.
+- The UI thread owns `App`. Other threads (the lock monitor, the tray's menu events, the one-second tick) only `post` a `Msg`; `App::dispatch` runs it on the UI thread, then `render` brings the tray and the windows up to date.
+- The timer is a state machine in `tt_core::timer`: the app feeds it events (start, stop, lock, unlock, tick) and stores what it returns. The running entry is written every 10 seconds (the heartbeat), so a crash loses at most that.
+- Each window has a pure view model, tested without a window, and a thin part that fills its Slint component and turns callbacks into a `Msg`.
 
-### Repositories (`app.infra.repository`)
-Abstraction layer over the database.
-- Uses **SQLAlchemy 2.0 (AsyncIO)** with `aiosqlite`.
-- Provides async methods for CRUD operations (`get_overlapping`, `create`, `update`).
-- Handles "Orphaned Entry" recovery (detecting entries left open after a crash).
+## Data
 
-### SystemMonitor (`app.infra.os_hooks`)
-Monitors User Activity to handle "Auto-Pause".
-- Detects Screen Lock/Unlock events.
-- **Windows**: Uses Win32 APIs (`pywin32`) to detect lock session.
-- **macOS**: Uses `pyobjc` to listen for `NSWorkspace` notifications.
+- One SQLite database, schema v2 (`PRAGMA user_version = 2`), times in UTC. [tests/golden/DEVIATIONS.md](../../tests/golden/DEVIATIONS.md#schema-v2) describes the tables and the migration.
+- One preferences file, `user_prefs.json`, written atomically (temporary file, then rename).
+- Backups are JSON files (format v2); format v1 files from the Python app still restore.
+- All files live in the app's folder, `rust` inside the data folder. The Python app's files next to it are only read, on the first start and to list its backups.
 
-## 4. Key Design Patterns
+## Technology
 
-### Asynchronous UI
-The application integrates Python's `asyncio` event loop with Qt's Event Loop (`QEventLoop`).
-- **Startup**: `SystemTrayApp` sets up the `asyncio` loop running on the main thread (cooperatively via `QTimer` or `qasync` style integration).
-- **Operations**: Database calls are `await`ed, ensuring the UI never freezes during heavy queries or report generation.
+- Rust (version pinned in `rust-toolchain.toml`), Slint 1.18 with the winit backend and the software renderer, `rusqlite` with bundled SQLite, `chrono` and `chrono-tz`, `rust_xlsxwriter` for Excel, `tray-icon` (Windows, macOS) and `ksni` (Linux) for the tray.
 
-### Observer Pattern (Signals & Slots)
-The UI is decoupled from the Service layer.
-- **TimerService** emits signals: `task_started`, `tick`, `task_stopped`.
-- **UI Components** connect to these signals to update their views.
-- The Service does *not* know about the UI classes.
-
-## 5. Technology Stack
-
-- **Language**: Python 3.12+
-- **GUI Framework**: PySide6 (Qt 6.8+)
-- **Database**: SQLite (via `aiosqlite` + `SQLAlchemy`)
-- **Validation**: Pydantic v2
-- **Reporting**: `XlsxWriter` (Excel), `Jinja2` (HTML/PDF prep)
-- **Time/Date**: Native `datetime` + `holidays` library
+The Python app this replaces is described in [concept.md](concept.md) and stays in `app/` until plan PR 15.

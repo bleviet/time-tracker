@@ -10,7 +10,7 @@ OS integration for the time tracker. No async runtime.
 | `lock::LockEvent { kind, at, source }` | `kind: LockKind` (`Locked`, `Unlocked`, `Sleep`, `Wake`), `at: SystemTime` (UTC instant the notification reached the process), `source: &'static str` (OS mechanism). |
 | `lock::Monitor { hooks }` | One line per OS hook that was attached. |
 | `lock::park(duration)` | Blocks. On macOS it runs the run loop, so call it from the main thread of a program that has no other event loop (`tt-cli lockwatch`). |
-| `DataPaths::current()` / `DataPaths::resolve(os, env)` | `data_dir` and `config_dir`, plus `database()`, `preferences()`, `backups_dir()`, `settings_yaml()`, `report_settings_yaml()`, `instance_lock()`. Same locations as the Python app. |
+| `DataPaths::current()` / `DataPaths::resolve(os, env)` | `data_dir` and `config_dir` (the Python app's folders), and the app's own files in `app_dir()`: `database()`, `preferences()`, `report_settings()`, `backups_dir()`, `instance_lock()`. `python()` gives `PythonFiles`, the Python app's `database`, `preferences`, `settings_yaml`, `report_settings_yaml`, and `backups_dir`, which the app only reads. No other code names a file of either app. |
 | `InstanceGuard::acquire(path)` | Exclusive lock on a file. `Err(InstanceError::AlreadyRunning)` when another process holds it. Dropping the guard releases it. |
 | `Autostart::current(exe)` / `Autostart::resolve(os, env, exe)` | `enable()`, `disable()` (succeeds when absent), `is_enabled()`, `location()`. |
 | `Os` | `Windows`, `Linux`, `MacOs`; `Os::CURRENT`. |
@@ -19,8 +19,9 @@ OS integration for the time tracker. No async runtime.
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
-| data (db, `user_prefs.json`, `backups/`, lock file) | `%APPDATA%\TimeTracker` | `~/.local/share/timetracker` | `~/.local/share/timetracker` (the Python app uses the Linux layout) |
-| config (`settings.yaml`, `report_settings.yaml`) | `%APPDATA%\TimeTracker` | `~/.config/timetracker` | `~/.config/timetracker` |
+| the app (`timetracker.db`, `user_prefs.json`, `report_settings.yaml`, `backups/`, `timetracker.lock`) | `%APPDATA%\TimeTracker\rust` | `~/.local/share/timetracker/rust` | `~/.local/share/timetracker/rust` |
+| Python app data (`timetracker.db`, `user_prefs.json`, `backups/`), read only | `%APPDATA%\TimeTracker` | `~/.local/share/timetracker` | `~/.local/share/timetracker` (the Python app uses the Linux layout) |
+| Python app config (`settings.yaml`, `report_settings.yaml`), read only | `%APPDATA%\TimeTracker` | `~/.config/timetracker` | `~/.config/timetracker` |
 | autostart | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value `TimeTracker` | `$XDG_CONFIG_HOME/autostart/timetracker.desktop` | `~/Library/LaunchAgents/io.github.bleviet.timetracker.plist` |
 | lock events | hidden window, `WM_WTSSESSION_CHANGE`, `WM_POWERBROADCAST` | logind `Lock`/`Unlock`/`LockedHint`/`PrepareForSleep`, ScreenSaver `ActiveChanged` | `com.apple.screenIsLocked`/`screenIsUnlocked`, NSWorkspace sleep/wake/session switch |
 

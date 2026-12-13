@@ -1,281 +1,111 @@
 # Time Tracker
 
-A cross-platform time tracking application with German holiday support and automatic pause/resume functionality.
+A tray app that tracks working time per task, with German holidays, the German working time rules (ArbZG), and a question about the time you were away when you unlock your screen. Written in Rust with a Slint UI on its software renderer: the tray icon shows about 40 ms after a cold start on Windows.
 
 ## Features
 
-- ✅ **System Tray Integration** - Runs in background, always accessible
-- ✅ **Multi-Task Tracking** - Track time across multiple projects/tasks
-- ✅ **German Holiday Support** - Automatically detects German holidays (configurable by state)
-- ✅ **Auto-Pause on Lock** - Pauses tracking when you lock your screen
-- ✅ **Smart Resume** - Asks if time during absence was work or break
-- ✅ **Work Regulations** - Configurable daily targets and German ArbZG compliance
-- ✅ **Overtime Tracking** - Automatic daily/total overtime calculation in reports
-- ✅ **Auto-Save** - Periodic background saves every 60 seconds for data safety
-- ✅ **Advanced Reporting** - Monthly reports, Accounting exports, and Sick/Vacation leave management
-- ✅ **Theme Support** - Light, Dark, or Auto (follows system) theme selection
-- ✅ **Font Scaling** - Adjustable font size (50% - 200%) for high-DPI displays
-- ✅ **Scheduled Backups** - Automatic backups with configurable time and frequency
-- ✅ **Splash Screen** - Immediate visual feedback during startup
-- ✅ **Clean Architecture** - Modular design with separation of concerns
-- ✅ **Internationalization** - Fully localized in English and German
-- ✅ **Cross-Platform** - Works on Windows, Linux, and macOS
+- **Tray icon and timer window**: type a task name and press Enter; the window shows the task's time and the day's total. The tray menu starts your recent tasks.
+- **Screen lock**: locking the screen pauses the timer. On unlock the app asks whether the time away was work or a break. Short locks (under 5 minutes by default) count as work.
+- **History**: a month calendar with day colors and holidays, the day's entries to add, edit and delete, vacation and sickness days, undo, and ArbZG warnings (daily limit, breaks, rest time).
+- **Reports**: monthly matrix CSV, detailed CSV and Excel workbook, in English or German, with marked time off and excluded tasks.
+- **Task kinds**: each task counts as work, vacation, sickness, pause or other time off.
+- **Accounting profiles**: book tasks to cost centers or projects with your own attribute columns.
+- **Backups**: scheduled and manual JSON backups, and restore.
+- **Settings**: language (English, German), light, dark or system theme, font size, German state, daily target and limit, autostart at login.
+- **Windows, Linux and macOS** (macOS builds are type-checked only so far).
 
-## Architecture
+## Install
 
-See [Architecture Documentation](docs/architecture/overview.md) for details.
+The release workflow (`.github/workflows/release.yml`) builds these from a `v*` tag; [docs/deployment.md](docs/deployment.md) says how to build them locally. Nothing is signed yet, so Windows SmartScreen and macOS Gatekeeper warn on first start.
 
+| OS | File | How |
+|---|---|---|
+| Windows 10, 11 | `TimeTracker-<version>-windows-x86_64.msi` | Double-click. Installs for your user only to `%LOCALAPPDATA%\Programs\TimeTracker`, no admin rights, Start menu entry "Time Tracker". Remove it in Settings > Apps. |
+| Windows | `TimeTracker-<version>-windows-x86_64.zip` | Unzip anywhere and run `tt-app.exe`. |
+| Debian, Ubuntu | `timetracker_<version>-1_amd64.deb` | `sudo apt install ./timetracker_<version>-1_amd64.deb`, then start "Time Tracker" from the app menu or run `tt-app`. |
+| Other Linux | `TimeTracker-<version>-x86_64.AppImage` | `chmod +x` it and run it. |
+| macOS 12+ | `TimeTracker-<version>-macos-universal.dmg` | Drag "Time Tracker" to Applications. The app lives in the menu bar, not the Dock. |
 
-## Installation
+On Linux the tray icon needs a StatusNotifierItem host: KDE has one; GNOME needs the AppIndicator extension.
 
-### Prerequisites
+### Run from source
 
-- Python 3.10 or higher
-- pip (Python package manager)
-
-### Steps
-
-1. Clone or download this repository
-
-2. Install dependencies:
-```bash
-uv sync
+```sh
+cargo run --release -p tt-app
 ```
 
-3. (Windows only) If you want lock/unlock detection, ensure pywin32 is installed (should be handled by uv sync if on Windows).
+Rust 1.93 (pinned in `rust-toolchain.toml`). Linux also needs the development packages for X11 or Wayland, xkbcommon, fontconfig and D-Bus.
 
+## Your data
 
-4. Run the application:
-```bash
-uv run main.py
+The app keeps all its files in one folder:
+
+| OS | Folder |
+|---|---|
+| Windows | `%APPDATA%\TimeTracker\rust` |
+| Linux, macOS | `~/.local/share/timetracker/rust` |
+
+It holds `timetracker.db` (SQLite), `user_prefs.json` (every setting), `report_settings.yaml` (what the report window remembers), `backups/` (unless you pick another backup folder) and a lock file that keeps a second copy of the app from starting.
+
+### Moving from the Python app
+
+The folder above lives inside the Python app's data folder (`%APPDATA%\TimeTracker`, or `~/.local/share/timetracker` with settings in `~/.config/timetracker`). On its first start the app:
+
+1. copies the Python app's `timetracker.db` into its own folder and converts the copy (times to UTC, a kind per task),
+2. copies the settings from `user_prefs.json`, with the old `settings.yaml` merged in, and the report window's `report_settings.yaml`,
+3. tells you once where the copy went, and asks about each task whose name suggests another kind, such as "Bildungsurlaub" (vacation), which the Python reports guessed from the name.
+
+The Python app's files stay exactly as they were, and the app never writes them. You can go back to the Python app at any time; it sees nothing you tracked in the new app, and the new app sees nothing you track in the Python app after the copy. Do not run both: quit the Python app before the first start, and if a task is still running there, the notice says so.
+
+The copy is made once. If it fails, the app says why, leaves nothing behind and tries again at the next start. To copy again later (for example after using the Python app for a while), quit the app and delete its `rust` folder; the next start copies the Python data again and the new app's own entries are gone.
+
+The restore list in Settings > Backup also shows the Python app's backups, marked "previous Time Tracker". You can restore them; the app does not delete them.
+
+## Using the app
+
+- **Start a task**: type its name in the timer window and press Enter, or pick a suggestion, or choose a recent task in the tray menu. A new name creates the task; an archived one asks to restore it. Starting another task stops the current one.
+- **Stop**: the stop button, the tray menu, or the window's context menu (right-click).
+- **Show or hide the window**: click the tray icon, or use Show/Hide in the tray menu. Escape and the Hide button hide it; Ctrl+Shift+T brings the timer window up from any window of the app.
+- **History**: tray menu > History. Right-click a day to cycle it through vacation and sickness, right-click an entry to edit or delete it, Ctrl+Z undoes. Manage Tasks, Manage Accounting and Generate Report open from there too.
+- **Reports**: tray menu > Generate Report. Click working days to mark vacation, sickness or other time off, untick tasks to exclude them, pick the kind and language, and save.
+- **Settings**: tray menu > Settings, with tabs General, Working Time and Backup. Changes to language, theme and font size show at once; Cancel undoes them.
+
+## What changed compared with the Python app
+
+The Rust app reproduces the Python app's results except where the operator decided to fix a known problem. [tests/golden/DEVIATIONS.md](tests/golden/DEVIATIONS.md) lists every difference with its reason. The main ones:
+
+- Starts in tens of milliseconds instead of about two seconds, with no splash screen.
+- Archived tasks keep counting in reports, history and backups.
+- Vacation and sickness count toward the daily target, so a vacation day has no negative overtime; work on tasks without an accounting profile counts in the totals.
+- A task's kind, not a guess from its name, decides how its time counts.
+- An entry across midnight counts on each day for its part of it.
+- Reports use the German state from the settings; German Excel reports have German day names.
+- Daylight saving switches count the real hours; a crash loses at most 10 seconds.
+- One preferences file; an invalid setting falls back alone, with a notice.
+- Backups keep every table, archived tasks included; old backups still restore.
+
+## Building and developing
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
 
-## Configuration
+The workspace has six crates: `tt-core` (domain logic, no I/O), `tt-store` (SQLite, preferences, backups), `tt-os` (lock monitor, paths, single instance, autostart), `tt-app` (the app), `tt-cli` (a developer tool) and `tt-golden` (the golden fixture tests). [docs/architecture/overview.md](docs/architecture/overview.md) describes them. `tests/golden/` holds the fixtures recorded from the Python app; [tests/golden/README.md](tests/golden/README.md) says how they are compared.
 
-Edit `config/settings.yaml` to customize behavior:
-
-```yaml
-# German state (BY=Bavaria, NW=North Rhine-Westphalia, etc.)
-german_state: BY
-
-# Auto-pause settings
-auto_pause_on_lock: true
-ask_on_unlock: true
-auto_pause_threshold_minutes: 5
-
-# Report settings
-default_report_template: monthly_report.txt
-```
-
-## Usage
-
-### Minimal Widget Interface
-
-The application displays a **modern, unified widget** at the **bottom right** of your screen:
-
-**Appearance:** Single rounded rectangle with semi-transparent background containing:
-
-1.  **Task Name Field** (Left) - Always editable
-    -   Type to start/switch tasks instantly
-    -   Autocomplete suggests existing tasks
-    -   Press Enter to start/switch
-
-2.  **Play/Pause Button** (Middle)
-    -   **Play (▶)**: Green, starts tracking current task
-    -   **Pause (⏸)**: Orange, stops tracking
-
-3.  **Timer Display** (Right) - Shows HH:MM:SS
-    -   Cumulative time across all sessions
-    -   Bold blue numbers
-    -   Updates every second
-
-4.  **Minimize Button** (Far Right)
-    -   Arrow Down (▼) icon
-    -   Hides widget to system tray
-
-5.  **Video Tutorial Button**
-  -   Play icon button
-  -   Opens the built-in video tutorial player
-
-**Widget Features:**
-- Modern rounded design with subtle transparency
-- Always stays on top of other windows
-- Bottom right position (unobtrusive)
-- Drag anywhere to reposition
-- Right-click for options (Stop, Hide, Quit)
-- Minimizes to system tray (Restore with Ctrl+Shift+T)
-
-### Starting & Switching Tasks
-
-**Just type and press Enter - no buttons needed:**
-
-1.  Type task name (e.g., "Development")
-2.  Autocomplete suggests matches
-3.  Press Enter
-4.  Timer begins/continues from cumulative time
-
-**To switch to another task:**
-1.  Type new task name (overwrites current)
-2.  Press Enter
-3.  Previous task auto-stops, new task starts with its cumulative time
-
-**Example:**
-- Type "Development" + Enter → Timer: **00:00:00** → Tracks to **00:30:00**
-- Type "Meeting" + Enter → Development stops, Meeting timer shows **00:00:00**
-- Type "Development" + Enter → Timer immediately shows **00:30:00** and continues
-
-**The task field is always editable** - you can switch tasks anytime by typing a new name.
-
-### Stopping Time Tracking
-
-**Two ways to stop:**
-1.  Click the **Pause (⏸)** button on the widget
-2.  Right-click widget → "Stop Tracking"
-
-### Widget Management
-
-- **Hide Widget**: 
-  - Click minimize button (▼) on widget, OR
-  - Press **Esc**, OR
-  - Right-click → "Hide to Tray"
-- **Show Widget**: 
-  - Press **Ctrl+Shift+T** (global shortcut), OR
-  - Double-click tray icon, OR
-  - Right-click → "Show Main Window"
-- **Move Widget**: Click and drag anywhere on the widget
-- **Quit**: Right-click → "Quit"
-
-### Task Management (Archiving)
-
-You can manage your tasks via the **Manage Tasks** dialog (accessible from the History window or Settings).
-
-**Archiving vs Deleting:**
-- **Archiving** "retires" a completed task. It hides it from your daily selection lists but **preserves all history** for valid reports.
-- **Deleting** creates data inconsistencies and is generally discouraged.
-
-**To Archive a Task:**
-1. Open **Manage Tasks**.
-2. Find the task in the list.
-3. Change its status from **Active** to **Archived** in the dropdown.
-4. The task will no longer appear in autocomplete but its history remains safe.
-
-### Keyboard Shortcuts
-
-- **Esc** - Hide widget to tray
-- **Ctrl+Shift+T** - Show widget (works globally, even when hidden)
-- **Enter** - Start/switch task (when focused on task input)
-
-### Managing Time Entries (History)
-
-1. Right-click the system tray icon → "Show History & Log"
-2. **View Entries**: Select a date in the calendar to view that day's log.
-3. **Daily Summary**: See cumulative totals per task and Work Regulations status.
-   - **Resizable Layout**: Drag splitters to resize Calendar, Regulations, Task List, and Daily Summary.
-   - **Work Regulations**: View daily target progress and compliance warnings (10h limit, rest periods).
-4. **Edit/Delete**: Right-click any entry in the table to **Edit** or **Delete** it.
-   - *Note: Deleting an entry permanently removes it and recalculates the daily total.*
-5. **Manual Entry**: Click "+ Add Manual Entry" to record offline work.
-
-### Generating Reports
-
-1. Right-click the system tray icon → "Generate Report..."
-2. **The Report Wizard** opens:
-   - **Configuration**: Select Report Type (CSV Report or Excel Report) and Month/Year.
-   - **Time Off Manager**: Click days in the calendar to mark them as **Vacation** (Green) or **Sickness** (Red).
-   - **Exclusions**: Uncheck tasks (like "Lunch" or "Break") to exclude them from the "Total Work" calculation.
-3. Click **Generate Report**. Your settings for Time Off and Exclusions are **automatically saved** for next time.
-
-## Autostart
-
-Set up your OS to launch the app at login.
-
-### Windows (Startup Folder)
-
-1. Press **Win + R**, type `shell:startup`, and press Enter.
-2. Create a shortcut to the app:
-  - **Development:** shortcut target: `uv run main.py` (set **Start in** to the project folder)
-  - **Packaged:** shortcut target: the built executable path (e.g., `TimeTracker.exe`)
-
-### Linux (Desktop Autostart)
-
-Create a `~/.config/autostart/TimeTracker.desktop` file:
-
-```
-[Desktop Entry]
-Type=Application
-Name=TimeTracker
-Exec=uv run /absolute/path/to/time-tracker/main.py
-Terminal=false
-X-GNOME-Autostart-enabled=true
-```
-
-For a packaged build, set `Exec` to the binary path instead.
-
-### macOS (Login Items)
-
-1. Open **System Settings** → **General** → **Login Items**.
-2. Click **+** and add the built app or the executable.
-
-For development, create a small wrapper script and add it:
-
-```
-#!/bin/sh
-cd /absolute/path/to/time-tracker
-exec uv run main.py
-```
-
-### Internationalization
-
-The application supports **English** and **German**.
-
-1. Go to **Settings** (Right-click tray icon → Settings).
-2. In the **General** tab, select your preferred language.
-3. The interface updates **immediately** without restarting.
-4. **Auto-detection**: By default, the app matches your system language.
-
-## Database
-
-Data is stored in SQLite at:
-- **Windows**: `%APPDATA%\TimeTracker\timetracker.db`
-- **Linux/Mac**: `~/.local/share/timetracker/timetracker.db`
-
-## Development
-
-
-
-### Project Structure
-
-- **Domain Layer**: Pure business logic, no dependencies on frameworks
-- **Service Layer**: Application logic, coordinates between domain and infrastructure
-- **Infrastructure Layer**: Database, OS integration, external dependencies
-- **Presentation Layer**: UI, system tray, user interaction
-
-### Adding New Features
-
-1. Add domain models to `app/domain/models.py`
-2. Add business logic to `app/services/`
-3. Add infrastructure code to `app/infra/`
-4. Update UI in `app/ui/`
+Packaging: [docs/deployment.md](docs/deployment.md). The rewrite plan and its evidence: [docs/rewrite/PLAN.md](docs/rewrite/PLAN.md).
 
 ## Troubleshooting
 
-### System tray icon doesn't show
-- On Linux, ensure you have a system tray (like `gnome-shell-extension-appindicator`)
-- Try restarting the application
+- **No tray icon on Linux**: install a StatusNotifierItem host (GNOME: the AppIndicator extension). The timer window's context menu has every tray command.
+- **The app does not start a second time**: one copy already runs; use its tray icon.
+- **Start over from the Python data**: quit the app and delete its `rust` folder (see [Your data](#your-data)).
 
-### Lock/unlock detection doesn't work
-- **Windows**: Ensure `pywin32` is installed
-- **Linux**: Ensure `dbus-python` is installed
-- **macOS**: Ensure `pyobjc-framework-Cocoa` is installed
+## Python app (legacy)
 
-### Database errors
-- Delete the database file (see Database section above)
-- Restart the application to create a fresh database
+The Python/PySide6 app in `app/` stays in the repository until the Rust app has run a week of daily use (plan PR 15), as the way back. It still runs with `uv sync` and `uv run main.py` and keeps using its own files in `%APPDATA%\TimeTracker` or `~/.local/share/timetracker`, which the Rust app never changes.
 
 ## License
 
-MIT License - See LICENSE file for details
-
-## Contributing
-
-Contributions welcome! Please open an issue or pull request.
+MIT. See [LICENSE](LICENSE).

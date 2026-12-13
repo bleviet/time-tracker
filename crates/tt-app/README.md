@@ -7,7 +7,8 @@ The desktop app: tray icon, floating timer window, interruption dialog. Slint 1.
 | Path | What |
 |---|---|
 | `src/main.rs` | Parses the options and calls `tt_app::run`. |
-| `src/lib.rs` | Startup: instance guard, preferences, tray icon, store and timer startup, timer window, lock monitor, event loop. |
+| `src/lib.rs` | Startup: instance guard, first-start import, preferences, tray icon, store and timer startup, timer window, lock monitor, event loop. |
+| `src/first_run.rs` | The first start: copies a Python app's database, preferences and report settings into the app's folder (`prepare`), then the notice and the task kind questions (`App::welcome`). Tests in `src/first_run/tests.rs`. |
 | `src/shell.rs` | `App`: all state on the UI thread. `Msg` is everything that can happen; `post` sends one from any thread, `dispatch` runs one on the UI thread. After each message `render` brings the tray and the timer window up to date. |
 | `src/view.rs` | Pure view model: `Snapshot` to tray icon, tooltip, timer texts; `react` maps each timer `Effect` to what the shell shows. Tests in `src/view/tests.rs`. |
 | `src/commands.rs` | `Command`, the registry behind the tray menu and the timer window's context menu. |
@@ -37,7 +38,7 @@ The tray menu and the context menu pick the command up with no other change: bot
 
 `tt-app [--data-dir <dir>] [--measure]`
 
-- `--data-dir <dir>` reads and writes the database and preferences in `<dir>` instead of the user's data folder. Use it for every test run.
+- `--data-dir <dir>` uses `<dir>` as the data and the config folder instead of the user's: the app's files go to `<dir>/rust`, and a Python app's `timetracker.db`, `user_prefs.json`, `settings.yaml` and `report_settings.yaml` in `<dir>` are imported on the first start. Use it for every test run; a `<dir>` with only `rust/` in it starts with the app's own data.
 - `--measure` prints `MEASURE main_ms=... prefs_ms=... tray_ms=... backend_ms=... store_ms=... window_ms=... paint_ms=...` (milliseconds since the process was created) and quits after the first presented frame of the timer window.
 
 ## Checks
@@ -49,6 +50,8 @@ The tray menu and the context menu pick the command up with no other change: bot
 - `history ...` lines of a dev-hooks control file drive the history window (`src/history/window.rs`, `dev::run`); `history open` and `history month` print `MEASURE history_open_ms` and `MEASURE history_month_ms` at their frame. Budget: open the window and show a month under 50 ms.
 - `scripts/live-lock.ps1` (Windows, a `--features dev-hooks` build): start a task, post the session lock, move the clock 6 minutes, unlock, answer the interruption dialog; then check the database rows.
 - `scripts/measure-startup.ps1` (Windows, release build): cold and warm launches to the tray icon and the first frame. Budget: p90 under 100 ms to the tray and under 150 ms to the first frame.
+- `scripts/first-run.ps1 -Source <Python data folder copy> -Scratch <dir> [-App <exe>] [-Cli <exe>]` (Windows, release build): copies the folder to `<dir>\Roaming\TimeTracker`, starts the app with `APPDATA` pointing there, and checks that the first start imports (row counts and kinds equal the Python copy's by `tt-cli db info`), leaves every Python file byte-identical, and that the second start imports nothing. Never point `-Source` at the real `%APPDATA%\TimeTracker`: the script copies it, but a copy of private data stays in `<dir>`.
+- `message ok` in a dev-hooks control file closes the message dialog, as the first start's notice; then `state` shows `forms=confirm` while a task kind question is open, and `confirm yes` answers it.
 
 ## Packaging
 
