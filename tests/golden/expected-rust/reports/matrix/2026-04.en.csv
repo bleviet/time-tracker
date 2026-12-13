@@ -1,0 +1,15 @@
+Task name;Accounting Profile;Cost Center;Project Code;Total hours;Wed, Apr 01, 26;Thu, Apr 02, 26;Fri, Apr 03, 26;Sat, Apr 04, 26;Sun, Apr 05, 26;Mon, Apr 06, 26;Tue, Apr 07, 26;Wed, Apr 08, 26;Thu, Apr 09, 26;Fri, Apr 10, 26;Sat, Apr 11, 26;Sun, Apr 12, 26;Mon, Apr 13, 26;Tue, Apr 14, 26;Wed, Apr 15, 26;Thu, Apr 16, 26;Fri, Apr 17, 26;Sat, Apr 18, 26;Sun, Apr 19, 26;Mon, Apr 20, 26;Tue, Apr 21, 26;Wed, Apr 22, 26;Thu, Apr 23, 26;Fri, Apr 24, 26;Sat, Apr 25, 26;Sun, Apr 26, 26;Mon, Apr 27, 26;Tue, Apr 28, 26;Wed, Apr 29, 26;Thu, Apr 30, 26
+Day Info;;;;;;;Holiday: Good Friday;;;Holiday: Easter Monday (Vacation not counted);;Vacation;Vacation;Sickness;;;;;;;;;;;;;;;;;;;;
+Meetings;Internal;CC-900;INT;3.0;1.0;1.0;;;;;1.0;;;;;;;;;;;;;;;;;;;;;;;
+Code Review, Software Development;Project Apollo;CC-100;APO-1;23.0;7.0;7.0;2.0;;;;7.0;;;;;;;;;;;;;;;;;;;;;;;
+Sickness, Vacation;;;;22.5;;;;;;;;7.5;7.5;7.5;;;;;;;;;;;;;;;;;;;;
+
+Total Work;;;;48.5;8.0;8.0;2.0;;;;8.0;7.5;7.5;7.5;;;;;;;;;;;;;;;;;;;;
+Daily Target;;;;150.0;7.5;7.5;0.0;0.0;0.0;0.0;7.5;7.5;7.5;7.5;0.0;0.0;7.5;7.5;7.5;7.5;7.5;0.0;0.0;7.5;7.5;7.5;7.5;7.5;0.0;0.0;7.5;7.5;7.5;7.5
+Overtime;;;;-101.5;0.5;0.5;2.0;0.0;0.0;0.0;0.5;0.0;0.0;0.0;0.0;0.0;-7.5;-7.5;-7.5;-7.5;-7.5;0.0;0.0;-7.5;-7.5;-7.5;-7.5;-7.5;0.0;0.0;-7.5;-7.5;-7.5;-7.5
+
+
+Not included in totals above (breaks and excluded tasks)
+
+Task name;Accounting Profile;Cost Center;Project Code;Total hours;Wed, Apr 01, 26;Thu, Apr 02, 26;Fri, Apr 03, 26;Sat, Apr 04, 26;Sun, Apr 05, 26;Mon, Apr 06, 26;Tue, Apr 07, 26;Wed, Apr 08, 26;Thu, Apr 09, 26;Fri, Apr 10, 26;Sat, Apr 11, 26;Sun, Apr 12, 26;Mon, Apr 13, 26;Tue, Apr 14, 26;Wed, Apr 15, 26;Thu, Apr 16, 26;Fri, Apr 17, 26;Sat, Apr 18, 26;Sun, Apr 19, 26;Mon, Apr 20, 26;Tue, Apr 21, 26;Wed, Apr 22, 26;Thu, Apr 23, 26;Fri, Apr 24, 26;Sat, Apr 25, 26;Sun, Apr 26, 26;Mon, Apr 27, 26;Tue, Apr 28, 26;Wed, Apr 29, 26;Thu, Apr 30, 26
+Pause;;;;1.5;0.5;0.5;;;;;0.5;;;;;;;;;;;;;;;;;;;;;;;

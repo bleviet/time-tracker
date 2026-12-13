@@ -1,0 +1,15 @@
+Aufgabenname;Kontierung;Cost Center;Project Code;Gesamtstunden;Mi., 01. Apr. 26;Do., 02. Apr. 26;Fr., 03. Apr. 26;Sa., 04. Apr. 26;So., 05. Apr. 26;Mo., 06. Apr. 26;Di., 07. Apr. 26;Mi., 08. Apr. 26;Do., 09. Apr. 26;Fr., 10. Apr. 26;Sa., 11. Apr. 26;So., 12. Apr. 26;Mo., 13. Apr. 26;Di., 14. Apr. 26;Mi., 15. Apr. 26;Do., 16. Apr. 26;Fr., 17. Apr. 26;Sa., 18. Apr. 26;So., 19. Apr. 26;Mo., 20. Apr. 26;Di., 21. Apr. 26;Mi., 22. Apr. 26;Do., 23. Apr. 26;Fr., 24. Apr. 26;Sa., 25. Apr. 26;So., 26. Apr. 26;Mo., 27. Apr. 26;Di., 28. Apr. 26;Mi., 29. Apr. 26;Do., 30. Apr. 26
+Tagesinfo;;;;;;;Feiertag: Karfreitag;;;Feiertag: Ostermontag (Urlaub nicht angerechnet);;Urlaub;Urlaub;Krankheit;;;;;;;;;;;;;;;;;;;;
+Meetings;Internal;CC-900;INT;3,0;1,0;1,0;;;;;1,0;;;;;;;;;;;;;;;;;;;;;;;
+Code Review, Software Development;Project Apollo;CC-100;APO-1;23,0;7,0;7,0;2,0;;;;7,0;;;;;;;;;;;;;;;;;;;;;;;
+Sickness, Vacation;;;;22,5;;;;;;;;7,5;7,5;7,5;;;;;;;;;;;;;;;;;;;;
+
+Gesamtarbeit;;;;48,5;8,0;8,0;2,0;;;;8,0;7,5;7,5;7,5;;;;;;;;;;;;;;;;;;;;
+Tagesziel;;;;150,0;7,5;7,5;0,0;0,0;0,0;0,0;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5
+Überstunden;;;;-101,5;0,5;0,5;2,0;0,0;0,0;0,0;0,5;0,0;0,0;0,0;0,0;0,0;-7,5;-7,5;-7,5;-7,5;-7,5;0,0;0,0;-7,5;-7,5;-7,5;-7,5;-7,5;0,0;0,0;-7,5;-7,5;-7,5;-7,5
+
+
+Nicht in Gesamtsumme enthalten (Pausen und ausgeschlossene Aufgaben)
+
+Aufgabenname;Kontierung;Cost Center;Project Code;Gesamtstunden;Mi., 01. Apr. 26;Do., 02. Apr. 26;Fr., 03. Apr. 26;Sa., 04. Apr. 26;So., 05. Apr. 26;Mo., 06. Apr. 26;Di., 07. Apr. 26;Mi., 08. Apr. 26;Do., 09. Apr. 26;Fr., 10. Apr. 26;Sa., 11. Apr. 26;So., 12. Apr. 26;Mo., 13. Apr. 26;Di., 14. Apr. 26;Mi., 15. Apr. 26;Do., 16. Apr. 26;Fr., 17. Apr. 26;Sa., 18. Apr. 26;So., 19. Apr. 26;Mo., 20. Apr. 26;Di., 21. Apr. 26;Mi., 22. Apr. 26;Do., 23. Apr. 26;Fr., 24. Apr. 26;Sa., 25. Apr. 26;So., 26. Apr. 26;Mo., 27. Apr. 26;Di., 28. Apr. 26;Mi., 29. Apr. 26;Do., 30. Apr. 26
+Pause;;;;1,5;0,5;0,5;;;;;0,5;;;;;;;;;;;;;;;;;;;;;;;

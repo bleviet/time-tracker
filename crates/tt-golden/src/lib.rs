@@ -14,6 +14,7 @@ mod fixture;
 mod history;
 mod i18n;
 mod regulations;
+mod reports;
 mod run;
 mod scratch;
 mod seed;
@@ -49,6 +50,10 @@ pub const CATEGORIES: &[Category] = &[
     Category {
         name: "regulations",
         check: regulations::check,
+    },
+    Category {
+        name: "reports",
+        check: reports::check,
     },
     Category {
         name: "settings",

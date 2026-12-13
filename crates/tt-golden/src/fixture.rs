@@ -68,6 +68,11 @@ impl Golden {
         self.root.join("inputs").join(name)
     }
 
+    /// A file of the repository the fixtures belong to, such as a shipped configuration.
+    pub fn repo_file(&self, rel: &str) -> PathBuf {
+        self.root.join("../..").join(rel)
+    }
+
     /// The overlay file when it exists, else the Python fixture, else `None`.
     pub fn fixture(&self, rel: &str) -> Option<Fixture> {
         [Origin::Overlay, Origin::Python]
