@@ -734,7 +734,8 @@ pub mod dev {
 
     /// | Line | Does |
     /// |---|---|
-    /// | `history open` | the History command; prints `MEASURE history_open_ms` at its frame |
+    /// | `history open [<date>]` | the History command, then a click on the day; prints `MEASURE history_open_ms` at the first frame |
+    /// | `history close` | closes the window (it hides, as the close button does) |
     /// | `history month <n>` | the month arrows, `n` months on; prints `MEASURE history_month_ms` |
     /// | `history select <date>` | a click on the day |
     /// | `history cycle <date>` | a right-click on the day |
@@ -751,7 +752,16 @@ pub mod dev {
         match verb {
             "open" => {
                 send(app, Msg::Open);
+                if let Ok(date) = rest.parse() {
+                    send(app, Msg::Select(date));
+                }
                 app.history.mark("open", started);
+            }
+            "close" => {
+                if let Some(ui) = &app.history.ui {
+                    let _ = ui.window.hide();
+                }
+                send(app, Msg::Closed);
             }
             "month" => match rest.parse() {
                 Ok(months) => {
