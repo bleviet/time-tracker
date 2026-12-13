@@ -1,0 +1,1262 @@
+{
+ "2026-03-01": {
+  "calendar_violations": [],
+  "entries": [],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [],
+  "total": "00:00",
+  "violations": [],
+  "weekday": "Sun"
+ },
+ "2026-03-02": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Mon"
+ },
+ "2026-03-03": {
+  "calendar_violations": [
+   "⚠️ Exceeded 10h limit: 11.5h worked",
+   "📊 4.0h over daily target (7.5h)"
+  ],
+  "entries": [
+   [
+    "Software Development",
+    "07:00",
+    "12:00",
+    "05:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Software Development",
+    "12:30",
+    "18:30",
+    "06:00",
+    "Überstunden für Release"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": true,
+  "overtime": "+04:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "11:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "11:30",
+  "violations": [
+   "⚠️ Exceeded 10h limit: 11.5h worked",
+   "📊 4.0h over daily target (7.5h)"
+  ],
+  "weekday": "Tue"
+ },
+ "2026-03-04": {
+  "calendar_violations": [
+   "📊 2.2h over daily target (7.5h)"
+  ],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Code Review",
+    "12:30",
+    "17:45",
+    "05:15",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+02:15",
+  "status": "work",
+  "summary": [
+   [
+    "Code Review",
+    "05:15"
+   ],
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "09:45",
+  "violations": [
+   "📊 2.2h over daily target (7.5h)"
+  ],
+  "weekday": "Wed"
+ },
+ "2026-03-05": {
+  "calendar_violations": [
+   "⚠️ Exceeded 10h limit: 12.0h worked",
+   "📊 4.5h over daily target (7.5h)"
+  ],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ],
+   [
+    "Software Development",
+    "22:00",
+    "01:30",
+    "03:30",
+    "Hotfix release"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": true,
+  "overtime": "+04:30",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "07:30"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "12:00",
+  "violations": [
+   "⚠️ Exceeded 10h limit: 12.0h worked",
+   "📊 4.5h over daily target (7.5h)"
+  ],
+  "weekday": "Thu"
+ },
+ "2026-03-06": {
+  "calendar_violations": [
+   "⚠️ Exceeded 10h limit: 12.0h worked",
+   "📊 4.5h over daily target (7.5h)"
+  ],
+  "entries": [
+   [
+    "Software Development",
+    "22:00",
+    "01:30",
+    "03:30",
+    "Hotfix release"
+   ],
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": true,
+  "overtime": "+04:30",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "07:30"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "12:00",
+  "violations": [
+   "⚠️ Exceeded 10h limit: 12.0h worked",
+   "📊 4.5h over daily target (7.5h)"
+  ],
+  "weekday": "Fri"
+ },
+ "2026-03-07": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "10:00",
+    "13:00",
+    "03:00",
+    "Weekend deploy"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "03:00"
+   ]
+  ],
+  "total": "03:00",
+  "violations": [],
+  "weekday": "Sat"
+ },
+ "2026-03-08": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "General Admin",
+    "14:00",
+    "15:00",
+    "01:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [
+   [
+    "General Admin",
+    "01:00"
+   ]
+  ],
+  "total": "01:00",
+  "violations": [],
+  "weekday": "Sun"
+ },
+ "2026-03-09": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Vacation",
+    "09:00",
+    "17:00",
+    "08:00",
+    "Auto-generated Vacation"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+00:30",
+  "status": "vacation",
+  "summary": [
+   [
+    "Vacation",
+    "08:00"
+   ]
+  ],
+  "total": "08:00",
+  "violations": [],
+  "weekday": "Mon"
+ },
+ "2026-03-10": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Vacation",
+    "09:00",
+    "17:00",
+    "08:00",
+    "Auto-generated Vacation"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+00:30",
+  "status": "vacation",
+  "summary": [
+   [
+    "Vacation",
+    "08:00"
+   ]
+  ],
+  "total": "08:00",
+  "violations": [],
+  "weekday": "Tue"
+ },
+ "2026-03-11": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Sickness",
+    "09:00",
+    "17:00",
+    "08:00",
+    "Auto-generated Sickness"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+00:30",
+  "status": "sickness",
+  "summary": [
+   [
+    "Sickness",
+    "08:00"
+   ]
+  ],
+  "total": "08:00",
+  "violations": [],
+  "weekday": "Wed"
+ },
+ "2026-03-12": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Thu"
+ },
+ "2026-03-13": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Fri"
+ },
+ "2026-03-14": {
+  "calendar_violations": [],
+  "entries": [],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [],
+  "total": "00:00",
+  "violations": [],
+  "weekday": "Sat"
+ },
+ "2026-03-15": {
+  "calendar_violations": [],
+  "entries": [],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [],
+  "total": "00:00",
+  "violations": [],
+  "weekday": "Sun"
+ },
+ "2026-03-16": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Mon"
+ },
+ "2026-03-17": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Tue"
+ },
+ "2026-03-18": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Legacy Support",
+    "12:30",
+    "14:30",
+    "02:00",
+    "Ticket backlog"
+   ],
+   [
+    "Meetings",
+    "14:30",
+    "16:30",
+    "02:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Legacy Support",
+    "02:00"
+   ],
+   [
+    "Meetings",
+    "02:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Wed"
+ },
+ "2026-03-19": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "11:00",
+    "12:00",
+    "01:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Code Review",
+    "12:30",
+    "16:30",
+    "04:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [
+   [
+    "Code Review",
+    "04:00"
+   ],
+   [
+    "Software Development",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "05:30",
+  "violations": [],
+  "weekday": "Thu"
+ },
+ "2026-03-20": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Fri"
+ },
+ "2026-03-21": {
+  "calendar_violations": [],
+  "entries": [],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [],
+  "total": "00:00",
+  "violations": [],
+  "weekday": "Sat"
+ },
+ "2026-03-22": {
+  "calendar_violations": [],
+  "entries": [],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [],
+  "total": "00:00",
+  "violations": [],
+  "weekday": "Sun"
+ },
+ "2026-03-23": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Mon"
+ },
+ "2026-03-24": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Tue"
+ },
+ "2026-03-25": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Software Development",
+    "12:30",
+    "16:30",
+    "04:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "08:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Wed"
+ },
+ "2026-03-26": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "10:00",
+    "02:00",
+    ""
+   ],
+   [
+    "Software Development",
+    "10:45",
+    "12:00",
+    "01:15",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Code Review",
+    "12:30",
+    "16:30",
+    "04:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+00:15",
+  "status": "work",
+  "summary": [
+   [
+    "Code Review",
+    "04:00"
+   ],
+   [
+    "Software Development",
+    "03:15"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "07:45",
+  "violations": [],
+  "weekday": "Thu"
+ },
+ "2026-03-27": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "03:50",
+    "Fixed \"login\" bug, added tests"
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "16:30",
+    "04:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+00:50",
+  "status": "work",
+  "summary": [
+   [
+    "Meetings",
+    "04:00"
+   ],
+   [
+    "Software Development",
+    "03:50"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:20",
+  "violations": [],
+  "weekday": "Fri"
+ },
+ "2026-03-28": {
+  "calendar_violations": [],
+  "entries": [],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [],
+  "total": "00:00",
+  "violations": [],
+  "weekday": "Sat"
+ },
+ "2026-03-29": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "General Admin",
+    "01:30",
+    "03:30",
+    "02:00",
+    "Night maintenance (DST start)"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": null,
+  "status": "work",
+  "summary": [
+   [
+    "General Admin",
+    "02:00"
+   ]
+  ],
+  "total": "02:00",
+  "violations": [],
+  "weekday": "Sun"
+ },
+ "2026-03-30": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Bildungsurlaub",
+    "09:00",
+    "17:00",
+    "08:00",
+    "Seminar"
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+00:30",
+  "status": "work",
+  "summary": [
+   [
+    "Bildungsurlaub",
+    "08:00"
+   ]
+  ],
+  "total": "08:00",
+  "violations": [],
+  "weekday": "Mon"
+ },
+ "2026-03-31": {
+  "calendar_violations": [],
+  "entries": [
+   [
+    "Software Development",
+    "08:00",
+    "12:00",
+    "04:00",
+    ""
+   ],
+   [
+    "Pause",
+    "12:00",
+    "12:30",
+    "00:30",
+    "Lunch"
+   ],
+   [
+    "Meetings",
+    "12:30",
+    "13:30",
+    "01:00",
+    "Daily sync"
+   ],
+   [
+    "Code Review",
+    "13:30",
+    "16:30",
+    "03:00",
+    ""
+   ]
+  ],
+  "holiday": null,
+  "limit_exceeded": false,
+  "overtime": "+01:00",
+  "status": "work",
+  "summary": [
+   [
+    "Software Development",
+    "04:00"
+   ],
+   [
+    "Code Review",
+    "03:00"
+   ],
+   [
+    "Meetings",
+    "01:00"
+   ],
+   [
+    "Pause",
+    "00:30"
+   ]
+  ],
+  "total": "08:30",
+  "violations": [],
+  "weekday": "Tue"
+ }
+}

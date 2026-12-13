@@ -1,0 +1,31 @@
+{
+  "german_state": "BY",
+  "respect_holidays": true,
+  "respect_weekends": true,
+  "accounting_columns": [
+    "Cost Center",
+    "Project Code"
+  ],
+  "auto_pause_on_lock": true,
+  "ask_on_unlock": true,
+  "auto_pause_threshold_minutes": 5,
+  "default_report_template": "monthly_report.txt",
+  "reports_directory": null,
+  "show_seconds_in_tray": true,
+  "minimize_to_tray": true,
+  "start_with_windows": false,
+  "theme": "auto",
+  "font_scale": 1.0,
+  "language": "en",
+  "work_hours_per_day": 7.5,
+  "enable_german_compliance": true,
+  "check_breaks": true,
+  "check_rest_periods": false,
+  "max_daily_hours": 9.5,
+  "backup_enabled": false,
+  "backup_frequency_days": 7,
+  "backup_time": "09:00",
+  "backup_directory": null,
+  "backup_retention_count": 5,
+  "last_backup_date": null
+}

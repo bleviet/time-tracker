@@ -1,0 +1,187 @@
+{
+ "description": "App dies while tracking; on restart open entries are closed at start + last saved duration.",
+ "log": [
+  {
+   "at": "2026-03-10T09:00:00",
+   "event": {
+    "type": "app_start"
+   },
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:00:00",
+   "event": {
+    "task_id": 1,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:00:00",
+     "kind": "task_started",
+     "task_id": 1
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:00:00",
+   "event": {
+    "seconds": 150,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:02:30",
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:02:30",
+   "event": {
+    "type": "restart"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:02:30",
+     "body": "Recovered 1 unfinished task(s) from previous session.",
+     "kind": "tray_message",
+     "title": "Session Recovery"
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:02:30",
+   "event": {
+    "seconds": 30,
+    "type": "advance"
+   },
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:03:00",
+   "event": {
+    "task_id": 2,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:03:00",
+     "kind": "task_started",
+     "task_id": 2
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:03:00",
+   "event": {
+    "seconds": 45,
+    "type": "advance"
+   },
+   "last_tick": "Meetings: 00:00:45",
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:03:45",
+   "event": {
+    "type": "restart"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:03:45",
+     "body": "Recovered 1 unfinished task(s) from previous session.",
+     "kind": "tray_message",
+     "title": "Session Recovery"
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:03:45",
+   "event": {
+    "task_id": 1,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:03:45",
+     "kind": "task_started",
+     "task_id": 1
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:03:45",
+   "event": {
+    "seconds": 60,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:03:00",
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:04:45",
+   "event": {
+    "type": "stop"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:04:45",
+     "kind": "task_stopped",
+     "task_id": 1,
+     "total_seconds": 180
+    }
+   ]
+  }
+ ],
+ "name": "crash_recovery",
+ "tasks": [
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-03-10 09:00:00.000000",
+   "description": null,
+   "id": 1,
+   "is_active": 1,
+   "name": "Software Development"
+  },
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-03-10 09:00:00.000000",
+   "description": null,
+   "id": 2,
+   "is_active": 1,
+   "name": "Meetings"
+  }
+ ],
+ "time_entries": [
+  {
+   "created_at": "2026-03-10 09:00:00.000000",
+   "duration_seconds": 120,
+   "end_time": "2026-03-10 09:02:00.000000",
+   "id": 1,
+   "interruption_handled": 0,
+   "notes": " [Recovered: Auto-closed after unclean shutdown]",
+   "start_time": "2026-03-10 09:00:00.000000",
+   "task_id": 1,
+   "was_interrupted": 0
+  },
+  {
+   "created_at": "2026-03-10 09:03:00.000000",
+   "duration_seconds": 0,
+   "end_time": "2026-03-10 09:03:00.000000",
+   "id": 2,
+   "interruption_handled": 0,
+   "notes": " [Recovered: Auto-closed after unclean shutdown]",
+   "start_time": "2026-03-10 09:03:00.000000",
+   "task_id": 2,
+   "was_interrupted": 0
+  },
+  {
+   "created_at": "2026-03-10 09:03:45.000000",
+   "duration_seconds": 60,
+   "end_time": "2026-03-10 09:04:45.000000",
+   "id": 3,
+   "interruption_handled": 0,
+   "notes": null,
+   "start_time": "2026-03-10 09:03:45.000000",
+   "task_id": 1,
+   "was_interrupted": 0
+  }
+ ]
+}

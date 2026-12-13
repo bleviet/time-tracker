@@ -1,0 +1,36 @@
+{
+ "legacy_v1_after_init_db": [
+  {
+   "name": "accounting",
+   "sql": "CREATE TABLE accounting (\n\tid INTEGER NOT NULL, \n\tname VARCHAR(100) NOT NULL, \n\tattributes JSON NOT NULL, \n\tis_active BOOLEAN NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)",
+   "type": "table"
+  },
+  {
+   "name": "tasks",
+   "sql": "CREATE TABLE tasks (\n\tid INTEGER NOT NULL,\n\tname VARCHAR(200) NOT NULL,\n\tdescription TEXT,\n\tis_active BOOLEAN NOT NULL,\n\tcreated_at DATETIME NOT NULL,\n\tarchived_at DATETIME, accounting_id INTEGER REFERENCES accounting(id),\n\tPRIMARY KEY (id)\n)",
+   "type": "table"
+  },
+  {
+   "name": "time_entries",
+   "sql": "CREATE TABLE time_entries (\n\tid INTEGER NOT NULL,\n\ttask_id INTEGER NOT NULL,\n\tstart_time DATETIME NOT NULL,\n\tend_time DATETIME,\n\tduration_seconds INTEGER NOT NULL,\n\twas_interrupted BOOLEAN NOT NULL,\n\tinterruption_handled BOOLEAN NOT NULL,\n\tnotes TEXT,\n\tcreated_at DATETIME NOT NULL,\n\tPRIMARY KEY (id),\n\tFOREIGN KEY(task_id) REFERENCES tasks (id)\n)",
+   "type": "table"
+  }
+ ],
+ "seed_sqlite": [
+  {
+   "name": "accounting",
+   "sql": "CREATE TABLE accounting (\n\tid INTEGER NOT NULL, \n\tname VARCHAR(100) NOT NULL, \n\tattributes JSON NOT NULL, \n\tis_active BOOLEAN NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)",
+   "type": "table"
+  },
+  {
+   "name": "tasks",
+   "sql": "CREATE TABLE tasks (\n\tid INTEGER NOT NULL, \n\tname VARCHAR(200) NOT NULL, \n\tdescription TEXT, \n\tis_active BOOLEAN NOT NULL, \n\taccounting_id INTEGER, \n\tcreated_at DATETIME NOT NULL, \n\tarchived_at DATETIME, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(accounting_id) REFERENCES accounting (id)\n)",
+   "type": "table"
+  },
+  {
+   "name": "time_entries",
+   "sql": "CREATE TABLE time_entries (\n\tid INTEGER NOT NULL, \n\ttask_id INTEGER NOT NULL, \n\tstart_time DATETIME NOT NULL, \n\tend_time DATETIME, \n\tduration_seconds INTEGER NOT NULL, \n\twas_interrupted BOOLEAN NOT NULL, \n\tinterruption_handled BOOLEAN NOT NULL, \n\tnotes TEXT, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(task_id) REFERENCES tasks (id)\n)",
+   "type": "table"
+  }
+ ]
+}

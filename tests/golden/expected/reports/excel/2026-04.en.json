@@ -1,0 +1,2164 @@
+{
+ "sheets": [
+  {
+   "cells": {
+    "A1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Task name"
+    },
+    "A11": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tasks without Accounting (not included in totals above)"
+    },
+    "A12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Task name"
+    },
+    "A13": {
+     "value": "Bildungsurlaub, General Admin, Legacy Support, Pause, Sickness, Vacation"
+    },
+    "A2": {
+     "bold": true,
+     "fill": "FFE2EFDA",
+     "value": "Day Info"
+    },
+    "A3": {
+     "value": "Meetings"
+    },
+    "A4": {
+     "value": "Code Review, Software Development"
+    },
+    "A6": {
+     "bold": true,
+     "fill": "FFFFF2CC",
+     "value": "Total Work"
+    },
+    "A7": {
+     "bold": true,
+     "fill": "FFFFF2CC",
+     "value": "Daily Target"
+    },
+    "A8": {
+     "bold": true,
+     "fill": "FFFFF2CC",
+     "value": "Overtime"
+    },
+    "AA1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 22. Apr"
+    },
+    "AA12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 22. Apr"
+    },
+    "AA13": {
+     "value": null
+    },
+    "AA2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AA3": {
+     "value": null
+    },
+    "AA4": {
+     "value": null
+    },
+    "AA6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AA7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AA8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "AB1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 23. Apr"
+    },
+    "AB12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 23. Apr"
+    },
+    "AB13": {
+     "value": null
+    },
+    "AB2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AB3": {
+     "value": null
+    },
+    "AB4": {
+     "value": null
+    },
+    "AB6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AB7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AB8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "AC1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 24. Apr"
+    },
+    "AC12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 24. Apr"
+    },
+    "AC13": {
+     "value": null
+    },
+    "AC2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AC3": {
+     "value": null
+    },
+    "AC4": {
+     "value": null
+    },
+    "AC6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AC7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AC8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "AD1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 25. Apr"
+    },
+    "AD12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 25. Apr"
+    },
+    "AD13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "AD2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AD3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "AD4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "AD6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AD7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "AD8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "AE1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 26. Apr"
+    },
+    "AE12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 26. Apr"
+    },
+    "AE13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "AE2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AE3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "AE4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "AE6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AE7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "AE8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "AF1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 27. Apr"
+    },
+    "AF12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 27. Apr"
+    },
+    "AF13": {
+     "value": null
+    },
+    "AF2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AF3": {
+     "value": null
+    },
+    "AF4": {
+     "value": null
+    },
+    "AF6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AF7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AF8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "AG1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 28. Apr"
+    },
+    "AG12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 28. Apr"
+    },
+    "AG13": {
+     "value": null
+    },
+    "AG2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AG3": {
+     "value": null
+    },
+    "AG4": {
+     "value": null
+    },
+    "AG6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AG7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AG8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "AH1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 29. Apr"
+    },
+    "AH12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 29. Apr"
+    },
+    "AH13": {
+     "value": null
+    },
+    "AH2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AH3": {
+     "value": null
+    },
+    "AH4": {
+     "value": null
+    },
+    "AH6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AH7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AH8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "AI1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 30. Apr"
+    },
+    "AI12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 30. Apr"
+    },
+    "AI13": {
+     "value": null
+    },
+    "AI2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "AI3": {
+     "value": null
+    },
+    "AI4": {
+     "value": null
+    },
+    "AI6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "AI7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AI8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "B1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Accounting Profile"
+    },
+    "B12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Accounting Profile"
+    },
+    "B13": {
+     "value": null
+    },
+    "B2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "B3": {
+     "value": "Internal"
+    },
+    "B4": {
+     "value": "Project Apollo"
+    },
+    "B6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "B7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": null
+    },
+    "B8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": null
+    },
+    "C1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Cost Center"
+    },
+    "C12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Cost Center"
+    },
+    "C13": {
+     "value": null
+    },
+    "C2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "C3": {
+     "value": "CC-900"
+    },
+    "C4": {
+     "value": "CC-100"
+    },
+    "C6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "C7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": null
+    },
+    "C8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": null
+    },
+    "D1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Project Code"
+    },
+    "D12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Project Code"
+    },
+    "D13": {
+     "value": null
+    },
+    "D2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "D3": {
+     "value": "INT"
+    },
+    "D4": {
+     "value": "APO-1"
+    },
+    "D6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "D7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": null
+    },
+    "D8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": null
+    },
+    "E1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Total hours"
+    },
+    "E12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Total hours"
+    },
+    "E13": {
+     "num_format": "0.0",
+     "value": 33.0
+    },
+    "E2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "E3": {
+     "num_format": "0.0",
+     "value": 3.0
+    },
+    "E4": {
+     "num_format": "0.0",
+     "value": 23.0
+    },
+    "E6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": 26.0
+    },
+    "E7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 150.0
+    },
+    "E8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -124.0
+    },
+    "F1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 01. Apr"
+    },
+    "F12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 01. Apr"
+    },
+    "F13": {
+     "num_format": "0.0",
+     "value": 0.5
+    },
+    "F2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "F3": {
+     "num_format": "0.0",
+     "value": 1.0
+    },
+    "F4": {
+     "num_format": "0.0",
+     "value": 7.0
+    },
+    "F6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": 8.0
+    },
+    "F7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "F8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": 0.5
+    },
+    "G1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 02. Apr"
+    },
+    "G12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 02. Apr"
+    },
+    "G13": {
+     "num_format": "0.0",
+     "value": 0.5
+    },
+    "G2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "G3": {
+     "num_format": "0.0",
+     "value": 1.0
+    },
+    "G4": {
+     "num_format": "0.0",
+     "value": 7.0
+    },
+    "G6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": 8.0
+    },
+    "G7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "G8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": 0.5
+    },
+    "H1": {
+     "bold": true,
+     "fill": "FF1976D2",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 03. Apr"
+    },
+    "H12": {
+     "bold": true,
+     "fill": "FF1976D2",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 03. Apr"
+    },
+    "H13": {
+     "fill": "FFBBDEFB",
+     "value": null
+    },
+    "H2": {
+     "fill": "FFBBDEFB",
+     "font_size": 9.0,
+     "value": "Holiday: Good Friday"
+    },
+    "H3": {
+     "fill": "FFBBDEFB",
+     "value": null
+    },
+    "H4": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 2.0
+    },
+    "H6": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 2.0
+    },
+    "H7": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "H8": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 2.0
+    },
+    "I1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 04. Apr"
+    },
+    "I12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 04. Apr"
+    },
+    "I13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "I2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "I3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "I4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "I6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "I7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "I8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "J1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 05. Apr"
+    },
+    "J12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 05. Apr"
+    },
+    "J13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "J2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "J3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "J4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "J6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "J7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "J8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "K1": {
+     "bold": true,
+     "fill": "FF1976D2",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 06. Apr"
+    },
+    "K12": {
+     "bold": true,
+     "fill": "FF1976D2",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 06. Apr"
+    },
+    "K13": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 8.0
+    },
+    "K2": {
+     "fill": "FFBBDEFB",
+     "font_size": 9.0,
+     "value": "Holiday: Easter Monday"
+    },
+    "K3": {
+     "fill": "FFBBDEFB",
+     "value": null
+    },
+    "K4": {
+     "fill": "FFBBDEFB",
+     "value": null
+    },
+    "K6": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": null
+    },
+    "K7": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "K8": {
+     "fill": "FFBBDEFB",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "L1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 07. Apr"
+    },
+    "L12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 07. Apr"
+    },
+    "L13": {
+     "num_format": "0.0",
+     "value": 0.5
+    },
+    "L2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "L3": {
+     "num_format": "0.0",
+     "value": 1.0
+    },
+    "L4": {
+     "num_format": "0.0",
+     "value": 7.0
+    },
+    "L6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": 8.0
+    },
+    "L7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "L8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": 0.5
+    },
+    "M1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 08. Apr"
+    },
+    "M12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 08. Apr"
+    },
+    "M13": {
+     "num_format": "0.0",
+     "value": 8.0
+    },
+    "M2": {
+     "fill": "FFC8E6C9",
+     "font_size": 9.0,
+     "value": "Vacation"
+    },
+    "M3": {
+     "value": null
+    },
+    "M4": {
+     "value": null
+    },
+    "M6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "M7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "M8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "N1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 09. Apr"
+    },
+    "N12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 09. Apr"
+    },
+    "N13": {
+     "num_format": "0.0",
+     "value": 8.0
+    },
+    "N2": {
+     "fill": "FFC8E6C9",
+     "font_size": 9.0,
+     "value": "Vacation"
+    },
+    "N3": {
+     "value": null
+    },
+    "N4": {
+     "value": null
+    },
+    "N6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "N7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "N8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "O1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 10. Apr"
+    },
+    "O12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 10. Apr"
+    },
+    "O13": {
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "O2": {
+     "fill": "FFFFCDD2",
+     "font_size": 9.0,
+     "value": "Sickness"
+    },
+    "O3": {
+     "value": null
+    },
+    "O4": {
+     "value": null
+    },
+    "O6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "O7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "O8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "P1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 11. Apr"
+    },
+    "P12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 11. Apr"
+    },
+    "P13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "P2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "P3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "P4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "P6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "P7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "P8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "Q1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 12. Apr"
+    },
+    "Q12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 12. Apr"
+    },
+    "Q13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "Q2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "Q3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "Q4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "Q6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "Q7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "Q8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "R1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 13. Apr"
+    },
+    "R12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 13. Apr"
+    },
+    "R13": {
+     "value": null
+    },
+    "R2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "R3": {
+     "value": null
+    },
+    "R4": {
+     "value": null
+    },
+    "R6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "R7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "R8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "S1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 14. Apr"
+    },
+    "S12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 14. Apr"
+    },
+    "S13": {
+     "value": null
+    },
+    "S2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "S3": {
+     "value": null
+    },
+    "S4": {
+     "value": null
+    },
+    "S6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "S7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "S8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "T1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 15. Apr"
+    },
+    "T12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Wed, 15. Apr"
+    },
+    "T13": {
+     "value": null
+    },
+    "T2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "T3": {
+     "value": null
+    },
+    "T4": {
+     "value": null
+    },
+    "T6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "T7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "T8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "U1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 16. Apr"
+    },
+    "U12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Thu, 16. Apr"
+    },
+    "U13": {
+     "value": null
+    },
+    "U2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "U3": {
+     "value": null
+    },
+    "U4": {
+     "value": null
+    },
+    "U6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "U7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "U8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "V1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 17. Apr"
+    },
+    "V12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Fri, 17. Apr"
+    },
+    "V13": {
+     "value": null
+    },
+    "V2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "V3": {
+     "value": null
+    },
+    "V4": {
+     "value": null
+    },
+    "V6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "V7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "V8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "W1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 18. Apr"
+    },
+    "W12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sat, 18. Apr"
+    },
+    "W13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "W2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "W3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "W4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "W6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "W7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "W8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "X1": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 19. Apr"
+    },
+    "X12": {
+     "bold": true,
+     "fill": "FFE0E0E0",
+     "font_color": "FF333333",
+     "value": "Sun, 19. Apr"
+    },
+    "X13": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "X2": {
+     "fill": "FFF5F5F5",
+     "font_size": 9.0,
+     "value": null
+    },
+    "X3": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "X4": {
+     "fill": "FFF5F5F5",
+     "value": null
+    },
+    "X6": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": null
+    },
+    "X7": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "X8": {
+     "fill": "FFE0E0E0",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "Y1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 20. Apr"
+    },
+    "Y12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Mon, 20. Apr"
+    },
+    "Y13": {
+     "value": null
+    },
+    "Y2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "Y3": {
+     "value": null
+    },
+    "Y4": {
+     "value": null
+    },
+    "Y6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "Y7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "Y8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    },
+    "Z1": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 21. Apr"
+    },
+    "Z12": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Tue, 21. Apr"
+    },
+    "Z13": {
+     "value": null
+    },
+    "Z2": {
+     "fill": "FFE2EFDA",
+     "font_size": 9.0,
+     "value": null
+    },
+    "Z3": {
+     "value": null
+    },
+    "Z4": {
+     "value": null
+    },
+    "Z6": {
+     "fill": "FFFFF2CC",
+     "num_format": "0.0",
+     "value": null
+    },
+    "Z7": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "Z8": {
+     "fill": "FFFCE4D6",
+     "num_format": "0.0",
+     "value": -7.5
+    }
+   },
+   "charts": [],
+   "columns": [
+    {
+     "max": 1,
+     "min": 1,
+     "width": 30.7109375
+    },
+    {
+     "max": 2,
+     "min": 2,
+     "width": 20.7109375
+    },
+    {
+     "max": 4,
+     "min": 3,
+     "width": 15.7109375
+    },
+    {
+     "max": 5,
+     "min": 5,
+     "width": 10.7109375
+    },
+    {
+     "max": 35,
+     "min": 6,
+     "width": 12.7109375
+    }
+   ],
+   "merged": [],
+   "name": "Data",
+   "show_gridlines": true,
+   "state": "visible"
+  },
+  {
+   "cells": {
+    "B2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": "Monthly Time Report - 04.2026"
+    },
+    "B4": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFF2F2F2",
+     "font_color": "FF666666",
+     "value": "Total Hours"
+    },
+    "B5": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFFFFFFF",
+     "font_color": "FF203764",
+     "font_size": 18.0,
+     "num_format": "#,##0.0",
+     "value": 59.0
+    },
+    "C2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": null
+    },
+    "C4": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFF2F2F2",
+     "font_color": "FF666666",
+     "value": null
+    },
+    "C5": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFFFFFFF",
+     "font_color": "FF203764",
+     "font_size": 18.0,
+     "num_format": "#,##0.0",
+     "value": null
+    },
+    "D2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": null
+    },
+    "E2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": null
+    },
+    "E4": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFF2F2F2",
+     "font_color": "FF666666",
+     "value": "Avg Hours/Day"
+    },
+    "E5": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFFFFFFF",
+     "font_color": "FF203764",
+     "font_size": 18.0,
+     "num_format": "#,##0.0",
+     "value": 7.375
+    },
+    "F2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": null
+    },
+    "F4": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFF2F2F2",
+     "font_color": "FF666666",
+     "value": null
+    },
+    "F5": {
+     "align": "center",
+     "bold": true,
+     "fill": "FFFFFFFF",
+     "font_color": "FF203764",
+     "font_size": 18.0,
+     "num_format": "#,##0.0",
+     "value": null
+    },
+    "G2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": null
+    },
+    "H2": {
+     "bold": true,
+     "font_color": "FF203764",
+     "font_size": 20.0,
+     "value": null
+    }
+   },
+   "charts": [
+    {
+     "anchor": {
+      "col": 1,
+      "row": 7
+     },
+     "plots": [
+      {
+       "grouping": null,
+       "series": [
+        {
+         "categories": "Hidden_Chart_Data!$A$2:$A$6",
+         "fill": null,
+         "name": "Hours by Category",
+         "point_fills": {
+          "0": null,
+          "1": null,
+          "2": null,
+          "3": "4CAF50",
+          "4": "C62828"
+         },
+         "values": "Hidden_Chart_Data!$B$2:$B$6"
+        }
+       ],
+       "type": "doughnutChart"
+      }
+     ],
+     "title": "Work Distribution"
+    },
+    {
+     "anchor": {
+      "col": 1,
+      "row": 27
+     },
+     "plots": [
+      {
+       "grouping": "stacked",
+       "series": [
+        {
+         "categories": "Hidden_Chart_Data!$D$2:$D$31",
+         "fill": "4472C4",
+         "name": "Work",
+         "point_fills": {},
+         "values": "Hidden_Chart_Data!$E$2:$E$31"
+        },
+        {
+         "categories": "Hidden_Chart_Data!$D$2:$D$31",
+         "fill": "4CAF50",
+         "name": "Vacation",
+         "point_fills": {},
+         "values": "Hidden_Chart_Data!$F$2:$F$31"
+        },
+        {
+         "categories": "Hidden_Chart_Data!$D$2:$D$31",
+         "fill": "C62828",
+         "name": "Sickness",
+         "point_fills": {},
+         "values": "Hidden_Chart_Data!$G$2:$G$31"
+        }
+       ],
+       "type": "barChart"
+      }
+     ],
+     "title": "Daily Trend"
+    }
+   ],
+   "columns": [
+    {
+     "max": 1,
+     "min": 1,
+     "width": 2.7109375
+    },
+    {
+     "max": 3,
+     "min": 2,
+     "width": 16.7109375
+    },
+    {
+     "max": 4,
+     "min": 4,
+     "width": 4.7109375
+    },
+    {
+     "max": 6,
+     "min": 5,
+     "width": 16.7109375
+    },
+    {
+     "max": 7,
+     "min": 7,
+     "width": 4.7109375
+    },
+    {
+     "max": 8,
+     "min": 8,
+     "width": 20.7109375
+    }
+   ],
+   "merged": [
+    "B2:H2",
+    "B4:C4",
+    "B5:C5",
+    "E4:F4",
+    "E5:F5"
+   ],
+   "name": "Dashboard",
+   "show_gridlines": false,
+   "state": "visible"
+  },
+  {
+   "cells": {
+    "A1": {
+     "value": "Category"
+    },
+    "A2": {
+     "value": "Project Apollo (38.98%)"
+    },
+    "A3": {
+     "value": "Internal (5.08%)"
+    },
+    "A4": {
+     "value": "No Accounting (2.54%)"
+    },
+    "A5": {
+     "value": "Vacation (40.68%)"
+    },
+    "A6": {
+     "value": "Sickness (12.71%)"
+    },
+    "B1": {
+     "value": "Hours"
+    },
+    "B2": {
+     "value": 23.0
+    },
+    "B3": {
+     "value": 3.0
+    },
+    "B4": {
+     "value": 1.5
+    },
+    "B5": {
+     "value": 24.0
+    },
+    "B6": {
+     "value": 7.5
+    },
+    "D1": {
+     "value": "Day"
+    },
+    "D10": {
+     "value": "Thu\n9"
+    },
+    "D11": {
+     "value": "Fri\n10"
+    },
+    "D12": {
+     "value": "Sat\n11"
+    },
+    "D13": {
+     "value": "Sun\n12"
+    },
+    "D14": {
+     "value": "Mon\n13"
+    },
+    "D15": {
+     "value": "Tue\n14"
+    },
+    "D16": {
+     "value": "Wed\n15"
+    },
+    "D17": {
+     "value": "Thu\n16"
+    },
+    "D18": {
+     "value": "Fri\n17"
+    },
+    "D19": {
+     "value": "Sat\n18"
+    },
+    "D2": {
+     "value": "Wed\n1"
+    },
+    "D20": {
+     "value": "Sun\n19"
+    },
+    "D21": {
+     "value": "Mon\n20"
+    },
+    "D22": {
+     "value": "Tue\n21"
+    },
+    "D23": {
+     "value": "Wed\n22"
+    },
+    "D24": {
+     "value": "Thu\n23"
+    },
+    "D25": {
+     "value": "Fri\n24"
+    },
+    "D26": {
+     "value": "Sat\n25"
+    },
+    "D27": {
+     "value": "Sun\n26"
+    },
+    "D28": {
+     "value": "Mon\n27"
+    },
+    "D29": {
+     "value": "Tue\n28"
+    },
+    "D3": {
+     "value": "Thu\n2"
+    },
+    "D30": {
+     "value": "Wed\n29"
+    },
+    "D31": {
+     "value": "Thu\n30"
+    },
+    "D4": {
+     "value": "Fri\n3"
+    },
+    "D5": {
+     "value": "Sat\n4"
+    },
+    "D6": {
+     "value": "Sun\n5"
+    },
+    "D7": {
+     "value": "Mon\n6"
+    },
+    "D8": {
+     "value": "Tue\n7"
+    },
+    "D9": {
+     "value": "Wed\n8"
+    },
+    "E1": {
+     "value": "Work"
+    },
+    "E10": {
+     "value": 0.0
+    },
+    "E11": {
+     "value": 0.0
+    },
+    "E12": {
+     "value": 0.0
+    },
+    "E13": {
+     "value": 0.0
+    },
+    "E14": {
+     "value": 0.0
+    },
+    "E15": {
+     "value": 0.0
+    },
+    "E16": {
+     "value": 0.0
+    },
+    "E17": {
+     "value": 0.0
+    },
+    "E18": {
+     "value": 0.0
+    },
+    "E19": {
+     "value": 0.0
+    },
+    "E2": {
+     "value": 8.5
+    },
+    "E20": {
+     "value": 0.0
+    },
+    "E21": {
+     "value": 0.0
+    },
+    "E22": {
+     "value": 0.0
+    },
+    "E23": {
+     "value": 0.0
+    },
+    "E24": {
+     "value": 0.0
+    },
+    "E25": {
+     "value": 0.0
+    },
+    "E26": {
+     "value": 0.0
+    },
+    "E27": {
+     "value": 0.0
+    },
+    "E28": {
+     "value": 0.0
+    },
+    "E29": {
+     "value": 0.0
+    },
+    "E3": {
+     "value": 8.5
+    },
+    "E30": {
+     "value": 0.0
+    },
+    "E31": {
+     "value": 0.0
+    },
+    "E4": {
+     "value": 2.0
+    },
+    "E5": {
+     "value": 0.0
+    },
+    "E6": {
+     "value": 0.0
+    },
+    "E7": {
+     "value": 0.0
+    },
+    "E8": {
+     "value": 8.5
+    },
+    "E9": {
+     "value": 0.0
+    },
+    "F1": {
+     "value": "Vacation"
+    },
+    "F10": {
+     "value": 8.0
+    },
+    "F11": {
+     "value": 0.0
+    },
+    "F12": {
+     "value": 0.0
+    },
+    "F13": {
+     "value": 0.0
+    },
+    "F14": {
+     "value": 0.0
+    },
+    "F15": {
+     "value": 0.0
+    },
+    "F16": {
+     "value": 0.0
+    },
+    "F17": {
+     "value": 0.0
+    },
+    "F18": {
+     "value": 0.0
+    },
+    "F19": {
+     "value": 0.0
+    },
+    "F2": {
+     "value": 0.0
+    },
+    "F20": {
+     "value": 0.0
+    },
+    "F21": {
+     "value": 0.0
+    },
+    "F22": {
+     "value": 0.0
+    },
+    "F23": {
+     "value": 0.0
+    },
+    "F24": {
+     "value": 0.0
+    },
+    "F25": {
+     "value": 0.0
+    },
+    "F26": {
+     "value": 0.0
+    },
+    "F27": {
+     "value": 0.0
+    },
+    "F28": {
+     "value": 0.0
+    },
+    "F29": {
+     "value": 0.0
+    },
+    "F3": {
+     "value": 0.0
+    },
+    "F30": {
+     "value": 0.0
+    },
+    "F31": {
+     "value": 0.0
+    },
+    "F4": {
+     "value": 0.0
+    },
+    "F5": {
+     "value": 0.0
+    },
+    "F6": {
+     "value": 0.0
+    },
+    "F7": {
+     "value": 8.0
+    },
+    "F8": {
+     "value": 0.0
+    },
+    "F9": {
+     "value": 8.0
+    },
+    "G1": {
+     "value": "Sickness"
+    },
+    "G10": {
+     "value": 0.0
+    },
+    "G11": {
+     "value": 7.5
+    },
+    "G12": {
+     "value": 0.0
+    },
+    "G13": {
+     "value": 0.0
+    },
+    "G14": {
+     "value": 0.0
+    },
+    "G15": {
+     "value": 0.0
+    },
+    "G16": {
+     "value": 0.0
+    },
+    "G17": {
+     "value": 0.0
+    },
+    "G18": {
+     "value": 0.0
+    },
+    "G19": {
+     "value": 0.0
+    },
+    "G2": {
+     "value": 0.0
+    },
+    "G20": {
+     "value": 0.0
+    },
+    "G21": {
+     "value": 0.0
+    },
+    "G22": {
+     "value": 0.0
+    },
+    "G23": {
+     "value": 0.0
+    },
+    "G24": {
+     "value": 0.0
+    },
+    "G25": {
+     "value": 0.0
+    },
+    "G26": {
+     "value": 0.0
+    },
+    "G27": {
+     "value": 0.0
+    },
+    "G28": {
+     "value": 0.0
+    },
+    "G29": {
+     "value": 0.0
+    },
+    "G3": {
+     "value": 0.0
+    },
+    "G30": {
+     "value": 0.0
+    },
+    "G31": {
+     "value": 0.0
+    },
+    "G4": {
+     "value": 0.0
+    },
+    "G5": {
+     "value": 0.0
+    },
+    "G6": {
+     "value": 0.0
+    },
+    "G7": {
+     "value": 0.0
+    },
+    "G8": {
+     "value": 0.0
+    },
+    "G9": {
+     "value": 0.0
+    }
+   },
+   "charts": [],
+   "columns": [],
+   "merged": [],
+   "name": "Hidden_Chart_Data",
+   "show_gridlines": true,
+   "state": "hidden"
+  }
+ ]
+}

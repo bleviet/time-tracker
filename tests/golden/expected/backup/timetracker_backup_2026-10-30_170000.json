@@ -1,0 +1,1030 @@
+{
+  "version": "1.0",
+  "created_at": "2026-10-30T17:00:00",
+  "app_name": "TimeTracker",
+  "data": {
+    "accounting": [
+      {
+        "id": 1,
+        "name": "Project Apollo",
+        "attributes": {
+          "Cost Center": "CC-100",
+          "Project Code": "APO-1"
+        },
+        "is_active": true
+      },
+      {
+        "id": 2,
+        "name": "Internal",
+        "attributes": {
+          "Cost Center": "CC-900",
+          "Project Code": "INT"
+        },
+        "is_active": true
+      },
+      {
+        "id": 3,
+        "name": "Project Apollo",
+        "attributes": {
+          "Cost Center": "CC-100",
+          "Project Code": "APO-1"
+        },
+        "is_active": true
+      }
+    ],
+    "tasks": [
+      {
+        "id": 1,
+        "name": "Software Development",
+        "description": "Coding and development",
+        "is_active": true,
+        "accounting_id": 1
+      },
+      {
+        "id": 2,
+        "name": "Code Review",
+        "description": null,
+        "is_active": true,
+        "accounting_id": 3
+      },
+      {
+        "id": 3,
+        "name": "Meetings",
+        "description": "Meetings and calls",
+        "is_active": true,
+        "accounting_id": 2
+      },
+      {
+        "id": 4,
+        "name": "General Admin",
+        "description": "Administrative work",
+        "is_active": true,
+        "accounting_id": null
+      },
+      {
+        "id": 5,
+        "name": "Pause",
+        "description": null,
+        "is_active": true,
+        "accounting_id": null
+      },
+      {
+        "id": 7,
+        "name": "Legacy Support",
+        "description": null,
+        "is_active": true,
+        "accounting_id": 4
+      },
+      {
+        "id": 8,
+        "name": "Vacation",
+        "description": null,
+        "is_active": true,
+        "accounting_id": null
+      },
+      {
+        "id": 9,
+        "name": "Sickness",
+        "description": null,
+        "is_active": true,
+        "accounting_id": null
+      },
+      {
+        "id": 10,
+        "name": "Bildungsurlaub",
+        "description": "Educational leave",
+        "is_active": true,
+        "accounting_id": null
+      }
+    ],
+    "time_entries": [
+      {
+        "id": 111,
+        "task_id": 1,
+        "start_time": "2026-10-30T08:00:00",
+        "end_time": "2026-10-30T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 107,
+        "task_id": 1,
+        "start_time": "2026-10-29T08:00:00",
+        "end_time": "2026-10-29T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 103,
+        "task_id": 1,
+        "start_time": "2026-10-28T08:00:00",
+        "end_time": "2026-10-28T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 99,
+        "task_id": 1,
+        "start_time": "2026-10-27T08:00:00",
+        "end_time": "2026-10-27T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 95,
+        "task_id": 1,
+        "start_time": "2026-10-26T08:00:00",
+        "end_time": "2026-10-26T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 90,
+        "task_id": 1,
+        "start_time": "2026-10-23T08:00:00",
+        "end_time": "2026-10-23T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 86,
+        "task_id": 1,
+        "start_time": "2026-04-07T08:00:00",
+        "end_time": "2026-04-07T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 85,
+        "task_id": 1,
+        "start_time": "2026-04-03T10:00:00",
+        "end_time": "2026-04-03T12:00:00",
+        "duration_seconds": 7200,
+        "notes": "Release support"
+      },
+      {
+        "id": 81,
+        "task_id": 1,
+        "start_time": "2026-04-02T08:00:00",
+        "end_time": "2026-04-02T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 77,
+        "task_id": 1,
+        "start_time": "2026-04-01T08:00:00",
+        "end_time": "2026-04-01T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 73,
+        "task_id": 1,
+        "start_time": "2026-03-31T08:00:00",
+        "end_time": "2026-03-31T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 68,
+        "task_id": 1,
+        "start_time": "2026-03-27T08:00:00",
+        "end_time": "2026-03-27T12:00:00",
+        "duration_seconds": 13800,
+        "notes": "Fixed \"login\" bug, added tests"
+      },
+      {
+        "id": 65,
+        "task_id": 1,
+        "start_time": "2026-03-26T10:45:00",
+        "end_time": "2026-03-26T12:00:00",
+        "duration_seconds": 4500,
+        "notes": null
+      },
+      {
+        "id": 64,
+        "task_id": 1,
+        "start_time": "2026-03-26T08:00:00",
+        "end_time": "2026-03-26T10:00:00",
+        "duration_seconds": 7200,
+        "notes": null
+      },
+      {
+        "id": 63,
+        "task_id": 1,
+        "start_time": "2026-03-25T12:30:00",
+        "end_time": "2026-03-25T16:30:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 61,
+        "task_id": 1,
+        "start_time": "2026-03-25T08:00:00",
+        "end_time": "2026-03-25T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 57,
+        "task_id": 1,
+        "start_time": "2026-03-24T08:00:00",
+        "end_time": "2026-03-24T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 53,
+        "task_id": 1,
+        "start_time": "2026-03-23T08:00:00",
+        "end_time": "2026-03-23T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 49,
+        "task_id": 1,
+        "start_time": "2026-03-20T08:00:00",
+        "end_time": "2026-03-20T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 46,
+        "task_id": 1,
+        "start_time": "2026-03-19T11:00:00",
+        "end_time": "2026-03-19T12:00:00",
+        "duration_seconds": 3600,
+        "notes": null
+      },
+      {
+        "id": 41,
+        "task_id": 1,
+        "start_time": "2026-03-18T08:00:00",
+        "end_time": "2026-03-18T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 37,
+        "task_id": 1,
+        "start_time": "2026-03-17T08:00:00",
+        "end_time": "2026-03-17T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 33,
+        "task_id": 1,
+        "start_time": "2026-03-16T08:00:00",
+        "end_time": "2026-03-16T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 29,
+        "task_id": 1,
+        "start_time": "2026-03-13T08:00:00",
+        "end_time": "2026-03-13T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 25,
+        "task_id": 1,
+        "start_time": "2026-03-12T08:00:00",
+        "end_time": "2026-03-12T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 20,
+        "task_id": 1,
+        "start_time": "2026-03-07T10:00:00",
+        "end_time": "2026-03-07T13:00:00",
+        "duration_seconds": 10800,
+        "notes": "Weekend deploy"
+      },
+      {
+        "id": 16,
+        "task_id": 1,
+        "start_time": "2026-03-06T08:00:00",
+        "end_time": "2026-03-06T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 15,
+        "task_id": 1,
+        "start_time": "2026-03-05T22:00:00",
+        "end_time": "2026-03-06T01:30:00",
+        "duration_seconds": 12600,
+        "notes": "Hotfix release"
+      },
+      {
+        "id": 11,
+        "task_id": 1,
+        "start_time": "2026-03-05T08:00:00",
+        "end_time": "2026-03-05T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 8,
+        "task_id": 1,
+        "start_time": "2026-03-04T08:00:00",
+        "end_time": "2026-03-04T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 7,
+        "task_id": 1,
+        "start_time": "2026-03-03T12:30:00",
+        "end_time": "2026-03-03T18:30:00",
+        "duration_seconds": 21600,
+        "notes": "Überstunden für Release"
+      },
+      {
+        "id": 5,
+        "task_id": 1,
+        "start_time": "2026-03-03T07:00:00",
+        "end_time": "2026-03-03T12:00:00",
+        "duration_seconds": 18000,
+        "notes": null
+      },
+      {
+        "id": 1,
+        "task_id": 1,
+        "start_time": "2026-03-02T08:00:00",
+        "end_time": "2026-03-02T12:00:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 110,
+        "task_id": 2,
+        "start_time": "2026-10-29T13:30:00",
+        "end_time": "2026-10-29T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 106,
+        "task_id": 2,
+        "start_time": "2026-10-28T13:30:00",
+        "end_time": "2026-10-28T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 102,
+        "task_id": 2,
+        "start_time": "2026-10-27T13:30:00",
+        "end_time": "2026-10-27T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 98,
+        "task_id": 2,
+        "start_time": "2026-10-26T13:30:00",
+        "end_time": "2026-10-26T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 93,
+        "task_id": 2,
+        "start_time": "2026-10-23T13:30:00",
+        "end_time": "2026-10-23T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 89,
+        "task_id": 2,
+        "start_time": "2026-04-07T13:30:00",
+        "end_time": "2026-04-07T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 84,
+        "task_id": 2,
+        "start_time": "2026-04-02T13:30:00",
+        "end_time": "2026-04-02T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 80,
+        "task_id": 2,
+        "start_time": "2026-04-01T13:30:00",
+        "end_time": "2026-04-01T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 76,
+        "task_id": 2,
+        "start_time": "2026-03-31T13:30:00",
+        "end_time": "2026-03-31T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 67,
+        "task_id": 2,
+        "start_time": "2026-03-26T12:30:00",
+        "end_time": "2026-03-26T16:30:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 60,
+        "task_id": 2,
+        "start_time": "2026-03-24T13:30:00",
+        "end_time": "2026-03-24T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 56,
+        "task_id": 2,
+        "start_time": "2026-03-23T13:30:00",
+        "end_time": "2026-03-23T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 52,
+        "task_id": 2,
+        "start_time": "2026-03-20T13:30:00",
+        "end_time": "2026-03-20T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 48,
+        "task_id": 2,
+        "start_time": "2026-03-19T12:30:00",
+        "end_time": "2026-03-19T16:30:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 40,
+        "task_id": 2,
+        "start_time": "2026-03-17T13:30:00",
+        "end_time": "2026-03-17T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 36,
+        "task_id": 2,
+        "start_time": "2026-03-16T13:30:00",
+        "end_time": "2026-03-16T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 32,
+        "task_id": 2,
+        "start_time": "2026-03-13T13:30:00",
+        "end_time": "2026-03-13T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 28,
+        "task_id": 2,
+        "start_time": "2026-03-12T13:30:00",
+        "end_time": "2026-03-12T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 19,
+        "task_id": 2,
+        "start_time": "2026-03-06T13:30:00",
+        "end_time": "2026-03-06T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 14,
+        "task_id": 2,
+        "start_time": "2026-03-05T13:30:00",
+        "end_time": "2026-03-05T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 10,
+        "task_id": 2,
+        "start_time": "2026-03-04T12:30:00",
+        "end_time": "2026-03-04T17:45:00",
+        "duration_seconds": 18900,
+        "notes": null
+      },
+      {
+        "id": 4,
+        "task_id": 2,
+        "start_time": "2026-03-02T13:30:00",
+        "end_time": "2026-03-02T16:30:00",
+        "duration_seconds": 10800,
+        "notes": null
+      },
+      {
+        "id": 113,
+        "task_id": 3,
+        "start_time": "2026-10-30T13:00:00",
+        "end_time": null,
+        "duration_seconds": 3540,
+        "notes": null
+      },
+      {
+        "id": 109,
+        "task_id": 3,
+        "start_time": "2026-10-29T12:30:00",
+        "end_time": "2026-10-29T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 105,
+        "task_id": 3,
+        "start_time": "2026-10-28T12:30:00",
+        "end_time": "2026-10-28T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 101,
+        "task_id": 3,
+        "start_time": "2026-10-27T12:30:00",
+        "end_time": "2026-10-27T13:30:00",
+        "duration_seconds": 3600,
+        "notes": null
+      },
+      {
+        "id": 97,
+        "task_id": 3,
+        "start_time": "2026-10-26T12:30:00",
+        "end_time": "2026-10-26T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 92,
+        "task_id": 3,
+        "start_time": "2026-10-23T12:30:00",
+        "end_time": "2026-10-23T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 88,
+        "task_id": 3,
+        "start_time": "2026-04-07T12:30:00",
+        "end_time": "2026-04-07T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 83,
+        "task_id": 3,
+        "start_time": "2026-04-02T12:30:00",
+        "end_time": "2026-04-02T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 79,
+        "task_id": 3,
+        "start_time": "2026-04-01T12:30:00",
+        "end_time": "2026-04-01T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 75,
+        "task_id": 3,
+        "start_time": "2026-03-31T12:30:00",
+        "end_time": "2026-03-31T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 70,
+        "task_id": 3,
+        "start_time": "2026-03-27T12:30:00",
+        "end_time": "2026-03-27T16:30:00",
+        "duration_seconds": 14400,
+        "notes": null
+      },
+      {
+        "id": 59,
+        "task_id": 3,
+        "start_time": "2026-03-24T12:30:00",
+        "end_time": "2026-03-24T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 55,
+        "task_id": 3,
+        "start_time": "2026-03-23T12:30:00",
+        "end_time": "2026-03-23T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 51,
+        "task_id": 3,
+        "start_time": "2026-03-20T12:30:00",
+        "end_time": "2026-03-20T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 44,
+        "task_id": 3,
+        "start_time": "2026-03-18T14:30:00",
+        "end_time": "2026-03-18T16:30:00",
+        "duration_seconds": 7200,
+        "notes": null
+      },
+      {
+        "id": 39,
+        "task_id": 3,
+        "start_time": "2026-03-17T12:30:00",
+        "end_time": "2026-03-17T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 35,
+        "task_id": 3,
+        "start_time": "2026-03-16T12:30:00",
+        "end_time": "2026-03-16T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 31,
+        "task_id": 3,
+        "start_time": "2026-03-13T12:30:00",
+        "end_time": "2026-03-13T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 27,
+        "task_id": 3,
+        "start_time": "2026-03-12T12:30:00",
+        "end_time": "2026-03-12T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 18,
+        "task_id": 3,
+        "start_time": "2026-03-06T12:30:00",
+        "end_time": "2026-03-06T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 13,
+        "task_id": 3,
+        "start_time": "2026-03-05T12:30:00",
+        "end_time": "2026-03-05T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 3,
+        "task_id": 3,
+        "start_time": "2026-03-02T12:30:00",
+        "end_time": "2026-03-02T13:30:00",
+        "duration_seconds": 3600,
+        "notes": "Daily sync"
+      },
+      {
+        "id": 94,
+        "task_id": 4,
+        "start_time": "2026-10-25T01:30:00",
+        "end_time": "2026-10-25T02:45:00",
+        "duration_seconds": 4500,
+        "notes": "Night maintenance (DST end)"
+      },
+      {
+        "id": 71,
+        "task_id": 4,
+        "start_time": "2026-03-29T01:30:00",
+        "end_time": "2026-03-29T03:30:00",
+        "duration_seconds": 7200,
+        "notes": "Night maintenance (DST start)"
+      },
+      {
+        "id": 21,
+        "task_id": 4,
+        "start_time": "2026-03-08T14:00:00",
+        "end_time": "2026-03-08T15:00:00",
+        "duration_seconds": 3600,
+        "notes": null
+      },
+      {
+        "id": 112,
+        "task_id": 5,
+        "start_time": "2026-10-30T12:00:00",
+        "end_time": "2026-10-30T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 108,
+        "task_id": 5,
+        "start_time": "2026-10-29T12:00:00",
+        "end_time": "2026-10-29T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 104,
+        "task_id": 5,
+        "start_time": "2026-10-28T12:00:00",
+        "end_time": "2026-10-28T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 100,
+        "task_id": 5,
+        "start_time": "2026-10-27T12:00:00",
+        "end_time": "2026-10-27T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 96,
+        "task_id": 5,
+        "start_time": "2026-10-26T12:00:00",
+        "end_time": "2026-10-26T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 91,
+        "task_id": 5,
+        "start_time": "2026-10-23T12:00:00",
+        "end_time": "2026-10-23T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 87,
+        "task_id": 5,
+        "start_time": "2026-04-07T12:00:00",
+        "end_time": "2026-04-07T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 82,
+        "task_id": 5,
+        "start_time": "2026-04-02T12:00:00",
+        "end_time": "2026-04-02T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 78,
+        "task_id": 5,
+        "start_time": "2026-04-01T12:00:00",
+        "end_time": "2026-04-01T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 74,
+        "task_id": 5,
+        "start_time": "2026-03-31T12:00:00",
+        "end_time": "2026-03-31T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 69,
+        "task_id": 5,
+        "start_time": "2026-03-27T12:00:00",
+        "end_time": "2026-03-27T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 66,
+        "task_id": 5,
+        "start_time": "2026-03-26T12:00:00",
+        "end_time": "2026-03-26T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 62,
+        "task_id": 5,
+        "start_time": "2026-03-25T12:00:00",
+        "end_time": "2026-03-25T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 58,
+        "task_id": 5,
+        "start_time": "2026-03-24T12:00:00",
+        "end_time": "2026-03-24T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 54,
+        "task_id": 5,
+        "start_time": "2026-03-23T12:00:00",
+        "end_time": "2026-03-23T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 50,
+        "task_id": 5,
+        "start_time": "2026-03-20T12:00:00",
+        "end_time": "2026-03-20T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 47,
+        "task_id": 5,
+        "start_time": "2026-03-19T12:00:00",
+        "end_time": "2026-03-19T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 42,
+        "task_id": 5,
+        "start_time": "2026-03-18T12:00:00",
+        "end_time": "2026-03-18T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 38,
+        "task_id": 5,
+        "start_time": "2026-03-17T12:00:00",
+        "end_time": "2026-03-17T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 34,
+        "task_id": 5,
+        "start_time": "2026-03-16T12:00:00",
+        "end_time": "2026-03-16T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 30,
+        "task_id": 5,
+        "start_time": "2026-03-13T12:00:00",
+        "end_time": "2026-03-13T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 26,
+        "task_id": 5,
+        "start_time": "2026-03-12T12:00:00",
+        "end_time": "2026-03-12T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 17,
+        "task_id": 5,
+        "start_time": "2026-03-06T12:00:00",
+        "end_time": "2026-03-06T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 12,
+        "task_id": 5,
+        "start_time": "2026-03-05T12:00:00",
+        "end_time": "2026-03-05T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 9,
+        "task_id": 5,
+        "start_time": "2026-03-04T12:00:00",
+        "end_time": "2026-03-04T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 6,
+        "task_id": 5,
+        "start_time": "2026-03-03T12:00:00",
+        "end_time": "2026-03-03T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 2,
+        "task_id": 5,
+        "start_time": "2026-03-02T12:00:00",
+        "end_time": "2026-03-02T12:30:00",
+        "duration_seconds": 1800,
+        "notes": "Lunch"
+      },
+      {
+        "id": 43,
+        "task_id": 7,
+        "start_time": "2026-03-18T12:30:00",
+        "end_time": "2026-03-18T14:30:00",
+        "duration_seconds": 7200,
+        "notes": "Ticket backlog"
+      },
+      {
+        "id": 23,
+        "task_id": 8,
+        "start_time": "2026-03-10T09:00:00",
+        "end_time": "2026-03-10T17:00:00",
+        "duration_seconds": 28800,
+        "notes": "Auto-generated Vacation"
+      },
+      {
+        "id": 22,
+        "task_id": 8,
+        "start_time": "2026-03-09T09:00:00",
+        "end_time": "2026-03-09T17:00:00",
+        "duration_seconds": 28800,
+        "notes": "Auto-generated Vacation"
+      },
+      {
+        "id": 24,
+        "task_id": 9,
+        "start_time": "2026-03-11T09:00:00",
+        "end_time": "2026-03-11T17:00:00",
+        "duration_seconds": 28800,
+        "notes": "Auto-generated Sickness"
+      },
+      {
+        "id": 72,
+        "task_id": 10,
+        "start_time": "2026-03-30T09:00:00",
+        "end_time": "2026-03-30T17:00:00",
+        "duration_seconds": 28800,
+        "notes": "Seminar"
+      }
+    ],
+    "preferences": {
+      "german_state": "BY",
+      "respect_holidays": true,
+      "respect_weekends": true,
+      "accounting_columns": [
+        "Cost Center",
+        "Project Code"
+      ],
+      "auto_pause_on_lock": true,
+      "ask_on_unlock": true,
+      "auto_pause_threshold_minutes": 5,
+      "default_report_template": "monthly_report.txt",
+      "reports_directory": null,
+      "show_seconds_in_tray": true,
+      "minimize_to_tray": true,
+      "start_with_windows": false,
+      "theme": "auto",
+      "font_scale": 1.0,
+      "language": "en",
+      "work_hours_per_day": 7.5,
+      "enable_german_compliance": true,
+      "check_breaks": true,
+      "check_rest_periods": false,
+      "max_daily_hours": 9.5,
+      "backup_enabled": false,
+      "backup_frequency_days": 7,
+      "backup_time": "09:00",
+      "backup_directory": null,
+      "backup_retention_count": 5,
+      "last_backup_date": null
+    }
+  }
+}

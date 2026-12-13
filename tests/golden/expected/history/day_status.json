@@ -1,0 +1,255 @@
+[
+ {
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "question",
+    "kind": "message_box",
+    "text": "Existing work entries found on 2026-03-12. Replace with Vacation?",
+    "title": "Confirm Overwrite"
+   }
+  ],
+  "status_after": "vacation",
+  "step": {
+   "action": "cycle",
+   "date": "2026-03-12"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 28800,
+    "end_time": "2026-03-12 17:00:00.000000",
+    "id": 114,
+    "interruption_handled": 0,
+    "notes": "Auto-generated Vacation",
+    "start_time": "2026-03-12 09:00:00.000000",
+    "task_id": 8,
+    "was_interrupted": 0
+   }
+  ],
+  "time_entries_removed": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 14400,
+    "end_time": "2026-03-12 12:00:00.000000",
+    "id": 25,
+    "interruption_handled": 0,
+    "notes": null,
+    "start_time": "2026-03-12 08:00:00.000000",
+    "task_id": 1,
+    "was_interrupted": 0
+   },
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 1800,
+    "end_time": "2026-03-12 12:30:00.000000",
+    "id": 26,
+    "interruption_handled": 0,
+    "notes": "Lunch",
+    "start_time": "2026-03-12 12:00:00.000000",
+    "task_id": 5,
+    "was_interrupted": 0
+   },
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 3600,
+    "end_time": "2026-03-12 13:30:00.000000",
+    "id": 27,
+    "interruption_handled": 0,
+    "notes": "Daily sync",
+    "start_time": "2026-03-12 12:30:00.000000",
+    "task_id": 3,
+    "was_interrupted": 0
+   },
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 10800,
+    "end_time": "2026-03-12 16:30:00.000000",
+    "id": 28,
+    "interruption_handled": 0,
+    "notes": null,
+    "start_time": "2026-03-12 13:30:00.000000",
+    "task_id": 2,
+    "was_interrupted": 0
+   }
+  ]
+ },
+ {
+  "messages": [],
+  "status_after": "sickness",
+  "step": {
+   "action": "cycle",
+   "date": "2026-03-12"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 28800,
+    "end_time": "2026-03-12 17:00:00.000000",
+    "id": 114,
+    "interruption_handled": 0,
+    "notes": "Auto-generated Sickness",
+    "start_time": "2026-03-12 09:00:00.000000",
+    "task_id": 9,
+    "was_interrupted": 0
+   }
+  ],
+  "time_entries_removed": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 28800,
+    "end_time": "2026-03-12 17:00:00.000000",
+    "id": 114,
+    "interruption_handled": 0,
+    "notes": "Auto-generated Vacation",
+    "start_time": "2026-03-12 09:00:00.000000",
+    "task_id": 8,
+    "was_interrupted": 0
+   }
+  ]
+ },
+ {
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "question",
+    "kind": "message_box",
+    "text": "Clear Sickness status on 2026-03-12?",
+    "title": "Confirm Clear"
+   }
+  ],
+  "status_after": "work",
+  "step": {
+   "action": "cycle",
+   "date": "2026-03-12"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 28800,
+    "end_time": "2026-03-12 17:00:00.000000",
+    "id": 114,
+    "interruption_handled": 0,
+    "notes": "Auto-generated Sickness",
+    "start_time": "2026-03-12 09:00:00.000000",
+    "task_id": 9,
+    "was_interrupted": 0
+   }
+  ]
+ },
+ {
+  "messages": [],
+  "status_after": "sickness",
+  "step": {
+   "action": "undo"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 28800,
+    "end_time": "2026-03-12 17:00:00.000000",
+    "id": 114,
+    "interruption_handled": 0,
+    "notes": "Auto-generated Sickness",
+    "start_time": "2026-03-12 09:00:00.000000",
+    "task_id": 9,
+    "was_interrupted": 0
+   }
+  ],
+  "time_entries_removed": []
+ },
+ {
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "question",
+    "kind": "message_box",
+    "text": "Existing work entries found on 2026-03-16. Replace with Vacation?",
+    "title": "Confirm Overwrite"
+   }
+  ],
+  "status_after": "work",
+  "step": {
+   "action": "cycle",
+   "answer": "no",
+   "date": "2026-03-16"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "information",
+    "kind": "message_box",
+    "text": "This date is a weekend.\n\nVacation/Sickness status cannot be set for holidays or weekends.\nYou can still add manual work entries if needed.",
+    "title": "Cannot Change Status"
+   }
+  ],
+  "status_after": "work",
+  "step": {
+   "action": "cycle",
+   "date": "2026-03-07"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "information",
+    "kind": "message_box",
+    "text": "This date is a holiday (Easter Monday).\n\nVacation/Sickness status cannot be set for holidays or weekends.\nYou can still add manual work entries if needed.",
+    "title": "Cannot Change Status"
+   }
+  ],
+  "status_after": "holiday",
+  "step": {
+   "action": "cycle",
+   "date": "2026-04-06"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "messages": [],
+  "status_after": "vacation",
+  "step": {
+   "action": "cycle",
+   "date": "2026-04-08"
+  },
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_at": "2026-10-30 17:00:00.000000",
+    "duration_seconds": 28800,
+    "end_time": "2026-04-08 17:00:00.000000",
+    "id": 115,
+    "interruption_handled": 0,
+    "notes": "Auto-generated Vacation",
+    "start_time": "2026-04-08 09:00:00.000000",
+    "task_id": 8,
+    "was_interrupted": 0
+   }
+  ],
+  "time_entries_removed": []
+ }
+]

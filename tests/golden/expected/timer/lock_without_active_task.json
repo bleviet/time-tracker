@@ -1,0 +1,112 @@
+{
+ "description": "Lock and unlock while nothing is tracked, then start a task.",
+ "log": [
+  {
+   "at": "2026-03-10T09:00:00",
+   "event": {
+    "type": "app_start"
+   },
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:00:00",
+   "event": {
+    "type": "lock"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:00:00",
+     "body": "Tracking paused (screen locked)",
+     "kind": "tray_message",
+     "title": "Paused"
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:00:00",
+   "event": {
+    "seconds": 1200,
+    "type": "advance"
+   },
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:20:00",
+   "event": {
+    "type": "unlock"
+   },
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:20:00",
+   "event": {
+    "task_id": 1,
+    "type": "start"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:20:00",
+     "kind": "task_started",
+     "task_id": 1
+    }
+   ]
+  },
+  {
+   "at": "2026-03-10T09:20:00",
+   "event": {
+    "seconds": 60,
+    "type": "advance"
+   },
+   "last_tick": "Software Development: 00:01:00",
+   "observed": []
+  },
+  {
+   "at": "2026-03-10T09:21:00",
+   "event": {
+    "type": "stop"
+   },
+   "observed": [
+    {
+     "at": "2026-03-10T09:21:00",
+     "kind": "task_stopped",
+     "task_id": 1,
+     "total_seconds": 60
+    }
+   ]
+  }
+ ],
+ "name": "lock_without_active_task",
+ "tasks": [
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-03-10 09:00:00.000000",
+   "description": null,
+   "id": 1,
+   "is_active": 1,
+   "name": "Software Development"
+  },
+  {
+   "accounting_id": null,
+   "archived_at": null,
+   "created_at": "2026-03-10 09:00:00.000000",
+   "description": null,
+   "id": 2,
+   "is_active": 1,
+   "name": "Meetings"
+  }
+ ],
+ "time_entries": [
+  {
+   "created_at": "2026-03-10 09:20:00.000000",
+   "duration_seconds": 60,
+   "end_time": "2026-03-10 09:21:00.000000",
+   "id": 1,
+   "interruption_handled": 0,
+   "notes": null,
+   "start_time": "2026-03-10 09:20:00.000000",
+   "task_id": 1,
+   "was_interrupted": 0
+  }
+ ]
+}

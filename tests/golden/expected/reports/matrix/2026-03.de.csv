@@ -1,0 +1,15 @@
+Aufgabenname;Kontierung;Cost Center;Project Code;Gesamtstunden;So., 01. März 26;Mo., 02. März 26;Di., 03. März 26;Mi., 04. März 26;Do., 05. März 26;Fr., 06. März 26;Sa., 07. März 26;So., 08. März 26;Mo., 09. März 26;Di., 10. März 26;Mi., 11. März 26;Do., 12. März 26;Fr., 13. März 26;Sa., 14. März 26;So., 15. März 26;Mo., 16. März 26;Di., 17. März 26;Mi., 18. März 26;Do., 19. März 26;Fr., 20. März 26;Sa., 21. März 26;So., 22. März 26;Mo., 23. März 26;Di., 24. März 26;Mi., 25. März 26;Do., 26. März 26;Fr., 27. März 26;Sa., 28. März 26;So., 29. März 26;Mo., 30. März 26;Di., 31. März 26
+Tagesinfo;;;;;;;;;;;;;Urlaub;Urlaub;Krankheit;;;;;;;;;;;;;;;;;;;Urlaub;Urlaub
+Meetings;Internal;CC-900;INT;17,0;;1,0;;;1,0;1,0;;;;;;1,0;1,0;;;1,0;1,0;2,0;;1,0;;;1,0;1,0;;;4,0;;;;1,0
+Code Review, Software Development;Project Apollo;CC-100;APO-1;131,8;;7,0;11,0;9,3;10,5;7,0;3,0;;;;;7,0;7,0;;;7,0;7,0;4,0;5,0;7,0;;;7,0;7,0;8,0;7,3;3,8;;;;7,0
+
+Gesamtarbeit;;;;148,8;;8,0;11,0;9,3;11,5;8,0;3,0;;;;;8,0;8,0;;;8,0;8,0;6,0;5,0;8,0;;;8,0;8,0;8,0;7,3;7,8;;;;8,0
+Tagesziel;;;;165,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5
+Überstunden;;;;-16,2;0,0;0,5;3,5;1,8;4,0;0,5;3,0;0,0;-7,5;-7,5;-7,5;0,5;0,5;0,0;0,0;0,5;0,5;-1,5;-2,5;0,5;0,0;0,0;0,5;0,5;0,5;-0,3;0,3;0,0;0,0;-7,5;0,5
+Regelverstöße;;;;;;;> 9.5h!;;> 9.5h!;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+Aufgaben ohne Kontierung (nicht in Gesamtsumme enthalten)
+
+Aufgabenname;Kontierung;Cost Center;Project Code;Gesamtstunden;So., 01. März 26;Mo., 02. März 26;Di., 03. März 26;Mi., 04. März 26;Do., 05. März 26;Fr., 06. März 26;Sa., 07. März 26;So., 08. März 26;Mo., 09. März 26;Di., 10. März 26;Mi., 11. März 26;Do., 12. März 26;Fr., 13. März 26;Sa., 14. März 26;So., 15. März 26;Mo., 16. März 26;Di., 17. März 26;Mi., 18. März 26;Do., 19. März 26;Fr., 20. März 26;Sa., 21. März 26;So., 22. März 26;Mo., 23. März 26;Di., 24. März 26;Mi., 25. März 26;Do., 26. März 26;Fr., 27. März 26;Sa., 28. März 26;So., 29. März 26;Mo., 30. März 26;Di., 31. März 26
+Bildungsurlaub, General Admin, Legacy Support, Pause, Sickness, Vacation;;;;54,0;;0,5;0,5;0,5;0,5;0,5;;1,0;8,0;8,0;8,0;0,5;0,5;;;0,5;0,5;2,5;0,5;0,5;;;0,5;0,5;0,5;0,5;0,5;;2,0;8,0;8,5
