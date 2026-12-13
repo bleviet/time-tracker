@@ -377,7 +377,7 @@ impl App {
                 Err(e) => return self.show_error(&e.to_string()),
             };
             wire(&window);
-            let settings = read_settings(&self.paths.report_settings_yaml());
+            let settings = read_settings(&self.paths.report_settings());
             let today = now.with_timezone(&self.zone).date_naive();
             self.forms.reports = Some(Reports {
                 window,
@@ -519,7 +519,7 @@ impl App {
         if let Err(e) = write_report(&self.store, &self.prefs, &form, self.zone, now, path) {
             return self.show_error(&tr_args(lang, "report.failed", &[("error", &e)]));
         }
-        if let Err(e) = write_settings(&self.paths.report_settings_yaml(), &form.remembered()) {
+        if let Err(e) = write_settings(&self.paths.report_settings(), &form.remembered()) {
             eprintln!("report settings: {e}");
         }
         let dir = path.parent().map(Path::to_path_buf);

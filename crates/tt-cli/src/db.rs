@@ -73,7 +73,7 @@ fn info(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
         count(running, "running")
     )?;
 
-    let prefs_path = path.with_file_name("user_prefs.json");
+    let prefs_path = path.with_file_name(tt_os::PREFERENCES_FILE);
     if prefs_path.is_file() {
         let loaded = prefs::load(&prefs_path)?;
         writeln!(

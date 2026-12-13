@@ -1,7 +1,11 @@
-//! Where the Python app keeps its files, so the Rust app opens the same data in place.
+//! Where the app keeps its files, and where the Python app keeps its own.
 //!
-//! Sources: `app/infra/db.py` (database), `app/infra/repository.py` `UserRepository` (prefs next to
-//! the database), `app/services/backup_service.py` (backups under the data dir),
+//! The app keeps every file it writes in one folder, [`DataPaths::app_dir`], inside the Python
+//! app's data folder. It reads the Python app's files ([`DataPaths::python`]) at its first
+//! start and never writes them, so the Python app keeps working on its own data.
+//!
+//! Python sources: `app/infra/db.py` (database), `app/infra/repository.py` `UserRepository`
+//! (prefs next to the database), `app/services/backup_service.py` (backups under the data dir),
 //! `app/infra/config.py` (`settings.yaml`) and `app/ui/report_window.py` (`report_settings.yaml`).
 //! macOS uses the Linux paths because the Python app only checks `os.name == 'nt'`. Like the
 //! Python app, Linux ignores `XDG_DATA_HOME` and `XDG_CONFIG_HOME`.
@@ -83,31 +87,60 @@ impl DataPaths {
         Self::resolve(Os::CURRENT, |k| std::env::var_os(k))
     }
 
+    /// The folder of the app's own files: `rust` in the data folder.
+    pub fn app_dir(&self) -> PathBuf {
+        self.data_dir.join("rust")
+    }
+
     pub fn database(&self) -> PathBuf {
-        self.data_dir.join("timetracker.db")
+        self.app_dir().join("timetracker.db")
     }
 
     pub fn preferences(&self) -> PathBuf {
-        self.data_dir.join("user_prefs.json")
+        self.app_dir().join(PREFERENCES_FILE)
+    }
+
+    /// What the report window remembers.
+    pub fn report_settings(&self) -> PathBuf {
+        self.app_dir().join("report_settings.yaml")
     }
 
     pub fn backups_dir(&self) -> PathBuf {
-        self.data_dir.join("backups")
+        self.app_dir().join("backups")
     }
 
-    /// Legacy YAML settings. The Python app first tries `config/settings.yaml` under its working dir.
-    pub fn settings_yaml(&self) -> PathBuf {
-        self.config_dir.join("settings.yaml")
-    }
-
-    pub fn report_settings_yaml(&self) -> PathBuf {
-        self.config_dir.join("report_settings.yaml")
-    }
-
-    /// Lock file for [`crate::InstanceGuard`]. New in the Rust app.
+    /// Lock file for [`crate::InstanceGuard`].
     pub fn instance_lock(&self) -> PathBuf {
-        self.data_dir.join("timetracker.lock")
+        self.app_dir().join("timetracker.lock")
     }
+
+    /// The Python app's files, for reading only.
+    pub fn python(&self) -> PythonFiles {
+        PythonFiles {
+            database: self.data_dir.join("timetracker.db"),
+            preferences: self.data_dir.join(PREFERENCES_FILE),
+            settings_yaml: self.config_dir.join("settings.yaml"),
+            report_settings_yaml: self.config_dir.join("report_settings.yaml"),
+            backups_dir: self.data_dir.join("backups"),
+        }
+    }
+}
+
+/// The preferences file's name, in the app's folder as in the Python app's, so tools that
+/// look for it beside a database find it in both.
+pub const PREFERENCES_FILE: &str = "user_prefs.json";
+
+/// Where the Python app keeps its files. The app reads them and never writes them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PythonFiles {
+    pub database: PathBuf,
+    pub preferences: PathBuf,
+    /// Legacy YAML settings. The Python app first tried `config/settings.yaml` under its
+    /// working dir; only the user config folder's file counts (quirk 9).
+    pub settings_yaml: PathBuf,
+    pub report_settings_yaml: PathBuf,
+    /// The default backup folder. A `backup_directory` in the Python preferences overrides it.
+    pub backups_dir: PathBuf,
 }
 
 #[cfg(test)]
@@ -124,31 +157,29 @@ mod tests {
     }
 
     #[test]
-    fn windows_uses_appdata_timetracker_for_everything() {
+    fn windows_keeps_both_apps_under_appdata_timetracker() {
         let p = DataPaths::resolve(
             Os::Windows,
             env(&[("APPDATA", "/fake/Roaming"), ("HOME", "/nope")]),
         )
         .unwrap();
+        let own = PathBuf::from("/fake/Roaming/TimeTracker/rust");
+        assert_eq!(p.app_dir(), own);
+        assert_eq!(p.database(), own.join("timetracker.db"));
+        assert_eq!(p.preferences(), own.join("user_prefs.json"));
+        assert_eq!(p.report_settings(), own.join("report_settings.yaml"));
+        assert_eq!(p.backups_dir(), own.join("backups"));
+        assert_eq!(p.instance_lock(), own.join("timetracker.lock"));
+        let python = PathBuf::from("/fake/Roaming/TimeTracker");
         assert_eq!(
-            p.database(),
-            PathBuf::from("/fake/Roaming/TimeTracker/timetracker.db")
-        );
-        assert_eq!(
-            p.preferences(),
-            PathBuf::from("/fake/Roaming/TimeTracker/user_prefs.json")
-        );
-        assert_eq!(
-            p.backups_dir(),
-            PathBuf::from("/fake/Roaming/TimeTracker/backups")
-        );
-        assert_eq!(
-            p.settings_yaml(),
-            PathBuf::from("/fake/Roaming/TimeTracker/settings.yaml")
-        );
-        assert_eq!(
-            p.report_settings_yaml(),
-            PathBuf::from("/fake/Roaming/TimeTracker/report_settings.yaml")
+            p.python(),
+            PythonFiles {
+                database: python.join("timetracker.db"),
+                preferences: python.join("user_prefs.json"),
+                settings_yaml: python.join("settings.yaml"),
+                report_settings_yaml: python.join("report_settings.yaml"),
+                backups_dir: python.join("backups"),
+            }
         );
     }
 
@@ -160,25 +191,21 @@ mod tests {
             ("XDG_CONFIG_HOME", "/xdg/cfg"),
         ]);
         let p = DataPaths::resolve(Os::Linux, e).unwrap();
+        let data = PathBuf::from("/home/u/.local/share/timetracker");
+        let config = PathBuf::from("/home/u/.config/timetracker");
+        assert_eq!(p.database(), data.join("rust/timetracker.db"));
+        assert_eq!(p.preferences(), data.join("rust/user_prefs.json"));
+        assert_eq!(p.report_settings(), data.join("rust/report_settings.yaml"));
+        assert_eq!(p.backups_dir(), data.join("rust/backups"));
         assert_eq!(
-            p.database(),
-            PathBuf::from("/home/u/.local/share/timetracker/timetracker.db")
-        );
-        assert_eq!(
-            p.preferences(),
-            PathBuf::from("/home/u/.local/share/timetracker/user_prefs.json")
-        );
-        assert_eq!(
-            p.backups_dir(),
-            PathBuf::from("/home/u/.local/share/timetracker/backups")
-        );
-        assert_eq!(
-            p.settings_yaml(),
-            PathBuf::from("/home/u/.config/timetracker/settings.yaml")
-        );
-        assert_eq!(
-            p.report_settings_yaml(),
-            PathBuf::from("/home/u/.config/timetracker/report_settings.yaml")
+            p.python(),
+            PythonFiles {
+                database: data.join("timetracker.db"),
+                preferences: data.join("user_prefs.json"),
+                settings_yaml: config.join("settings.yaml"),
+                report_settings_yaml: config.join("report_settings.yaml"),
+                backups_dir: data.join("backups"),
+            }
         );
     }
 
@@ -187,12 +214,43 @@ mod tests {
         let p = DataPaths::resolve(Os::MacOs, env(&[("HOME", "/Users/u")])).unwrap();
         assert_eq!(
             p.database(),
+            PathBuf::from("/Users/u/.local/share/timetracker/rust/timetracker.db")
+        );
+        assert_eq!(
+            p.python().database,
             PathBuf::from("/Users/u/.local/share/timetracker/timetracker.db")
         );
         assert_eq!(
-            p.settings_yaml(),
+            p.python().settings_yaml,
             PathBuf::from("/Users/u/.config/timetracker/settings.yaml")
         );
+    }
+
+    #[test]
+    fn no_file_of_the_app_is_a_file_of_the_python_app() {
+        for os in [Os::Windows, Os::Linux, Os::MacOs] {
+            let p = DataPaths::resolve(os, env(&[("APPDATA", "/r"), ("HOME", "/h")])).unwrap();
+            let own = [
+                p.database(),
+                p.preferences(),
+                p.report_settings(),
+                p.backups_dir(),
+                p.instance_lock(),
+            ];
+            let python = p.python();
+            for path in own {
+                assert!(path.starts_with(p.app_dir()), "{path:?}");
+                for theirs in [
+                    &python.database,
+                    &python.preferences,
+                    &python.settings_yaml,
+                    &python.report_settings_yaml,
+                ] {
+                    assert!(!path.starts_with(theirs), "{path:?} inside {theirs:?}");
+                }
+                assert!(!path.starts_with(&python.backups_dir), "{path:?}");
+            }
+        }
     }
 
     #[test]

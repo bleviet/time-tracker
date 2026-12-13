@@ -29,7 +29,7 @@ type Outcome<T> = Result<T, Box<dyn std::error::Error>>;
 
 fn create(db: &Path, dir: &Path) -> Outcome<String> {
     let store = Store::open(db)?;
-    let prefs_path = db.with_file_name("user_prefs.json");
+    let prefs_path = db.with_file_name(tt_os::PREFERENCES_FILE);
     let prefs = if prefs_path.is_file() {
         prefs::load(&prefs_path)?.prefs
     } else {
@@ -58,7 +58,7 @@ fn restore(file: &Path, db: &Path) -> Outcome<String> {
         writeln!(out, "safety_copy\t{}", copy.display())?;
     }
     if let Some(prefs) = &backup.preferences {
-        let prefs_path = db.with_file_name("user_prefs.json");
+        let prefs_path = db.with_file_name(tt_os::PREFERENCES_FILE);
         prefs::save(&prefs_path, prefs)?;
         writeln!(
             out,

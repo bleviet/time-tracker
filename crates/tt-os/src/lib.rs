@@ -7,4 +7,4 @@ mod paths;
 
 pub use autostart::Autostart;
 pub use instance::{InstanceError, InstanceGuard};
-pub use paths::{DataPaths, MissingEnv, Os};
+pub use paths::{DataPaths, MissingEnv, Os, PREFERENCES_FILE, PythonFiles};

@@ -155,7 +155,10 @@ fn write(args: &Args) -> Result<String, Box<dyn std::error::Error>> {
 
 /// `--prefs`, else the `user_prefs.json` beside the database, else the defaults.
 fn load_prefs(db: &Path, explicit: Option<&Path>) -> std::io::Result<Preferences> {
-    let path = explicit.map_or_else(|| db.with_file_name("user_prefs.json"), Path::to_path_buf);
+    let path = explicit.map_or_else(
+        || db.with_file_name(tt_os::PREFERENCES_FILE),
+        Path::to_path_buf,
+    );
     if explicit.is_none() && !path.is_file() {
         return Ok(Preferences::default());
     }

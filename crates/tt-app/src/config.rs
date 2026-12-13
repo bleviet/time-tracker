@@ -10,7 +10,8 @@ use tt_core::model::{LanguagePref, Preferences, Theme};
 use tt_os::{DataPaths, MissingEnv};
 
 pub const USAGE: &str = "usage: tt-app [--data-dir <dir>] [--measure]
-  --data-dir <dir>  keep the database, preferences and lock file in <dir> (for tests)
+  --data-dir <dir>  use <dir> as the data and config folder (for tests): the app keeps its
+                    files in <dir>/rust and imports a Python app's files found in <dir>
   --measure         print startup times and quit after the first frame";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -36,7 +37,8 @@ impl Options {
         Ok(options)
     }
 
-    /// The folders the Python app uses, or `--data-dir` for both data and config.
+    /// The folders the Python app uses, or `--data-dir` for both data and config. The app's
+    /// own folder is inside the data folder.
     pub fn paths(&self) -> Result<DataPaths, MissingEnv> {
         match &self.data_dir {
             Some(dir) => Ok(DataPaths {
@@ -129,9 +131,16 @@ mod tests {
         assert_eq!(options.data_dir, Some(PathBuf::from("scratch")));
         assert!(options.measure);
         let paths = options.paths().unwrap();
-        assert_eq!(paths.database(), PathBuf::from("scratch/timetracker.db"));
         assert_eq!(
-            paths.settings_yaml(),
+            paths.database(),
+            PathBuf::from("scratch/rust/timetracker.db")
+        );
+        assert_eq!(
+            paths.python().database,
+            PathBuf::from("scratch/timetracker.db")
+        );
+        assert_eq!(
+            paths.python().settings_yaml,
             PathBuf::from("scratch/settings.yaml")
         );
         assert!(Options::parse([OsString::from("--data-dir")]).is_err());
