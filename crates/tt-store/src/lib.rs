@@ -5,6 +5,7 @@
 
 mod accountings;
 mod entries;
+pub mod prefs;
 mod schema;
 mod sql;
 mod tasks;
