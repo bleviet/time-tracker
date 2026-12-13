@@ -13,6 +13,7 @@ The desktop app: tray icon, floating timer window, interruption dialog. Slint 1.
 | `src/commands.rs` | `Command`, the registry behind the tray menu and the timer window's context menu. |
 | `src/day.rs` | The tasks, today's entries and the recent tasks the views read, reloaded after each change. |
 | `src/suggest.rs` | Task suggestions for the task input. |
+| `src/history.rs`, `src/history/` | The history window. `history.rs`: the month grid, day panel and form as pure functions over `tt_core::history`, and `Model`, which runs the window's changes (asking, stopping the timer, undo) on the store. `window.rs`: fills `ui/history.slint` and turns its callbacks into `history::Msg`. Tests in `history/tests.rs`. |
 | `src/config.rs` | Command-line options, language, time zone, and the look (`apply_look!`). |
 | `src/tray/` | `Tray`: `tray-icon` on Windows and macOS (`menu_tray.rs`), `ksni` on Linux (`sni.rs`), and notifications. |
 | `src/ui.rs` | Window placement, dragging, raising; the winit hook that keeps tool windows out of the taskbar. |
@@ -26,7 +27,7 @@ The desktop app: tray icon, floating timer window, interruption dialog. Slint 1.
 
 1. Write `ui/<window>.slint` with an `export component <Name> inherits Window`. Wrap its content in `AppKeys { show-timer => { root.show-timer(); } ... }` so Ctrl+Shift+T works from it, and set `default-font-size: Style.font-size; background: Palette.background;`. Add one `export { <Name> } from "<window>.slint";` line to `ui/app.slint`.
 2. Write `src/<window>.rs` (or `src/<window>/`) with the window's view model as pure functions over store data, tested without a window, and a small part that fills and wires the Slint component.
-3. Turn its command on in `Command::available` and handle it in `App::run_command` in `src/shell.rs`: create the component once, `apply_look!(window, self.look)`, place it with `ui::place(..., Place::Center)`, show it. Callbacks that change data `post` a `Msg`; after a change call `reload_day` so the tray, the timer window and the menus see it.
+3. Handle its command in `App::run_command` in `src/shell.rs`: create the component once, `apply_look!(window, self.look)`, place it with `ui::place(..., Place::Center)`, show it. Callbacks that change data `post` a `Msg`; after a change call `reload_day` so the tray, the timer window, the menus and the history window see it.
 4. Store errors go to `App::show_error`; questions use the `MessageDialog` the shell already has, or `Forms::confirm` with a `Question` whose `on_yes` is the `Msg` to run.
 5. Texts: `Tr.t("key")` in Slint follows a language change at once after `apply_lang!(window, lang)`. Add new keys to `tests/golden/expected-rust/i18n/{en,de}.json`; `forms::tests` checks the keys of the PR 12 windows.
 
@@ -43,6 +44,8 @@ The tray menu and the context menu pick the command up with no other change: bot
 
 - `cargo test -p tt-app`: view model, menus, suggestions, day totals, options.
 - `cargo run -p tt-app --example shots -- <out-dir> tests/golden/inputs/seed.sqlite [font-scale]`: every window and dialog as PNG, English and German, light and dark, plus the tray icons.
+- `cargo run -p tt-app --example history_shots -- <out-dir> tests/golden/inputs/seed.sqlite tests/golden/inputs/user_prefs.json [font-scale]`: the history window on March 2026, a day with warnings, the manual entry dialog, and the status cycle question, English and German, light and dark.
+- `history ...` lines of a dev-hooks control file drive the history window (`src/history/window.rs`, `dev::run`); `history open` and `history month` print `MEASURE history_open_ms` and `MEASURE history_month_ms` at their frame. Budget: open the window and show a month under 50 ms.
 - `scripts/live-lock.ps1` (Windows, a `--features dev-hooks` build): start a task, post the session lock, move the clock 6 minutes, unlock, answer the interruption dialog; then check the database rows.
 - `scripts/measure-startup.ps1` (Windows, release build): cold and warm launches to the tray icon and the first frame. Budget: p90 under 100 ms to the tray and under 150 ms to the first frame.
 
