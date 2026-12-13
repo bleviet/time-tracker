@@ -49,9 +49,11 @@ impl Autostart {
                 };
                 // Inside an AppImage, `exe` is a temporary mount path that is gone after
                 // logout; the runtime sets APPIMAGE to the file the user actually keeps.
+                // `has_root`, not `is_absolute`: a Linux path has no drive letter, and the
+                // tests resolve Linux entries on Windows too.
                 let appimage = env("APPIMAGE").map(PathBuf::from);
                 let target = match &appimage {
-                    Some(p) if p.is_absolute() => p.as_path(),
+                    Some(p) if p.has_root() => p.as_path(),
                     _ => exe,
                 };
                 Place::File {
