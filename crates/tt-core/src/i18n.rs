@@ -1,7 +1,8 @@
 //! UI text in English and German.
 //!
-//! The tables are the Python app's `TRANSLATIONS`, read from the golden fixtures at build time.
-//! Lookups behave like Python's `tr()`: a missing key returns the key itself.
+//! The tables are the Python app's `TRANSLATIONS` from the golden fixtures, plus the keys only
+//! the Rust app has, from the overlay in `tests/golden/expected-rust/i18n/`. `build.rs` picks
+//! the files. Lookups behave like Python's `tr()`: a missing key returns the key itself.
 
 use std::collections::HashMap;
 use std::fmt::{Display, Write};
@@ -41,8 +42,8 @@ fn table(lang: Lang) -> &'static Table {
             serde_json::from_str(json).expect("i18n table is a JSON object of strings")
         };
         [
-            parse(include_str!("../../../tests/golden/expected/i18n/en.json")),
-            parse(include_str!("../../../tests/golden/expected/i18n/de.json")),
+            parse(include_str!(env!("TT_I18N_EN"))),
+            parse(include_str!(env!("TT_I18N_DE"))),
         ]
     });
     match lang {

@@ -50,7 +50,7 @@ The script prints a unified diff for each overlay file and prints nothing when `
 | 20 | Time off on a holiday adds hours. | Fix. A holiday already meets the target. Time off on a holiday adds nothing and is flagged. | 7 | none yet |
 | 21 | A manual entry for an archived task's name creates a duplicate task. | Fix. Offer to restore the archived task, as the main window does. | 6 | none yet |
 | 22 | Name lookup lowercases ASCII only. | Fix. Unicode case folding in Rust, not SQL `lower()`. | 4 | none yet |
-| 23 | One invalid field resets all preferences silently. | Fix. Each invalid field falls back to its default on its own, with a notice. | 4 | none yet |
+| 23 | One invalid field resets all preferences silently. | Fix. Each invalid field falls back to its default on its own, with a notice. Invalid means the wrong JSON type or a value outside the field's domain: an unknown state, theme, language, or `unlock_default`, a font scale outside 0.5 to 2.0, a negative count, a `backup_time` that is not `HH:MM`. A file that does not parse gives defaults and a notice, and stays on disk unchanged. The notice texts are new i18n keys `prefs.invalid_field` and `prefs.unreadable`. | 4 | `expected-rust/i18n/en.json`, `expected-rust/i18n/de.json` |
 | 24 | Backups lose archived tasks, inactive profiles, flags, and timestamps. | Fix. Backup format v2 holds every table and column. Restore reads v1 and v2. | 8 | none yet |
 | 25 | IDs are reused after a delete. | Fix. The new schema uses `AUTOINCREMENT`. | 4 | none yet |
 | 26 | Legacy migration puts `accounting_id` last. | Keep. Code reads columns by name, and the harness compares a schema by its set of columns. | 4 | none, keep |
