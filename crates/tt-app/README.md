@@ -1,0 +1,44 @@
+# tt-app
+
+The desktop app: tray icon, floating timer window, interruption dialog. Slint 1.18 on the winit backend with the software renderer only, selected in code (`tt_app::select_backend`), so no `SLINT_BACKEND` value changes it.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/main.rs` | Parses the options and calls `tt_app::run`. |
+| `src/lib.rs` | Startup: instance guard, preferences, tray icon, store and timer startup, timer window, lock monitor, event loop. |
+| `src/shell.rs` | `App`: all state on the UI thread. `Msg` is everything that can happen; `post` sends one from any thread, `dispatch` runs one on the UI thread. After each message `render` brings the tray and the timer window up to date. |
+| `src/view.rs` | Pure view model: `Snapshot` to tray icon, tooltip, timer texts; `react` maps each timer `Effect` to what the shell shows. Tests in `src/view/tests.rs`. |
+| `src/commands.rs` | `Command`, the registry behind the tray menu and the timer window's context menu. |
+| `src/day.rs` | The tasks, today's entries and the recent tasks the views read, reloaded after each change. |
+| `src/suggest.rs` | Task suggestions for the task input. |
+| `src/config.rs` | Command-line options, language, time zone, and the look (`apply_look!`). |
+| `src/tray/` | `Tray`: `tray-icon` on Windows and macOS (`menu_tray.rs`), `ksni` on Linux (`sni.rs`), and notifications. |
+| `src/ui.rs` | Window placement, dragging, raising; the winit hook that keeps tool windows out of the taskbar. |
+| `src/platform.rs` | The work area and the process start time (for `--measure`). |
+| `src/dev.rs` | Scripted live tests, only with `--features dev-hooks`. |
+| `ui/app.slint` | Exports every window. `style.slint` has the shared `Style` global, `AppKeys` (Ctrl+Shift+T) and `IconButton`. |
+
+## Adding a window (PRs 11 and 12)
+
+1. Write `ui/<window>.slint` with an `export component <Name> inherits Window`. Wrap its content in `AppKeys { show-timer => { root.show-timer(); } ... }` so Ctrl+Shift+T works from it, and set `default-font-size: Style.font-size; background: Palette.background;`. Add one `export { <Name> } from "<window>.slint";` line to `ui/app.slint`.
+2. Write `src/<window>.rs` (or `src/<window>/`) with the window's view model as pure functions over store data, tested without a window, and a small part that fills and wires the Slint component.
+3. Turn its command on in `Command::available` and handle it in `App::run_command` in `src/shell.rs`: create the component once, `apply_look!(window, self.look)`, place it with `ui::place(..., Place::Center)`, show it. Callbacks that change data `post` a `Msg`; after a change call `reload_day` so the tray, the timer window and the menus see it.
+4. Store errors go to `App::show_error`; questions use the `MessageDialog` the shell already has.
+
+The tray menu and the context menu pick the command up with no other change: both come from `commands::tray_menu`.
+
+## Options
+
+`tt-app [--data-dir <dir>] [--measure]`
+
+- `--data-dir <dir>` reads and writes the database and preferences in `<dir>` instead of the user's data folder. Use it for every test run.
+- `--measure` prints `MEASURE main_ms=... prefs_ms=... tray_ms=... backend_ms=... store_ms=... window_ms=... paint_ms=...` (milliseconds since the process was created) and quits after the first presented frame of the timer window.
+
+## Checks
+
+- `cargo test -p tt-app`: view model, menus, suggestions, day totals, options.
+- `cargo run -p tt-app --example shots -- <out-dir> tests/golden/inputs/seed.sqlite [font-scale]`: every window and dialog as PNG, English and German, light and dark, plus the tray icons.
+- `scripts/live-lock.ps1` (Windows, a `--features dev-hooks` build): start a task, post the session lock, move the clock 6 minutes, unlock, answer the interruption dialog; then check the database rows.
+- `scripts/measure-startup.ps1` (Windows, release build): cold and warm launches to the tray icon and the first frame. Budget: p90 under 100 ms to the tray and under 150 ms to the first frame.
