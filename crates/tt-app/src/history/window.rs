@@ -592,7 +592,7 @@ fn read_form(dialog: &ManualEntryDialog) -> Form {
     }
 }
 
-fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
+pub(super) fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
     let t = |key: &str| SharedString::from(tr(lang, key));
     HistoryLabels {
         previous_month: t("history.previous_month"),
@@ -631,7 +631,7 @@ fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
     }
 }
 
-fn form_labels(lang: Lang) -> FormLabels {
+pub(super) fn form_labels(lang: Lang) -> FormLabels {
     let t = |key: &str| SharedString::from(tr(lang, key));
     FormLabels {
         task: t("manual_entry.task"),

@@ -576,3 +576,25 @@ fn the_target_moves_in_half_hours_within_one_to_twenty_four() {
     assert_eq!(target_text(7.5, Lang::De), "7,50");
     assert_eq!(target_text(8.0, Lang::En), "8.00");
 }
+
+#[test]
+fn every_label_of_the_window_has_a_text_in_both_languages() {
+    // `tr` falls back to the key, so a missing text shows as `history.next_month`.
+    let is_key = |text: &str| {
+        text.split('.').count() > 1
+            && text.split('.').all(|part| {
+                !part.is_empty() && part.chars().all(|c| c.is_ascii_lowercase() || c == '_')
+            })
+    };
+    for lang in [Lang::En, Lang::De] {
+        let shown = format!(
+            "{:?} {:?}",
+            window::labels(lang, &Preferences::default()),
+            window::form_labels(lang)
+        );
+        let texts: Vec<&str> = shown.split('"').skip(1).step_by(2).collect();
+        assert_eq!(texts.len(), 38, "{shown}");
+        let missing: Vec<&&str> = texts.iter().filter(|t| is_key(t)).collect();
+        assert!(missing.is_empty(), "{lang:?}: {missing:?}");
+    }
+}
