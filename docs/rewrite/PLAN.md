@@ -237,13 +237,13 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 
 ### PR 13: Packaging and release builds
 
-- [ ] Depends on: PR 10.
-- [ ] Files: `.github/workflows/release.yml`, `packaging/**`.
-- [ ] Change: Windows zip + MSI (`cargo-wix`), Linux AppImage + `.deb`, macOS `.app` in a `.dmg`. Icons from `app/assets`. Signing is out of scope until the operator decides (see open decisions).
-- [ ] Result: installable artifacts from one tagged CI run.
-- [ ] Unit: n/a.
-- [ ] Live: install each artifact on a clean machine or VM, start it, see the tray icon. Unavailable OSes are listed as unproven in the PR.
-- [ ] Perf: installed-build cold start on Windows, same budget as PR 10.
+- [x] Depends on: PR 10. Built on `rewrite/rust` at 9f7b74f.
+- [x] Files: `.github/workflows/release.yml`, `packaging/**` (scripts per OS, `windows/main.wxs`, Linux desktop entry, macOS `Info.plist`, icons copied from `app/assets` to `packaging/icons` so packaging survives PR 15), `crates/tt-app/Cargo.toml` (`[package.metadata.wix]`, `[package.metadata.deb]`, `winresource`), `crates/tt-app/build.rs` (exe icon and version info next to the manifest), `crates/tt-app/scripts/measure-startup.ps1` (`-Exe`), packaging section in `crates/tt-app/README.md`.
+- [x] Change: Windows zip + MSI (`cargo-wix`), Linux AppImage + `.deb`, macOS `.app` in a `.dmg`. Icons from `app/assets`. Signing is out of scope until the operator decides (see open decisions). The MSI is per-user (WiX 3.14 binaries zip, no admin to build or install): `%LOCALAPPDATA%\Programs\TimeTracker`, Start menu shortcut, Settings > Apps entry with icon, no wizard, never starts the app. The exe carries the app icon and version info (Time Tracker 0.1.0). The macOS bundle is universal, `LSUIElement` (menu bar only), ad hoc signed, macOS 12+. Signing steps for both OSes are written in `release.yml` but run only when the repository variable `SIGN_RELEASES` is `true`; secret names are listed at the top of the workflow.
+- [ ] Result: installable artifacts from one tagged CI run. PENDING-HUMAN: `release.yml` is written, not run (no push; open decision 3). `actionlint` passes. Locally the same scripts built the MSI (5.5 MB), zip (6.5 MB), `.deb` (7.3 MB) and AppImage (10.2 MB); the macOS job needs a Mac runner.
+- [x] Unit: n/a.
+- [ ] Live: install each artifact on a clean machine or VM, start it, see the tray icon. Unavailable OSes are listed as unproven in the PR. Windows done: `packaging\windows\test-install.ps1` (not elevated) installed the MSI with `msiexec /qn`, found the exe, version info, shortcut to the installed exe and the Apps entry with its icon, ran the installed exe with `--measure --data-dir <scratch>` (MEASURE line with `tray_ms`, no tray error) and for 3 s normally, uninstalled, and found the install folder, shortcut, Apps entry and `HKCU\Software\TimeTracker` gone: 18 checks pass. The zip, unpacked, prints a MEASURE line with `--data-dir`. Linux: `dpkg-deb -c` lists the binary, desktop entry and 9 hicolor icons; `Depends` adds the display libraries winit opens at run time; the extracted AppImage holds the same binary and a valid desktop entry; under WSLg the AppImage rendered its first frame (`paint_ms` 74.5) and, as known, found no StatusNotifierItem host. PENDING-HUMAN: `.deb` install (needs sudo), tray on a real Linux desktop, and everything on macOS (only `cargo check -p tt-app` for `aarch64-apple-darwin` and `x86_64-apple-darwin` ran). The Windows run was on the dev machine, not a clean VM.
+- [x] Perf: installed-build cold start on Windows, same budget as PR 10. `crates/tt-app/scripts/measure-startup.ps1 -Exe %LOCALAPPDATA%\Programs\TimeTracker\tt-app.exe` (PR 10 protocol, cold copies next to the installed exe), release build installed by the MSI, N=20 per mode, 0 failed runs. After the rebase, CPU load 3% at start: cold tray p90 56.8 ms (median 43.6), first frame p90 141.7 ms (median 109.7); warm tray p90 23.8 ms, first frame p90 103.3 ms. An earlier quiet run (5%): cold tray p90 40.0 ms, first frame p90 128.0 ms, the same as PR 10's build-folder exe (37.8, 132.4), so the install location changes nothing measurable. A run while parallel PRs compiled (40% load) missed the frame budget (cold p90 203.1 ms); it is left out, and the pre-main exe load (cold `main_ms` median 37.5 vs 26.9 and 17.1 quiet) shows where the load went. Cold spread comes from loading the exe before `main` (cold vs warm median 26.9 vs 10.4 ms) and the first software render (about 46 ms from window to frame).
 
 ### PR 14: Cutover
 
@@ -280,4 +280,3 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 - Anything on macOS: lock monitor, tray timing, packaging. Only `cargo check` ran.
 - Linux tray on a real desktop session. WSL has no tray host and no lock events.
 - Software-rendered text quality on high-DPI Windows displays.
-- Startup numbers on an installed build, as opposed to a build-folder exe.
