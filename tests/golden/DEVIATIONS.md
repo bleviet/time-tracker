@@ -45,7 +45,7 @@ The script prints a unified diff for each overlay file and prints nothing when `
 | 15 | The wall-clock timer counts a DST hour as 0 s or 7200 s. | Fix. Durations come from UTC instants. | 5 | none yet |
 | 16 | Crash recovery loses up to 59 s and adds a leading space to an empty note. | Fix. Persist a heartbeat every 10 s and close the entry at the last heartbeat. The note does not change. | 5 | none yet |
 | 17 | The detailed CSV does not escape quotes. Its Total row has six fixed commas. | Fix. RFC 4180 quoting with the `csv` crate. The Total row has one field per column. | 7 | none yet |
-| 18 | English holiday names depend on the OS locale. | Fix. Names come from a table in `tt-core`, per language. | 3 | none yet |
+| 18 | English holiday names depend on the OS locale. | Fix. Names come from a table in `tt-core`, per language. | 3 | none needed: the fixtures were generated under `en_US.UTF-8`, so every `name_en` in `calendar/` already equals the table (2784 of 2784) |
 | 19 | Reports detect vacation by name substring, history by exact name. | Fix. A task kind column. Migration sets the kind from the exact names `Vacation`, `Sickness`, and `Pause`. Substring matches such as `Bildungsurlaub` are listed for the user to confirm on first start. | 4, 6, 7 | none yet |
 | 20 | Time off on a holiday adds hours. | Fix. A holiday already meets the target. Time off on a holiday adds nothing and is flagged. | 7 | none yet |
 | 21 | A manual entry for an archived task's name creates a duplicate task. | Fix. Offer to restore the archived task, as the main window does. | 6 | none yet |
