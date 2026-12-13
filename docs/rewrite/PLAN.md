@@ -114,13 +114,13 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 
 ### PR 1: Quirk decisions + overlay mechanism
 
-- [ ] Depends on: PR 0 merged or stacked.
-- [ ] Files: `tests/golden/DEVIATIONS.md`, `tests/golden/diff_overlay.py`, `tests/golden/expected-rust/.gitkeep`, `tests/golden/README.md` (one section).
-- [ ] Change: record the operator's keep/fix answer for all 26 quirks with the PR that lands each fix. Add the overlay rule and the diff script.
-- [ ] Result: one table a reviewer reads to know every intended behavior change.
-- [ ] Unit: `diff_overlay.py` on an empty overlay prints nothing and exits 0; with a dummy overlay file it prints the diff.
-- [ ] Live: n/a, no runtime surface.
-- [ ] Perf: n/a.
+- [x] Depends on: PR 0 merged or stacked. Stacked on `6b9b2eb` in `rewrite/rust`.
+- [x] Files: `tests/golden/DEVIATIONS.md`, `tests/golden/diff_overlay.py`, `tests/golden/expected-rust/.gitkeep`, `tests/golden/README.md` (one section). Plus `tests/test_diff_overlay.py` and the overlay entry in `tests/golden/.editorconfig`.
+- [x] Change: record the operator's keep/fix answer for all 26 quirks with the PR that lands each fix. Add the overlay rule and the diff script. 25 fix, 1 keep (#26), in `DEVIATIONS.md` "Decisions".
+- [x] Result: one table a reviewer reads to know every intended behavior change. `DEVIATIONS.md`.
+- [x] Unit: `diff_overlay.py` on an empty overlay prints nothing and exits 0; with a dummy overlay file it prints the diff. `uv run --no-sync pytest -q tests/test_diff_overlay.py`: 5 passed.
+- [x] Live: n/a, no runtime surface.
+- [x] Perf: n/a.
 
 ### PR 2: Workspace scaffold, CI, golden harness, i18n
 
