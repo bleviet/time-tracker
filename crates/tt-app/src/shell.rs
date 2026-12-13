@@ -813,7 +813,9 @@ fn setup_timer_window(
     });
 }
 
+/// Sizes a reused dialog to its new message, and centers it when it opens.
 fn show_dialog(window: &slint::Window, width: f32, height: f32) {
+    window.set_size(slint::LogicalSize::new(width, height));
     if !window.is_visible() {
         ui::place(window, width, height, Place::Center);
     }
