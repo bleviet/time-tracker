@@ -57,6 +57,7 @@
  "backup.every_n_days": "Every {days} days",
  "backup.filter": "Backup files",
  "backup.monthly": "Monthly",
+ "backup.previous_app": "previous Time Tracker",
  "backup.safety_copy": "The database as it was before the restore is saved in:\n{path}",
  "backup.weekly": "Weekly",
  "calendar.hint": "(Right-click date to cycle)",

@@ -73,6 +73,8 @@ export component SettingsWindow inherits Window {
     in property <string> last-backup;
     in property <string> autostart-place;
     in property <[StandardListViewItem]> backups;
+    // The first rows of `backups` are the app's own; the rest are the Python app's, which stay.
+    in property <int> own-backups;
     in-out property <int> selected-backup: -1;
     in property <string> error;
     in-out property <int> tab;
@@ -455,7 +457,7 @@ export component SettingsWindow inherits Window {
 
                             Button {
                                 text: Tr.t("settings.backup_delete");
-                                enabled: root.selected-backup >= 0;
+                                enabled: root.selected-backup >= 0 && root.selected-backup < root.own-backups;
                                 clicked => { root.delete-backup(); }
                             }
 

@@ -289,7 +289,7 @@ pub struct Settings {
     /// The look and language when the dialog opened, which Cancel puts back.
     pub(crate) before: (Look, Lang),
     /// The backups listed on the backup tab, by row.
-    pub(crate) backups: Vec<tt_store::backup::BackupInfo>,
+    pub(crate) backups: Vec<crate::backup::Listed>,
 }
 
 impl App {

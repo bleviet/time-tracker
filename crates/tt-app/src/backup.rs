@@ -1,6 +1,9 @@
 //! Backups from the app: the scheduled backup every 30 minutes with a tray message, as the
 //! Python tray did, and the settings dialog's Backup Now, Restore and Delete.
 //!
+//! The list shows the app's own backups, then the Python app's, which can be restored and
+//! never deleted: the app writes no file of the Python app.
+//!
 //! A restore asks first. Then it stops tracking, replaces every row from the file (after
 //! `tt_store` copied the database file beside it), saves the file's preferences, and runs the
 //! timer's startup steps again, so an entry the file left open is closed at its heartbeat.
@@ -13,6 +16,7 @@ use chrono::{DateTime, Utc};
 use slint::{ComponentHandle, ModelRc, StandardListViewItem, VecModel};
 use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::timer::{Event, TimerRules};
+use tt_os::DataPaths;
 use tt_store::backup::{self, Backup, BackupInfo};
 use tt_store::prefs;
 
@@ -65,16 +69,61 @@ pub fn size_text(bytes: u64, lang: Lang) -> String {
     }
 }
 
-/// One line per backup: `2026-10-30 17:00:00 (12.3 KB)`.
-pub fn list_rows(backups: &[BackupInfo], lang: Lang) -> Vec<String> {
+/// A backup in the settings dialog's list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Listed {
+    pub path: PathBuf,
+    pub info: BackupInfo,
+    /// A backup the Python app wrote: it can be restored, not deleted.
+    pub python: bool,
+}
+
+/// The backups in `own`, newest first, then those in `python` unless it is the same folder.
+pub fn listed(own: &Path, python: &Path) -> Vec<Listed> {
+    let mut rows = in_folder(own, false);
+    if python != own {
+        rows.extend(in_folder(python, true));
+    }
+    rows
+}
+
+fn in_folder(dir: &Path, python: bool) -> Vec<Listed> {
+    backup::list_backups(dir)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|info| Listed {
+            path: dir.join(&info.file_name),
+            info,
+            python,
+        })
+        .collect()
+}
+
+/// The Python app's backup folder: the `backup_directory` of its preferences, else its
+/// default. Reads the preferences file and writes nothing.
+pub fn python_dir(paths: &DataPaths) -> PathBuf {
+    let python = paths.python();
+    prefs::load(&python.preferences)
+        .ok()
+        .and_then(|loaded| loaded.prefs.backup_directory)
+        .unwrap_or(python.backups_dir)
+}
+
+/// One line per backup: `2026-10-30 17:00:00 (12.3 KB)`, and which app wrote it when it is
+/// the Python app.
+pub fn list_rows(backups: &[Listed], lang: Lang) -> Vec<String> {
     backups
         .iter()
         .map(|b| {
             let when = match lang {
-                Lang::En => b.taken_at.format("%Y-%m-%d %H:%M:%S"),
-                Lang::De => b.taken_at.format("%d.%m.%Y %H:%M:%S"),
+                Lang::En => b.info.taken_at.format("%Y-%m-%d %H:%M:%S"),
+                Lang::De => b.info.taken_at.format("%d.%m.%Y %H:%M:%S"),
             };
-            format!("{when} ({})", size_text(b.size_bytes, lang))
+            let size = size_text(b.info.size_bytes, lang);
+            match b.python {
+                false => format!("{when} ({size})"),
+                true => format!("{when} ({size}, {})", tr(lang, "backup.previous_app")),
+            }
         })
         .collect()
 }
@@ -131,7 +180,7 @@ impl App {
                 }
             }
             Msg::Restore => match self.chosen_backup() {
-                Some(path) => self.backup_msg(Msg::RestoreFrom(Some(path)), now),
+                Some(chosen) => self.backup_msg(Msg::RestoreFrom(Some(chosen.path)), now),
                 None => {
                     let Some(settings) = &self.forms.settings else {
                         return;
@@ -165,7 +214,12 @@ impl App {
             }
             Msg::RestoreConfirmed(path) => self.restore(&path, now),
             Msg::Delete => {
-                if let Some(path) = self.chosen_backup() {
+                if let Some(Listed {
+                    path,
+                    python: false,
+                    ..
+                }) = self.chosen_backup()
+                {
                     let file = path.file_name().unwrap_or_default().to_string_lossy();
                     let message = format!("{}\n\n{file}", tr(lang, "settings.delete_confirm_msg"));
                     let question = Question::yes_no(
@@ -261,29 +315,30 @@ impl App {
     }
 
     /// The backup chosen in the settings dialog's list.
-    fn chosen_backup(&self) -> Option<PathBuf> {
+    fn chosen_backup(&self) -> Option<Listed> {
         let settings = self.forms.settings.as_ref()?;
         let row = usize::try_from(settings.window.get_selected_backup()).ok()?;
-        let info = settings.backups.get(row)?;
-        Some(self.backup_dir().join(&info.file_name))
+        settings.backups.get(row).cloned()
     }
 
-    /// Lists the backups of the dialog's folder.
+    /// Lists the backups of the dialog's folder and of the Python app's.
     pub(crate) fn refresh_backups(&mut self) {
-        let dir = self.backup_dir();
+        let own = self.backup_dir();
+        let python = python_dir(&self.paths);
         let lang = self.lang;
         let Some(settings) = &mut self.forms.settings else {
             return;
         };
-        settings.backups = backup::list_backups(&dir).unwrap_or_default();
+        settings.backups = listed(&own, &python);
         let rows: Vec<StandardListViewItem> = list_rows(&settings.backups, lang)
             .into_iter()
             .map(|text| StandardListViewItem::from(text.as_str()))
             .collect();
-        settings
-            .window
-            .set_backups(ModelRc::new(VecModel::from(rows)));
-        settings.window.set_selected_backup(-1);
+        let own_rows = settings.backups.iter().filter(|b| !b.python).count();
+        let window = &settings.window;
+        window.set_backups(ModelRc::new(VecModel::from(rows)));
+        window.set_own_backups(i32::try_from(own_rows).unwrap_or(i32::MAX));
+        window.set_selected_backup(-1);
     }
 
     pub(crate) fn save_prefs(&mut self) {

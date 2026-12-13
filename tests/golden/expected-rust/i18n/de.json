@@ -57,6 +57,7 @@
  "backup.every_n_days": "Alle {days} Tage",
  "backup.filter": "Sicherungsdateien",
  "backup.monthly": "Monatlich",
+ "backup.previous_app": "bisheriger Time Tracker",
  "backup.safety_copy": "Die Datenbank vor der Wiederherstellung ist gespeichert unter:\n{path}",
  "backup.weekly": "Wöchentlich",
  "calendar.hint": "(Rechtsklick zum Wechseln)",

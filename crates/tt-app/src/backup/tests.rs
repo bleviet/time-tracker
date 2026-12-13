@@ -12,21 +12,85 @@ fn sizes_read_as_the_python_dialog_wrote_them() {
 }
 
 #[test]
-fn the_list_shows_when_and_how_big() {
+fn the_list_shows_when_how_big_and_which_app() {
     let taken: NaiveDateTime = "2026-10-30T17:00:00".parse().unwrap();
-    let backups = [BackupInfo {
+    let info = BackupInfo {
         file_name: backup::file_name(taken),
         taken_at: taken,
         size_bytes: 12_595,
-    }];
+    };
+    let own = Listed {
+        path: PathBuf::from("/own").join(&info.file_name),
+        info: info.clone(),
+        python: false,
+    };
+    let python = Listed {
+        path: PathBuf::from("/python").join(&info.file_name),
+        info,
+        python: true,
+    };
     assert_eq!(
-        list_rows(&backups, Lang::En),
-        ["2026-10-30 17:00:00 (12.3 KB)"]
+        list_rows(&[own.clone(), python.clone()], Lang::En),
+        [
+            "2026-10-30 17:00:00 (12.3 KB)",
+            "2026-10-30 17:00:00 (12.3 KB, previous Time Tracker)"
+        ]
     );
     assert_eq!(
-        list_rows(&backups, Lang::De),
-        ["30.10.2026 17:00:00 (12,3 KB)"]
+        list_rows(&[own, python], Lang::De),
+        [
+            "30.10.2026 17:00:00 (12,3 KB)",
+            "30.10.2026 17:00:00 (12,3 KB, bisheriger Time Tracker)"
+        ]
     );
+}
+
+#[test]
+fn the_apps_backups_come_first_then_the_python_apps() {
+    let dir = tempfile::tempdir().unwrap();
+    let own = dir.path().join("own");
+    let python = dir.path().join("python");
+    for (folder, stamp) in [
+        (&own, "2026-12-01_120000"),
+        (&own, "2026-12-02_120000"),
+        (&python, "2026-06-01_120000"),
+    ] {
+        std::fs::create_dir_all(folder).unwrap();
+        let name = format!("timetracker_backup_{stamp}.json");
+        std::fs::write(folder.join(name), "{}").unwrap();
+    }
+    std::fs::write(python.join("notes.txt"), "not a backup").unwrap();
+
+    let rows = listed(&own, &python);
+    let shown: Vec<(&str, bool)> = rows
+        .iter()
+        .map(|r| (r.info.file_name.as_str(), r.python))
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            ("timetracker_backup_2026-12-02_120000.json", false),
+            ("timetracker_backup_2026-12-01_120000.json", false),
+            ("timetracker_backup_2026-06-01_120000.json", true),
+        ]
+    );
+    assert_eq!(rows[2].path, python.join(&rows[2].info.file_name));
+    assert_eq!(listed(&own, &own).len(), 2, "one folder is listed once");
+    assert!(listed(&dir.path().join("none"), &python)[0].python);
+}
+
+#[test]
+fn the_python_backup_folder_comes_from_its_preferences() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = DataPaths {
+        data_dir: dir.path().to_owned(),
+        config_dir: dir.path().to_owned(),
+    };
+    assert_eq!(python_dir(&paths), dir.path().join("backups"));
+    let custom = dir.path().join("elsewhere");
+    let prefs = serde_json::json!({ "backup_directory": custom });
+    std::fs::write(paths.python().preferences, prefs.to_string()).unwrap();
+    assert_eq!(python_dir(&paths), custom);
 }
 
 #[test]
