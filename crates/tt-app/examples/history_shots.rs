@@ -1,7 +1,8 @@
 //! Renders the history window and its dialogs to PNG with Slint's software renderer, in
 //! English and German, light and dark, by driving the real app on a scratch copy of a
 //! database: March 2026 on a plain day, a day with regulation warnings, the manual entry
-//! dialog, and the question of the day status cycle.
+//! dialog, the question of the day status cycle, and the report window that Generate Report
+//! opens on the selected month.
 //!
 //! cargo run -p tt-app --example history_shots -- <out-dir> <seed.sqlite> <user_prefs.json> [font-scale]
 
@@ -146,8 +147,10 @@ fn plan(
     steps.push(history(history::Msg::CloseForm));
     steps.push(history(history::Msg::Cycle(day("2026-03-12"))));
     steps.push(shot("history-question", "history-cycle"));
+    steps.push(history(history::Msg::Answer(false)));
+    steps.push(history(history::Msg::Report));
+    steps.push(shot("reports", "history-report"));
     steps.push(Box::new(|| {
-        shell::dispatch(Msg::History(history::Msg::Answer(false)));
         if let Some(app) = shell::uninstall() {
             for (_, window) in app.visible_windows() {
                 let _ = window.hide();
