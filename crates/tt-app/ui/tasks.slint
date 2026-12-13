@@ -1,0 +1,169 @@
+import { Button, CheckBox, ComboBox, LineEdit, StandardTableView, Palette } from "std-widgets.slint";
+import { Style, AppKeys } from "style.slint";
+import { Tr, SectionTitle, Hint } from "widgets.slint";
+
+// The tasks: a table on the left, the chosen task's fields on the right. New fills the fields
+// for a task that is created on Save.
+export component TasksWindow inherits Window {
+    in property <[[StandardListViewItem]]> rows;
+    in-out property <int> current-row: -1;
+    in-out property <bool> show-archived;
+    // Whether the fields edit a task: one chosen in the table, or a new one.
+    in property <bool> editing;
+    in property <bool> is-new;
+    in property <bool> archived;
+    in-out property <string> name;
+    in-out property <int> kind-index;
+    in property <[string]> accountings;
+    in-out property <int> accounting-index;
+    in property <string> error;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: self.height;
+
+    callback row-chosen(int);
+    callback show-archived-changed();
+    callback new-task();
+    callback save();
+    callback archive();
+    callback close-window();
+    callback show-timer();
+
+    public function focus-name() {
+        name-input.focus();
+        name-input.select-all();
+    }
+
+    title: Tr.t("task_mgmt.title");
+    icon: @image-url("../assets/icon-64.png");
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: 52rem;
+    height: 30rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        VerticalLayout {
+            padding: 1rem;
+            spacing: 0.6rem;
+
+            HorizontalLayout {
+                spacing: 1rem;
+                vertical-stretch: 1;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 0.5rem;
+
+                    StandardTableView {
+                        columns: [
+                            { title: Tr.t("task_mgmt.header_name") },
+                            { title: Tr.t("task_mgmt.header_kind") },
+                            { title: Tr.t("task_mgmt.header_accounting") },
+                            { title: Tr.t("task_mgmt.header_active") },
+                        ];
+                        rows: root.rows;
+                        current-row <=> root.current-row;
+                        current-row-changed(row) => { root.row-chosen(row); }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 0.75rem;
+
+                        CheckBox {
+                            text: Tr.t("task_mgmt.show_archived");
+                            checked <=> root.show-archived;
+                            toggled => { root.show-archived-changed(); }
+                        }
+
+                        Rectangle { horizontal-stretch: 1; }
+
+                        Button {
+                            text: Tr.t("task_mgmt.new_task");
+                            clicked => { root.new-task(); }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    width: 19rem;
+                    spacing: 0.45rem;
+                    alignment: start;
+
+                    SectionTitle { text: root.is-new ? Tr.t("task_mgmt.new_task") : Tr.t("task_edit.title"); }
+
+                    if !root.editing: Hint { text: Tr.t("task_mgmt.choose_hint"); }
+
+                    Text {
+                        text: Tr.t("task_edit.name");
+                        color: Palette.foreground;
+                    }
+
+                    name-input := LineEdit {
+                        text <=> root.name;
+                        enabled: root.editing;
+                        accepted => { root.save(); }
+                    }
+
+                    Text {
+                        text: Tr.t("task_edit.kind");
+                        color: Palette.foreground;
+                    }
+
+                    ComboBox {
+                        model: [Tr.t("task_kind.work"), Tr.t("task_kind.vacation"), Tr.t("task_kind.sickness"), Tr.t("task_kind.pause"), Tr.t("task_kind.time_off")];
+                        current-index <=> root.kind-index;
+                        enabled: root.editing;
+                    }
+
+                    Hint { text: Tr.t("task_edit.kind_hint"); }
+
+                    Text {
+                        text: Tr.t("task_edit.accounting");
+                        color: Palette.foreground;
+                    }
+
+                    ComboBox {
+                        model: root.accountings;
+                        current-index <=> root.accounting-index;
+                        enabled: root.editing;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 0.5rem;
+                        padding-top: 0.5rem;
+                        alignment: end;
+
+                        if root.editing && !root.is-new: Button {
+                            text: root.archived ? Tr.t("action.restore") : Tr.t("action.archive");
+                            clicked => { root.archive(); }
+                        }
+
+                        Button {
+                            text: Tr.t("action.save");
+                            primary: true;
+                            enabled: root.editing;
+                            clicked => { root.save(); }
+                        }
+                    }
+
+                    Text {
+                        text: root.error;
+                        wrap: word-wrap;
+                        color: #e53935;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                vertical-stretch: 0;
+
+                Button {
+                    text: Tr.t("action.close");
+                    clicked => { root.close-window(); }
+                }
+            }
+        }
+    }
+}

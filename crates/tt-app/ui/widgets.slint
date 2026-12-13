@@ -1,0 +1,26 @@
+import { Style } from "style.slint";
+
+// The UI texts of the report, settings, task and accounting windows: `Tr.t("settings.title")`.
+// Rust answers `lookup` from tt_core::i18n and sets `lang`; every binding that calls `t` reads
+// `lang`, so setting it relabels the whole window.
+export global Tr {
+    in property <string> lang: "en";
+    pure callback lookup(string, string) -> string;
+
+    public pure function t(key: string) -> string {
+        return self.lookup(key, self.lang);
+    }
+}
+
+// The title of a group of fields.
+export component SectionTitle inherits Text {
+    font-weight: 700;
+    color: Style.accent;
+}
+
+// A muted line that explains a field.
+export component Hint inherits Text {
+    color: Style.muted;
+    font-size: 0.85rem;
+    wrap: word-wrap;
+}

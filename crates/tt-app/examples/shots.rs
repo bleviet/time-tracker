@@ -9,8 +9,10 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
+use tt_app::commands::Command;
 use tt_app::shell::{self, App, Clock, Msg, Setup};
 use tt_app::view::TrayIcon;
+use tt_app::{accounting, backup, reports, tasks};
 use tt_core::i18n::Lang;
 use tt_core::model::{FontScale, Preferences, Theme};
 use tt_core::timer::{Away, TimerRules};
@@ -203,8 +205,65 @@ fn plan(
             out.clone(),
             failures.clone(),
         )));
-        steps.push(Box::new(|| {
+        let mut add = |step: Step| steps.push(step);
+        let shoot = |name: &'static str| -> Step {
+            Box::new(shot(name, tag.clone(), out.clone(), failures.clone()))
+        };
+        add(Box::new(|| {
             shell::dispatch(Msg::MessageClosed);
+            shell::dispatch(Msg::Command(Command::Reports));
+            // Vacation on two days, sickness on one, and the first task excluded.
+            for (day, clicks) in [(12, 1), (13, 1), (19, 2)] {
+                for _ in 0..clicks {
+                    shell::dispatch(Msg::Reports(reports::Msg::ToggleDay(day)));
+                }
+            }
+            shell::dispatch(Msg::Reports(reports::Msg::ToggleTask(0, true)));
+        }));
+        add(shoot("reports"));
+        add(Box::new(|| {
+            shell::dispatch(Msg::Reports(reports::Msg::Close));
+            shell::dispatch(Msg::Command(Command::Settings));
+        }));
+        add(shoot("settings-general"));
+        add(Box::new(|| settings_tab(1)));
+        add(shoot("settings-work"));
+        add(Box::new(|| {
+            settings_tab(2);
+            shell::dispatch(Msg::Backup(backup::Msg::Create));
+        }));
+        add(shoot("message-backup"));
+        add(Box::new(|| shell::dispatch(Msg::MessageClosed)));
+        add(shoot("settings-backup"));
+        add(Box::new(|| {
+            shell::with_app(|app| {
+                if let Some(settings) = &app.forms().settings {
+                    settings.window.set_selected_backup(0);
+                }
+            });
+            shell::dispatch(Msg::Backup(backup::Msg::Restore));
+        }));
+        add(shoot("confirm-restore"));
+        add(Box::new(|| {
+            shell::dispatch(Msg::Confirm(false));
+            shell::dispatch(Msg::Settings(tt_app::settings::Msg::Cancel));
+            shell::dispatch(Msg::Command(Command::Tasks));
+            shell::dispatch(Msg::Tasks(tasks::Msg::Chosen(1)));
+        }));
+        add(shoot("tasks"));
+        add(Box::new(|| {
+            shell::dispatch(Msg::Tasks(tasks::Msg::Archive))
+        }));
+        add(shoot("confirm-archive"));
+        add(Box::new(|| {
+            shell::dispatch(Msg::Confirm(false));
+            shell::dispatch(Msg::Tasks(tasks::Msg::Close));
+            shell::dispatch(Msg::Command(Command::Accounting));
+            shell::dispatch(Msg::Accounting(accounting::Msg::Chosen(0)));
+        }));
+        add(shoot("accounting"));
+        add(Box::new(|| {
+            shell::dispatch(Msg::Accounting(accounting::Msg::Close));
             if let Some(app) = shell::uninstall() {
                 for (_, window) in app.visible_windows() {
                     let _ = window.hide();
@@ -226,6 +285,7 @@ fn start(seed: &Path, lang: Lang, theme: Theme, scale: f64) -> Result<(), Error>
     let prefs = Preferences {
         theme,
         font_scale: FontScale::try_from(scale)?,
+        accounting_columns: vec!["Cost Center".into(), "Project Code".into()],
         ..Preferences::default()
     };
     let zone = tt_store::LEGACY_ZONE;
@@ -243,9 +303,21 @@ fn start(seed: &Path, lang: Lang, theme: Theme, scale: f64) -> Result<(), Error>
         zone,
         clock,
         tray: tt_app::tray::Tray::none(),
+        paths: tt_os::DataPaths {
+            data_dir: dir.join(format!("{}-{theme:?}", lang.code())),
+            config_dir: dir.join(format!("{}-{theme:?}", lang.code())),
+        },
     })?;
     shell::install(app);
     Ok(())
+}
+
+fn settings_tab(tab: i32) {
+    shell::with_app(|app| {
+        if let Some(settings) = &app.forms().settings {
+            settings.window.set_tab(tab);
+        }
+    });
 }
 
 fn scratch_dir() -> PathBuf {

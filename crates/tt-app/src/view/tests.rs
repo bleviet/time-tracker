@@ -190,10 +190,16 @@ fn idle_tray_menu_lists_recent_tasks_unchecked_and_no_unfinished_windows() {
             "[ ] Meetings",
             "[ ] Software Development",
             "---",
+            "Generate Monthly Report",
+            "Manage Tasks",
+            "Manage Accounting",
+            "Settings",
+            "---",
             "Quit"
         ]
     );
     assert_eq!(command(&menu, "Meetings"), Command::Start(TaskId(2)));
+    assert_eq!(command(&menu, "Manage Tasks"), Command::Tasks);
     assert_eq!(command(&menu, "Quit"), Command::Quit);
 }
 
@@ -213,6 +219,11 @@ fn tracking_tray_menu_offers_stop_and_checks_the_tracked_task() {
             "Software Development stoppen",
             "[ ] Meetings",
             "[x] Software Development",
+            "---",
+            "Monatsbericht erstellen",
+            "Aufgaben verwalten",
+            "Kontierung verwalten",
+            "Einstellungen",
             "---",
             "Beenden"
         ]

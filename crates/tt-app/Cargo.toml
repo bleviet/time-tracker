@@ -15,6 +15,11 @@ dev-hooks = []
 chrono.workspace = true
 chrono-tz.workspace = true
 iana-time-zone = "0.1"
+pollster = "1"
+# Native file dialogs. On Linux the XDG portal over libdbus (loaded at run time), else zenity.
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+serde.workspace = true
+serde_yaml.workspace = true
 # Only the software renderer is compiled in, so no environment variable can pick a GPU renderer.
 slint = { version = "~1.18", default-features = false, features = [
   "std",
@@ -23,6 +28,7 @@ slint = { version = "~1.18", default-features = false, features = [
   "renderer-software",
   "software-renderer-path",
   "accessibility",
+  "raw-window-handle-06",
   "unstable-winit-030",
 ] }
 sys-locale = "0.3"

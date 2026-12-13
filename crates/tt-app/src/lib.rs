@@ -10,14 +10,20 @@
 
 slint::include_modules!();
 
+pub mod accounting;
+pub mod backup;
 pub mod commands;
 pub mod config;
 pub mod day;
 #[cfg(feature = "dev-hooks")]
 mod dev;
+pub mod forms;
 pub mod platform;
+pub mod reports;
+pub mod settings;
 pub mod shell;
 pub mod suggest;
+pub mod tasks;
 pub mod tray;
 pub mod ui;
 pub mod view;
@@ -112,6 +118,7 @@ pub fn run(options: Options) -> ExitCode {
         zone,
         clock,
         tray,
+        paths,
     }) {
         Ok(app) => app,
         Err(e) => {

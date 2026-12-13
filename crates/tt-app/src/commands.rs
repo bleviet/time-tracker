@@ -31,14 +31,7 @@ pub const RECENT_IN_MENU: usize = 5;
 impl Command {
     /// Whether this build has the window the command opens.
     pub fn available(self) -> bool {
-        !matches!(
-            self,
-            Command::History
-                | Command::Reports
-                | Command::Tasks
-                | Command::Accounting
-                | Command::Settings
-        )
+        !matches!(self, Command::History)
     }
 
     /// The menu id: stable text that [`Command::parse`] reads back.

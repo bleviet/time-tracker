@@ -16,11 +16,13 @@ use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString,
 use tt_core::i18n::{Lang, tr};
 use tt_core::model::{Preferences, PrefsNotice};
 use tt_core::timer::{Away, Effect, Event, State, Timer};
+use tt_os::DataPaths;
 use tt_store::Store;
 
 use crate::commands::{self, Command, MenuEntry};
 use crate::config::Look;
 use crate::day::Day;
+use crate::forms::Forms;
 use crate::suggest::suggestions;
 use crate::tray::{Tray, TrayEvent, TrayView};
 use crate::ui::{self, Place};
@@ -50,6 +52,15 @@ pub enum Msg {
     Restore(bool),
     MessageClosed,
     TrayActivated,
+    /// The timer window's close button.
+    TimerClosed,
+    Reports(crate::reports::Msg),
+    Settings(crate::settings::Msg),
+    Tasks(crate::tasks::Msg),
+    Accounting(crate::accounting::Msg),
+    Backup(crate::backup::Msg),
+    /// The answer to a question of [`Forms`].
+    Confirm(bool),
 }
 
 impl From<TrayEvent> for Msg {
@@ -153,19 +164,20 @@ pub struct Setup {
     pub zone: Tz,
     pub clock: Clock,
     pub tray: Tray,
+    pub paths: DataPaths,
 }
 
 pub struct App {
-    store: Store,
-    timer: Timer,
-    prefs: Preferences,
-    lang: Lang,
-    zone: Tz,
-    look: Look,
+    pub(crate) store: Store,
+    pub(crate) timer: Timer,
+    pub(crate) prefs: Preferences,
+    pub(crate) lang: Lang,
+    pub(crate) zone: Tz,
+    pub(crate) look: Look,
     pub(crate) clock: Clock,
-    day: Day,
+    pub(crate) day: Day,
     tray: Tray,
-    window: TimerWindow,
+    pub(crate) window: TimerWindow,
     window_visible: bool,
     context_menu: Vec<MenuEntry>,
     suggestion_model: Rc<VecModel<SharedString>>,
@@ -174,6 +186,8 @@ pub struct App {
     pending_restore: Option<String>,
     messages: Option<MessageDialog>,
     message_lines: Vec<String>,
+    pub(crate) paths: DataPaths,
+    pub(crate) forms: Forms,
     _ticker: slint::Timer,
     #[cfg(feature = "dev-hooks")]
     pub(crate) dev: crate::dev::Hooks,
@@ -191,6 +205,7 @@ impl App {
             zone,
             clock,
             tray,
+            paths,
         } = setup;
         let look = Look::from_prefs(&prefs);
         let window = ui::tool_window(TimerWindow::new)?;
@@ -219,12 +234,15 @@ impl App {
             pending_restore: None,
             messages: None,
             message_lines: Vec::new(),
+            paths,
+            forms: Forms::default(),
             _ticker: ticker,
             #[cfg(feature = "dev-hooks")]
             dev: crate::dev::Hooks::from_env(),
         };
         app.reload_day();
         app.show_timer();
+        crate::backup::start_schedule(&app.forms.backup_timer);
         for effect in &startup_effects {
             app.react(effect);
         }
@@ -249,7 +267,13 @@ impl App {
         &self.window
     }
 
-    /// The windows on screen, by name: `timer`, `away`, `restore`, `message`.
+    /// The report, settings, task and accounting windows.
+    pub fn forms(&self) -> &Forms {
+        &self.forms
+    }
+
+    /// The windows on screen, by name: `timer`, `away`, `restore`, `message`, and those of
+    /// [`Forms::windows`].
     pub fn visible_windows(&self) -> Vec<(&'static str, &slint::Window)> {
         [
             ("timer", Some(self.window.window())),
@@ -259,6 +283,7 @@ impl App {
         ]
         .into_iter()
         .filter_map(|(name, window)| Some((name, window?)))
+        .chain(self.forms.windows())
         .filter(|(_, window)| window.is_visible())
         .collect()
     }
@@ -323,6 +348,18 @@ impl App {
                 self.message_lines.clear();
             }
             Msg::TrayActivated => self.show_timer(),
+            Msg::TimerClosed if self.prefs.minimize_to_tray => self.hide_timer(),
+            Msg::TimerClosed => self.quit(now),
+            Msg::Reports(msg) => self.reports_msg(msg, now),
+            Msg::Settings(msg) => self.settings_msg(msg),
+            Msg::Tasks(msg) => self.tasks_msg(msg, now),
+            Msg::Accounting(msg) => self.accounting_msg(msg, now),
+            Msg::Backup(msg) => self.backup_msg(msg, now),
+            Msg::Confirm(yes) => {
+                if let Some(msg) = self.forms.confirm.answer(yes) {
+                    self.handle(msg);
+                }
+            }
         }
         self.render();
     }
@@ -334,11 +371,11 @@ impl App {
             Command::Start(task) => self.timer_event(Event::Start(task), now),
             Command::Stop => self.timer_event(Event::Stop, now),
             Command::Quit => self.quit(now),
-            Command::History
-            | Command::Reports
-            | Command::Tasks
-            | Command::Accounting
-            | Command::Settings => {}
+            Command::Reports => self.open_reports(now),
+            Command::Tasks => self.open_tasks(),
+            Command::Accounting => self.open_accounting(),
+            Command::Settings => self.open_settings(),
+            Command::History => {}
         }
     }
 
@@ -354,7 +391,7 @@ impl App {
     }
 
     /// Runs one timer event on the store, then shows what it changed.
-    fn timer_event(&mut self, event: Event, now: DateTime<Utc>) {
+    pub(crate) fn timer_event(&mut self, event: Event, now: DateTime<Utc>) {
         let date_before = self.day.date;
         match self.store.timer_event(&mut self.timer, &event, now) {
             Ok(effects) => {
@@ -370,14 +407,14 @@ impl App {
         }
     }
 
-    fn reload_day(&mut self) {
+    pub(crate) fn reload_day(&mut self) {
         match Day::load(&self.store, self.zone, self.clock.now()) {
             Ok(day) => self.day = day,
             Err(e) => self.show_error(&e.to_string()),
         }
     }
 
-    fn react(&mut self, effect: &Effect) {
+    pub(crate) fn react(&mut self, effect: &Effect) {
         let Some(reaction) = view::react(effect, self.lang, &self.day.tasks) else {
             return;
         };
@@ -390,10 +427,36 @@ impl App {
         }
     }
 
-    fn notify(&mut self, notice: Notice) {
+    pub(crate) fn notify(&mut self, notice: Notice) {
         if !self.tray.notify(&notice) {
             eprintln!("{}: {}", notice.title, notice.body);
         }
+    }
+
+    /// Puts `look` and `lang` on every window. The dialogs set their texts when they are
+    /// made, so hidden ones are dropped and made again in the new language.
+    pub(crate) fn restyle(&mut self, look: Look, lang: Lang) {
+        self.look = look;
+        self.lang = lang;
+        setup_timer_window(&self.window, lang, look, &self.suggestion_model);
+        if self.away.as_ref().is_some_and(|d| !d.window().is_visible()) {
+            self.away = None;
+        }
+        if self
+            .question
+            .as_ref()
+            .is_some_and(|d| !d.window().is_visible())
+        {
+            self.question = None;
+        }
+        if self
+            .messages
+            .as_ref()
+            .is_some_and(|d| !d.window().is_visible())
+        {
+            self.messages = None;
+        }
+        self.forms.restyle(look, lang);
     }
 
     /// The tray and the timer window, from the current state.
@@ -561,7 +624,7 @@ impl App {
     }
 
     /// An error or notice in a dialog. Messages that arrive while it is open are added to it.
-    fn show_message(&mut self, heading: &str, text: &str) {
+    pub(crate) fn show_message(&mut self, heading: &str, text: &str) {
         eprintln!("{heading}: {text}");
         self.message_lines.push(text.to_owned());
         let message = self.message_lines.join("\n\n");
@@ -645,13 +708,21 @@ impl App {
             State::Paused { .. } => "paused",
         };
         let open = |w: Option<&slint::Window>| w.is_some_and(|w| w.is_visible());
+        let forms: Vec<&str> = self
+            .forms
+            .windows()
+            .into_iter()
+            .filter(|(_, w)| w.is_visible())
+            .map(|(name, _)| name)
+            .collect();
         format!(
-            "state={state} away_dialog={} restore_dialog={} message_dialog={} suggestions={} offset_s={}",
+            "state={state} away_dialog={} restore_dialog={} message_dialog={} suggestions={} offset_s={} forms={}",
             open(self.away.as_ref().map(|d| d.window())),
             open(self.question.as_ref().map(|d| d.window())),
             open(self.messages.as_ref().map(|d| d.window())),
             self.suggestion_model.row_count(),
             self.clock.offset.num_seconds(),
+            forms.join(","),
         )
     }
 }
@@ -689,7 +760,7 @@ fn setup_timer_window(
         }
     });
     window.window().on_close_requested(|| {
-        post(Msg::Command(Command::HideTimer));
+        post(Msg::TimerClosed);
         CloseRequestResponse::KeepWindowShown
     });
 }

@@ -1,0 +1,495 @@
+import { Button, CheckBox, ComboBox, LineEdit, SpinBox, StandardListView, TabWidget, Palette } from "std-widgets.slint";
+import { Style, AppKeys } from "style.slint";
+import { Tr, SectionTitle, Hint } from "widgets.slint";
+
+// What the settings dialog edits: every preference it shows, as widget values. Rust turns
+// the preferences into this and back (`settings::form_of`, `settings::prefs_of`).
+export struct SettingsForm {
+    // 0 follow the system, 1 light, 2 dark.
+    theme: int,
+    font-percent: int,
+    // 0 follow the system, 1 English, 2 German.
+    language: int,
+    auto-pause: bool,
+    ask-unlock: bool,
+    threshold: int,
+    // What a long lock counts as without the question: 0 break, 1 work.
+    unlock-default: int,
+    show-seconds: bool,
+    minimize-to-tray: bool,
+    autostart: bool,
+    // Index into the states.
+    state: int,
+    respect-holidays: bool,
+    respect-weekends: bool,
+    work-hours: string,
+    max-hours: string,
+    compliance: bool,
+    check-breaks: bool,
+    check-rest: bool,
+    reports-directory: string,
+    backup-enabled: bool,
+    // Index into the frequencies.
+    backup-frequency: int,
+    backup-hour: int,
+    backup-minute: int,
+    backup-retention: int,
+    backup-directory: string,
+}
+
+component Label inherits Text {
+    vertical-alignment: center;
+    color: Palette.foreground;
+}
+
+component FolderField inherits HorizontalLayout {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    callback browse();
+    spacing: 0.5rem;
+
+    LineEdit {
+        text <=> root.text;
+        placeholder-text: root.placeholder;
+        enabled: root.enabled;
+    }
+
+    Button {
+        text: Tr.t("settings.backup_browse");
+        enabled: root.enabled;
+        clicked => { root.browse(); }
+    }
+}
+
+// The settings of the single preferences file, on three tabs. Theme, font size and language
+// show at once; Cancel puts them back.
+export component SettingsWindow inherits Window {
+    in-out property <SettingsForm> form;
+    in property <[string]> states;
+    in property <[string]> frequencies;
+    // "Warn when working time exceeds 10 h a day", from the daily maximum typed.
+    in property <string> compliance-label;
+    in property <string> last-backup;
+    in property <string> autostart-place;
+    in property <[StandardListViewItem]> backups;
+    in-out property <int> selected-backup: -1;
+    in property <string> error;
+    in-out property <int> tab;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: 36rem;
+
+    callback look-changed();
+    callback hours-changed();
+    callback browse-reports();
+    callback browse-backups();
+    callback backup-now();
+    callback restore();
+    callback delete-backup();
+    callback refresh-backups();
+    callback save();
+    callback cancel();
+    callback show-timer();
+
+    title: Tr.t("settings.title");
+    icon: @image-url("../assets/icon-64.png");
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    // German labels are longer, so the window grows to fit them.
+    width: max(38rem, content.min-width);
+    height: 36rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        content := VerticalLayout {
+            padding: 1rem;
+            spacing: 0.6rem;
+
+            TabWidget {
+                current-index <=> root.tab;
+
+                Tab {
+                    title: Tr.t("settings.general");
+
+                    VerticalLayout {
+                        padding: 0.8rem;
+                        spacing: 0.45rem;
+                        alignment: start;
+
+                        SectionTitle { text: Tr.t("settings.appearance"); }
+
+                        GridLayout {
+                            spacing: 0.45rem;
+
+                            Row {
+                                Label { text: Tr.t("settings.theme"); }
+
+                                ComboBox {
+                                    model: [Tr.t("settings.theme_auto"), Tr.t("settings.theme_light"), Tr.t("settings.theme_dark")];
+                                    current-index <=> root.form.theme;
+                                    selected => { root.look-changed(); }
+                                }
+                            }
+
+                            Row {
+                                Label { text: Tr.t("settings.font_size"); }
+
+                                HorizontalLayout {
+                                    spacing: 0.5rem;
+
+                                    SpinBox {
+                                        minimum: 50;
+                                        maximum: 200;
+                                        step-size: 10;
+                                        value <=> root.form.font-percent;
+                                        edited => { root.look-changed(); }
+                                    }
+
+                                    Label {
+                                        text: "%";
+                                        horizontal-stretch: 1;
+                                    }
+                                }
+                            }
+
+                            Row {
+                                Label { text: Tr.t("settings.language"); }
+
+                                ComboBox {
+                                    model: [Tr.t("settings.language_auto"), Tr.t("settings.language_en"), Tr.t("settings.language_de")];
+                                    current-index <=> root.form.language;
+                                    selected => { root.look-changed(); }
+                                }
+                            }
+                        }
+
+                        SectionTitle { text: Tr.t("settings.behavior"); }
+
+                        CheckBox {
+                            text: Tr.t("settings.auto_pause");
+                            checked <=> root.form.auto-pause;
+                        }
+
+                        GridLayout {
+                            spacing: 0.45rem;
+
+                            Row {
+                                Label { text: Tr.t("settings.pause_threshold"); }
+
+                                HorizontalLayout {
+                                    spacing: 0.5rem;
+
+                                    SpinBox {
+                                        minimum: 0;
+                                        maximum: 60;
+                                        value <=> root.form.threshold;
+                                        enabled: root.form.auto-pause;
+                                    }
+
+                                    Label {
+                                        text: Tr.t("time.minutes");
+                                        horizontal-stretch: 1;
+                                    }
+                                }
+                            }
+                        }
+
+                        Hint { text: Tr.t("settings.pause_threshold_hint"); }
+
+                        CheckBox {
+                            text: Tr.t("settings.ask_unlock");
+                            checked <=> root.form.ask-unlock;
+                            enabled: root.form.auto-pause;
+                        }
+
+                        HorizontalLayout {
+                            spacing: 0.5rem;
+
+                            Label {
+                                text: Tr.t("settings.unlock_default");
+                                vertical-alignment: center;
+                            }
+
+                            ComboBox {
+                                model: [Tr.t("settings.unlock_break"), Tr.t("settings.unlock_work")];
+                                current-index <=> root.form.unlock-default;
+                                enabled: root.form.auto-pause && !root.form.ask-unlock;
+                                horizontal-stretch: 1;
+                            }
+                        }
+
+                        SectionTitle { text: Tr.t("settings.system_tray"); }
+
+                        CheckBox {
+                            text: Tr.t("settings.show_seconds");
+                            checked <=> root.form.show-seconds;
+                        }
+
+                        CheckBox {
+                            text: Tr.t("settings.minimize_tray");
+                            checked <=> root.form.minimize-to-tray;
+                        }
+
+                        CheckBox {
+                            text: Tr.t("settings.autostart");
+                            checked <=> root.form.autostart;
+                        }
+
+                        Hint { text: root.autostart-place; }
+                    }
+                }
+
+                Tab {
+                    title: Tr.t("settings.work");
+
+                    VerticalLayout {
+                        padding: 0.8rem;
+                        spacing: 0.45rem;
+                        alignment: start;
+
+                        SectionTitle { text: Tr.t("settings.regional"); }
+
+                        GridLayout {
+                            spacing: 0.45rem;
+
+                            Row {
+                                Label { text: Tr.t("settings.german_state"); }
+
+                                ComboBox {
+                                    model: root.states;
+                                    current-index <=> root.form.state;
+                                }
+                            }
+                        }
+
+                        CheckBox {
+                            text: Tr.t("settings.respect_holidays");
+                            checked <=> root.form.respect-holidays;
+                        }
+
+                        CheckBox {
+                            text: Tr.t("settings.respect_weekends");
+                            checked <=> root.form.respect-weekends;
+                        }
+
+                        SectionTitle { text: Tr.t("settings.working_time"); }
+
+                        GridLayout {
+                            spacing: 0.45rem;
+
+                            Row {
+                                Label { text: Tr.t("settings.work_hours"); }
+
+                                LineEdit {
+                                    text <=> root.form.work-hours;
+                                    input-type: decimal;
+                                }
+                            }
+
+                            Row {
+                                Label { text: Tr.t("settings.max_hours"); }
+
+                                LineEdit {
+                                    text <=> root.form.max-hours;
+                                    input-type: decimal;
+                                    edited => { root.hours-changed(); }
+                                }
+                            }
+                        }
+
+                        SectionTitle { text: Tr.t("settings.compliance"); }
+
+                        CheckBox {
+                            text: root.compliance-label;
+                            checked <=> root.form.compliance;
+                        }
+
+                        CheckBox {
+                            text: Tr.t("settings.check_breaks");
+                            checked <=> root.form.check-breaks;
+                        }
+
+                        CheckBox {
+                            text: Tr.t("settings.check_rest");
+                            checked <=> root.form.check-rest;
+                        }
+
+                        SectionTitle { text: Tr.t("settings.reports"); }
+
+                        GridLayout {
+                            spacing: 0.45rem;
+
+                            Row {
+                                Label { text: Tr.t("settings.reports_folder"); }
+
+                                FolderField {
+                                    text <=> root.form.reports-directory;
+                                    placeholder: Tr.t("settings.folder_default");
+                                    browse => { root.browse-reports(); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Tab {
+                    title: Tr.t("settings.backup");
+
+                    VerticalLayout {
+                        padding: 0.8rem;
+                        spacing: 0.45rem;
+                        alignment: start;
+
+                        SectionTitle { text: Tr.t("settings.backup_auto"); }
+
+                        CheckBox {
+                            text: Tr.t("settings.backup_enable");
+                            checked <=> root.form.backup-enabled;
+                        }
+
+                        GridLayout {
+                            spacing: 0.45rem;
+
+                            Row {
+                                Label { text: Tr.t("settings.backup_frequency"); }
+
+                                ComboBox {
+                                    model: root.frequencies;
+                                    current-index <=> root.form.backup-frequency;
+                                    enabled: root.form.backup-enabled;
+                                }
+                            }
+
+                            Row {
+                                Label { text: Tr.t("settings.backup_time"); }
+
+                                HorizontalLayout {
+                                    spacing: 0.4rem;
+                                    alignment: start;
+
+                                    SpinBox {
+                                        width: 6rem;
+                                        minimum: 0;
+                                        maximum: 23;
+                                        value <=> root.form.backup-hour;
+                                        enabled: root.form.backup-enabled;
+                                    }
+
+                                    Label {
+                                        text: ":";
+                                        vertical-alignment: center;
+                                    }
+
+                                    SpinBox {
+                                        width: 6rem;
+                                        minimum: 0;
+                                        maximum: 59;
+                                        value <=> root.form.backup-minute;
+                                        enabled: root.form.backup-enabled;
+                                    }
+                                }
+                            }
+
+                            Row {
+                                Label { text: Tr.t("settings.backup_retention"); }
+
+                                HorizontalLayout {
+                                    spacing: 0.5rem;
+
+                                    SpinBox {
+                                        minimum: 1;
+                                        maximum: 50;
+                                        value <=> root.form.backup-retention;
+                                        enabled: root.form.backup-enabled;
+                                    }
+
+                                    Label {
+                                        text: Tr.t("time.backups");
+                                        horizontal-stretch: 1;
+                                    }
+                                }
+                            }
+
+                            Row {
+                                Label { text: Tr.t("settings.backup_location"); }
+
+                                FolderField {
+                                    text <=> root.form.backup-directory;
+                                    placeholder: Tr.t("settings.folder_default");
+                                    browse => { root.browse-backups(); }
+                                }
+                            }
+                        }
+
+                        Hint { text: root.last-backup; }
+
+                        SectionTitle { text: Tr.t("settings.backup_manual"); }
+
+                        HorizontalLayout {
+                            spacing: 0.5rem;
+                            alignment: start;
+
+                            Button {
+                                text: Tr.t("settings.backup_now");
+                                clicked => { root.backup-now(); }
+                            }
+
+                            Button {
+                                text: Tr.t("settings.backup_restore");
+                                clicked => { root.restore(); }
+                            }
+                        }
+
+                        Hint { text: Tr.t("settings.backup_available"); }
+
+                        StandardListView {
+                            height: 6.5rem;
+                            model: root.backups;
+                            current-item <=> root.selected-backup;
+                        }
+
+                        HorizontalLayout {
+                            spacing: 0.5rem;
+                            alignment: start;
+
+                            Button {
+                                text: Tr.t("settings.backup_delete");
+                                enabled: root.selected-backup >= 0;
+                                clicked => { root.delete-backup(); }
+                            }
+
+                            Button {
+                                text: Tr.t("settings.backup_refresh");
+                                clicked => { root.refresh-backups(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 0.75rem;
+
+                Text {
+                    text: root.error;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                    color: #e53935;
+                }
+
+                Button {
+                    text: Tr.t("dialog.cancel");
+                    clicked => { root.cancel(); }
+                }
+
+                Button {
+                    text: Tr.t("dialog.save");
+                    primary: true;
+                    clicked => { root.save(); }
+                }
+            }
+        }
+    }
+}

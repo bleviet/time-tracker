@@ -1,0 +1,187 @@
+import { Button, ComboBox, LineEdit, ScrollView, StandardTableView, Palette } from "std-widgets.slint";
+import { Style, AppKeys } from "style.slint";
+import { Tr, SectionTitle, Hint } from "widgets.slint";
+
+// One attribute of the chosen profile: a column from the preferences and its value.
+export struct ProfileField {
+    column: string,
+    value: string,
+}
+
+// The accounting profiles: a table with a column per attribute, the chosen profile's fields,
+// and the attribute columns, which every profile shares.
+export component AccountingWindow inherits Window {
+    in property <[TableColumn]> columns;
+    in property <[[StandardListViewItem]]> rows;
+    in-out property <int> current-row: -1;
+    in property <bool> editing;
+    in property <bool> is-new;
+    in-out property <string> name;
+    in-out property <[ProfileField]> fields;
+    in property <[string]> column-names;
+    in-out property <int> column-index;
+    in-out property <string> new-column;
+    in property <string> error;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: self.height;
+
+    callback row-chosen(int);
+    callback new-profile();
+    callback save();
+    callback delete();
+    callback add-column();
+    callback remove-column();
+    callback close-window();
+    callback show-timer();
+
+    public function focus-name() {
+        name-input.focus();
+        name-input.select-all();
+    }
+
+    title: Tr.t("acc_mgmt.title");
+    icon: @image-url("../assets/icon-64.png");
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: 52rem;
+    height: 32rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        VerticalLayout {
+            padding: 1rem;
+            spacing: 0.6rem;
+
+            HorizontalLayout {
+                spacing: 1rem;
+                vertical-stretch: 1;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 0.5rem;
+
+                    StandardTableView {
+                        columns: root.columns;
+                        rows: root.rows;
+                        current-row <=> root.current-row;
+                        current-row-changed(row) => { root.row-chosen(row); }
+                    }
+
+                    HorizontalLayout {
+                        alignment: end;
+
+                        Button {
+                            text: Tr.t("acc_mgmt.btn_add_profile");
+                            clicked => { root.new-profile(); }
+                        }
+                    }
+
+                    SectionTitle { text: Tr.t("acc_mgmt.columns"); }
+
+                    Hint { text: Tr.t("acc_settings.help_text"); }
+
+                    HorizontalLayout {
+                        spacing: 0.5rem;
+
+                        LineEdit {
+                            text <=> root.new-column;
+                            placeholder-text: Tr.t("acc_settings.new_col_msg");
+                            accepted => { root.add-column(); }
+                        }
+
+                        Button {
+                            text: Tr.t("acc_mgmt.btn_add_property");
+                            clicked => { root.add-column(); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 0.5rem;
+
+                        ComboBox {
+                            model: root.column-names;
+                            current-index <=> root.column-index;
+                            enabled: root.column-names.length > 0;
+                        }
+
+                        Button {
+                            text: Tr.t("acc_mgmt.btn_remove_property");
+                            enabled: root.column-names.length > 0;
+                            clicked => { root.remove-column(); }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    width: 19rem;
+                    spacing: 0.45rem;
+                    alignment: start;
+
+                    SectionTitle { text: root.is-new ? Tr.t("acc_edit.title_new") : Tr.t("acc_edit.title_edit"); }
+
+                    if !root.editing: Hint { text: Tr.t("acc_mgmt.choose_hint"); }
+
+                    Text {
+                        text: Tr.t("acc_edit.label_name");
+                        color: Palette.foreground;
+                    }
+
+                    name-input := LineEdit {
+                        text <=> root.name;
+                        enabled: root.editing;
+                        accepted => { root.save(); }
+                    }
+
+                    for field in root.fields: VerticalLayout {
+                        spacing: 0.3rem;
+
+                        Text {
+                            text: field.column + ":";
+                            color: Palette.foreground;
+                        }
+
+                        LineEdit {
+                            text <=> field.value;
+                            enabled: root.editing;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 0.5rem;
+                        padding-top: 0.5rem;
+                        alignment: end;
+
+                        if root.editing && !root.is-new: Button {
+                            text: Tr.t("acc_mgmt.btn_del_profile");
+                            clicked => { root.delete(); }
+                        }
+
+                        Button {
+                            text: Tr.t("action.save");
+                            primary: true;
+                            enabled: root.editing;
+                            clicked => { root.save(); }
+                        }
+                    }
+
+                    Text {
+                        text: root.error;
+                        wrap: word-wrap;
+                        color: #e53935;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                vertical-stretch: 0;
+
+                Button {
+                    text: Tr.t("action.close");
+                    clicked => { root.close-window(); }
+                }
+            }
+        }
+    }
+}

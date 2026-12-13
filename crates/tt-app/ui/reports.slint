@@ -1,0 +1,266 @@
+import { Button, CheckBox, ComboBox, ScrollView, Palette } from "std-widgets.slint";
+import { Style, AppKeys } from "style.slint";
+import { Tr, SectionTitle, Hint } from "widgets.slint";
+
+// One day of the report month in the time-off calendar.
+export struct ReportDay {
+    label: string,
+    // 0 is Monday.
+    column: int,
+    row: int,
+    // A day with a target: only these take time off.
+    working: bool,
+    // The holiday's name, or "".
+    holiday: string,
+    // 0 none, 1 vacation, 2 sickness, 3 other time off.
+    mark: int,
+}
+
+// A task in the list of excluded tasks.
+export struct ReportTask {
+    name: string,
+    excluded: bool,
+}
+
+component DayCell inherits Rectangle {
+    in property <ReportDay> day;
+    callback clicked();
+
+    property <color> mark-color: day.mark == 1 ? #43a047 : day.mark == 2 ? #e53935 : day.mark == 3 ? #1e88e5 : transparent;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: touch.has-hover && day.working ? Style.accent : Palette.border;
+    background: day.mark > 0 ? mark-color : day.holiday != "" ? (Style.dark ? #5d4037 : #ffe0b2) : day.working ? Palette.control-background : Palette.alternate-background;
+    accessible-role: button;
+    accessible-label: day.holiday != "" ? day.label + " " + day.holiday : day.label;
+    accessible-action-default => { root.clicked(); }
+
+    Text {
+        text: day.label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: day.mark > 0 ? #ffffff : day.working ? Palette.foreground : Style.muted;
+        font-weight: day.mark > 0 ? 700 : 400;
+    }
+
+    touch := TouchArea {
+        enabled: day.working;
+        mouse-cursor: day.working ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Swatch inherits HorizontalLayout {
+    in property <color> color;
+    in property <string> text;
+    spacing: 0.3rem;
+
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 0.8rem;
+            height: self.width;
+            border-radius: 2px;
+            background: root.color;
+        }
+    }
+
+    Hint {
+        text: root.text;
+        vertical-alignment: center;
+    }
+}
+
+// The monthly report: period, type, language, time-off days, excluded tasks. Generate asks
+// where to save the file.
+export component ReportWindow inherits Window {
+    in property <string> period-label;
+    // The state whose holidays the calendar shows, such as "Bayern (BY)".
+    in property <string> holidays-of;
+    in property <[ReportDay]> days;
+    in property <[ReportTask]> tasks;
+    in-out property <int> kind-index;
+    in-out property <int> language-index;
+    in property <string> status;
+    in property <bool> busy;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: content.preferred-height;
+
+    callback previous-month();
+    callback next-month();
+    callback toggle-day(int);
+    callback toggle-task(int, bool);
+    callback generate();
+    callback close-window();
+    callback show-timer();
+
+    property <length> cell: 3.6rem;
+
+    title: Tr.t("report.title");
+    icon: @image-url("../assets/icon-64.png");
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: 7 * root.cell + 3rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        content := VerticalLayout {
+            padding: 1.2rem;
+            spacing: 0.6rem;
+
+            SectionTitle { text: Tr.t("report.period"); }
+
+            HorizontalLayout {
+                spacing: 0.5rem;
+
+                Button {
+                    text: "<";
+                    accessible-label: Tr.t("report.previous_month");
+                    clicked => { root.previous-month(); }
+                }
+
+                Text {
+                    text: root.period-label;
+                    horizontal-stretch: 1;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    font-size: 1.15rem;
+                    font-weight: 700;
+                    color: Palette.foreground;
+                }
+
+                Button {
+                    text: ">";
+                    accessible-label: Tr.t("report.next_month");
+                    clicked => { root.next-month(); }
+                }
+            }
+
+            GridLayout {
+                spacing: 0.5rem;
+
+                Row {
+                    Text {
+                        text: Tr.t("report.type");
+                        vertical-alignment: center;
+                        color: Palette.foreground;
+                    }
+
+                    ComboBox {
+                        model: [Tr.t("report.kind_matrix"), Tr.t("report.kind_detailed"), Tr.t("report.kind_excel")];
+                        current-index <=> root.kind-index;
+                    }
+                }
+
+                Row {
+                    Text {
+                        text: Tr.t("settings.language");
+                        vertical-alignment: center;
+                        color: Palette.foreground;
+                    }
+
+                    ComboBox {
+                        model: [Tr.t("settings.language_en"), Tr.t("settings.language_de")];
+                        current-index <=> root.language-index;
+                    }
+                }
+            }
+
+            SectionTitle { text: Tr.t("report.time_off_days"); }
+
+            Hint { text: Tr.t("report.time_off_hint"); }
+
+            HorizontalLayout {
+                for key in ["weekday.short.mon", "weekday.short.tue", "weekday.short.wed", "weekday.short.thu", "weekday.short.fri", "weekday.short.sat", "weekday.short.sun"]: Text {
+                    width: root.cell;
+                    text: Tr.t(key);
+                    horizontal-alignment: center;
+                    color: Style.muted;
+                    font-size: 0.85rem;
+                }
+            }
+
+            Rectangle {
+                height: 6 * root.cell * 0.75;
+
+                for day[i] in root.days: DayCell {
+                    x: day.column * root.cell + 2px;
+                    y: day.row * root.cell * 0.75 + 2px;
+                    width: root.cell - 4px;
+                    height: root.cell * 0.75 - 4px;
+                    day: day;
+                    clicked => { root.toggle-day(i); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 0.9rem;
+                alignment: start;
+
+                Swatch {
+                    color: #43a047;
+                    text: Tr.t("status.vacation");
+                }
+
+                Swatch {
+                    color: #e53935;
+                    text: Tr.t("status.sickness");
+                }
+
+                Swatch {
+                    color: #1e88e5;
+                    text: Tr.t("status.time_off");
+                }
+
+                Swatch {
+                    color: Style.dark ? #5d4037 : #ffe0b2;
+                    text: Tr.t("status.holiday");
+                }
+            }
+
+            Hint { text: root.holidays-of; }
+
+            SectionTitle { text: Tr.t("report.excluded_tasks"); }
+
+            Hint { text: Tr.t("report.excluded_hint"); }
+
+            ScrollView {
+                height: 8rem;
+
+                VerticalLayout {
+                    for task[i] in root.tasks: CheckBox {
+                        text: task.name;
+                        checked: task.excluded;
+                        toggled => { root.toggle-task(i, self.checked); }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 0.75rem;
+                padding-top: 0.4rem;
+
+                Text {
+                    text: root.status;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                    color: Style.muted;
+                }
+
+                Button {
+                    text: Tr.t("action.close");
+                    clicked => { root.close-window(); }
+                }
+
+                Button {
+                    text: Tr.t("report.generate");
+                    primary: true;
+                    enabled: !root.busy;
+                    clicked => { root.generate(); }
+                }
+            }
+        }
+    }
+}

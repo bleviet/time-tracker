@@ -14,6 +14,12 @@
 //! | `restore yes` / `restore no` | answers the restore question |
 //! | `quit` | the quit command |
 //! | `state` | nothing: only writes the state file |
+//! | `open <reports\|tasks\|accounting\|settings>` | opens the window |
+//! | `settings state <CODE>` / `settings autostart <on\|off>` | sets the field in the settings dialog and saves |
+//! | `report <matrix\|detailed\|excel> <YYYY-MM> <file>` | the report window's Generate, with `<file>` as the save dialog's answer |
+//! | `task create\|archive\|restore <name>` | the task window's New and Save, or Archive and Restore |
+//! | `backup create` / `backup restore <file>` / `backup scheduled` | Backup Now, Restore from a file, the scheduled check |
+//! | `confirm yes` / `confirm no` | answers the open question |
 
 use std::fs;
 use std::path::PathBuf;
@@ -78,6 +84,15 @@ pub fn run(app: &mut App, line: &str) {
         })),
         "restore" => app.handle(Msg::Restore(rest == "yes")),
         "quit" => app.handle(Msg::Command(Command::Quit)),
+        "open" => match Command::parse(rest) {
+            Some(command) => app.handle(Msg::Command(command)),
+            None => eprintln!("dev: unknown window {rest:?}"),
+        },
+        "settings" => app.dev_settings(rest),
+        "report" => app.dev_report(rest),
+        "task" => app.dev_task(rest),
+        "backup" => app.dev_backup(rest),
+        "confirm" => app.handle(Msg::Confirm(rest == "yes")),
         "state" => {}
         _ => eprintln!("dev: unknown command {line:?}"),
     }
