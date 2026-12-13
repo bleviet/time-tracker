@@ -271,14 +271,16 @@ Design change by the run owner, 2026-12-13: the Rust app never writes the Python
 
 ### PR 15: Delete the Python app
 
-- [ ] Depends on: PR 14 accepted.
-- [ ] Files: delete `app/`, `main.py`, `build.py`, `pyproject.toml`, `uv.lock`, `.python-version`, `scripts/*.py`, `tests/*.py`, `tests/golden/generate.py`. Keep `tests/golden/inputs`, `expected`, `expected-rust`.
-- [ ] Change: the golden data stays as frozen fixtures for the Rust harness; the README says they can no longer be regenerated.
-- [ ] Result: one language in the repo.
-- [ ] Unit: `cargo test` green.
-- [ ] Live: CI release build from the cleaned tree installs and starts on Windows.
-- [ ] Perf: n/a.
-- [ ] Operator review.
+Branch `rewrite/pr15-delete-python`, stacked on `rewrite/rust` and not merged into it: the gate below is the operator's call.
+
+- [ ] Depends on: PR 14 accepted. PENDING-HUMAN: the week of daily use (PR 14) decides whether this branch merges.
+- [x] Files: deleted `app/`, `main.py`, `build.py`, `pyproject.toml`, `uv.lock`, `.python-version`, `scripts/`, `tests/*.py`, `tests/golden/generate.py`, `diff_overlay.py`, `derive_*_overlays.py`, `.agent/rules/python.md`; kept `tests/golden/inputs`, `expected`, `expected-rust`, `config/*.yaml` (test inputs). Evidence: commit d120f71, 91 files, 14108 lines removed; `git ls-files '*.py'` is empty.
+- [x] Change: `tests/golden/README.md` and `DEVIATIONS.md` say the fixtures are frozen and name `752d274` as the last commit with the Python app and scripts; README, docs and agent rules describe the Rust workspace.
+- [x] Result: one language in the repo (no `.py` file tracked).
+- [x] Unit: `cargo test --workspace` on WSL: 293 passed, 0 failed; golden 9/9 categories pass; fmt and clippy clean.
+- [x] Live: release build from a fresh clone of this branch on the Windows host (the CI steps of `release.yml`: hash-checked WiX 3.14, `cargo build --release --locked`, `packaging\windows\build.ps1`), then `test-install.ps1`: 0 failures; the installed exe printed `tray_ms=38.9 paint_ms=96.9`; uninstall removed everything. The CI run itself stays PENDING-HUMAN (needs a push).
+- [x] Perf: n/a.
+- [ ] Operator review. PENDING-HUMAN.
 
 ## Open decisions for the operator
 
