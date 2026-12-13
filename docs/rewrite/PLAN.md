@@ -1,0 +1,283 @@
+# Rust rewrite plan
+
+Status: draft for operator review, 2026-12-13. Nothing below has started.
+
+## What changes
+
+The Python/PySide6 app is replaced by a Rust app with a Slint UI on the software renderer. Users keep their data: the new app opens the existing SQLite database and `user_prefs.json` in place.
+
+The work lands as 15 PRs. Each PR passes a slice of the golden fixtures in `tests/golden/` before it merges. The Python app keeps running until PR 14 proves the Rust app replaces it. PR 15 deletes the Python code.
+
+Evidence behind the stack choice is in `C:\Users\blevi\tt-proto\RESULTS.md`. Measured on Windows 11, release builds, N=20, median/p90:
+
+| | Python app | Rust + Slint software |
+|---|---|---|
+| tray icon visible, cold | 2244 / 2326 ms | 32 / 41 ms |
+| first window frame, cold | no window at startup | 82 / 100 ms |
+| idle private memory | not measured | 5.6 MB |
+
+## Ground rules for every PR
+
+- **Golden fixtures are the contract.** `tests/golden/expected/` records what the Python app does. A Rust module is done when its fixture category matches, compared as `tests/golden/README.md` "How to compare" says.
+- **Fixes go through the overlay, never by editing `expected/`.** A quirk marked *fix* in the decision table gets a replacement file under `tests/golden/expected-rust/` with the same relative path. The harness prefers the overlay file. `tests/golden/DEVIATIONS.md` maps each overlay file to its quirk number. `tests/golden/diff_overlay.py` prints the Python-vs-overlay diff, which is what the reviewer reads. Overlay values are derived from the requirement by hand or by a separate script, never by running the Rust code under test.
+- **Pure core, thin shell.** Business logic takes a `Clock` and plain data and returns plain data. Only `tt-store`, `tt-os` and `tt-app` do I/O. This is what lets the golden harness run headless and fast.
+- **Model the domain in types.** The timer is a state machine (`Idle`, `Running`, `Paused`), not flags. Task kind (`Work`, `Vacation`, `Sickness`, `Pause`, `TimeOff`) is a column, not a substring match on the name. Instants are stored as UTC with the zone applied at the edges.
+- **Allowed breakage.** Until PR 14 the Rust app may lack features. The Python app stays the shipped app. No compatibility shims between the two apps beyond reading the same data files.
+- **Checks on every PR.** `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` (includes the golden harness), and a build on Windows, Linux and macOS in CI.
+- **Windows exe manifest.** `tt-app` embeds a manifest with Common Controls v6 (`embed-manifest` in `build.rs`). Without it the exe fails at load with "TaskDialogIndirect not found", as the prototype showed.
+- **Commits.** Conventional messages. Small ordered commits inside each PR. PR body per `worker.md`: Why, What changed, Scope, Tradeoffs, Blast Radius, Verification.
+
+## Target layout
+
+```
+Cargo.toml                 workspace, release profile: lto, codegen-units=1, strip, panic=abort
+crates/
+  tt-core/                 domain types, Clock, calendar + German holidays, i18n, timer state machine,
+                           regulations, history rules, report models + CSV/XLSX writers. No I/O except writing report bytes to a Vec.
+  tt-store/                rusqlite (bundled), schema + migrations via PRAGMA user_version, repositories,
+                           preferences (JSON) and settings (YAML) loading, backup/restore.
+  tt-os/                   lock monitor (from the prototype's lockmon), data paths, single instance, autostart.
+  tt-app/                  Slint UI, tray (tray-icon on Windows/macOS, ksni on Linux), wiring. The only binary users run.
+  tt-cli/                  dev tool: open a DB, print reports, run timer scenarios. The live surface for PRs 3 to 9.
+  tt-golden/               integration tests: load tests/golden/inputs, run tt-core/tt-store, compare with expected/ + expected-rust/.
+```
+
+Key crates: `slint ~1.18` (Slint 1.19 needs rustc 1.95; the Windows host has 1.93), `tray-icon`, `ksni`, `rusqlite` (bundled), `rust_xlsxwriter`, `serde`, `serde_json`, `serde_yaml`, `chrono` + `chrono-tz`, `directories`, `zbus`, `windows-sys`, `objc2`. No async runtime: every DB call is synchronous and takes well under a frame.
+
+## Quirk decisions (proposed, operator decides in PR 1)
+
+`tests/golden/README.md` lists 26 behaviors the fixtures record as-is. Proposal per quirk. *Keep* means the Rust app reproduces the Python output. *Fix* means an overlay file. *Decide* means a product call I can't make for you; the proposal is my recommendation.
+
+| # | Quirk (short) | Proposal | Lands in |
+|---|---|---|---|
+| 1 | Archived tasks vanish from reports, history, backups, daily total | **Decide → fix.** Archiving hides a task from pickers, not its past hours. | 6, 7, 8 |
+| 2 | Matrix totals leave out tasks without accounting, incl. vacation and sickness; vacation shows full target as negative overtime | **Decide → fix.** Time off credits the day's target, so a vacation day has 0 overtime. Pause stays out of Total Work. | 7 |
+| 3 | `excluded_tasks` has no effect | **Fix.** Exclude by task id in every report. | 7 |
+| 4 | Excel dashboard totals differ from data sheet totals | **Fix.** Both use the same totals as the matrix (follows #2). | 7 |
+| 5 | Excel parses only `MM.YYYY`, falls back to the current month | **Fix.** Period is a typed `YearMonth`; bad input is an error. | 7 |
+| 6 | German Excel shows English day names | **Fix.** Day names from the i18n tables. | 7 |
+| 7 | Report window always uses `BY` | **Fix.** Reports use the configured state. | 12 |
+| 8 | Preferences split between `user_prefs.json` and `settings.yaml` | **Fix.** One preferences file. YAML is read once at migration and merged in. | 4 |
+| 9 | `settings.yaml` read from the working directory first | **Fix.** Only the user config folder. | 4 |
+| 10 | Midnight-crossing entry counts in full on both days in history; reports use start day | **Decide → fix.** Split at midnight everywhere (ArbZG counts per calendar day). | 6, 7 |
+| 11 | History uses a fixed 10 h limit; `check_breaks` and `check_rest_periods` do nothing | **Decide → fix.** Use `max_daily_hours` everywhere. Implement ArbZG §4 breaks (30 min after 6 h, 45 min after 9 h) and §5 rest (11 h) as warnings, or delete the two settings. Proposal: implement. | 6 |
+| 12 | History counts open entries to now; reports use last saved duration | **Fix.** Both count to now. | 7 |
+| 13 | Short locks and `ask_on_unlock` off drop the locked time silently | **Decide → fix.** Below threshold the time counts as work. With `ask_on_unlock` off, a preference `unlock_default` (`work` or `break`, default `break`) applies without a prompt. | 5 |
+| 14 | Default threshold 0, so every lock asks | **Fix.** Default 5 minutes, as `settings.yaml` intended. | 4, 5 |
+| 15 | Wall-clock timer: DST hour counts 0 s or 7200 s | **Fix.** Durations from UTC instants. | 5 |
+| 16 | Crash recovery loses up to 59 s; leading space in note | **Fix.** Persist a heartbeat every 10 s and close at the last heartbeat. No note change. | 5 |
+| 17 | Detailed CSV doesn't escape quotes; fixed six commas in Total row | **Fix.** RFC 4180 quoting via the `csv` crate; Total row sized to the columns. | 7 |
+| 18 | English holiday names depend on OS locale | **Fix.** Names from a table in `tt-core`, per language. | 3 |
+| 19 | Vacation detected by name substring in reports, exact name in history | **Fix.** Task kind column (see ground rules). Migration sets kind from the current exact names `Vacation`, `Sickness`, `Pause`; substring matches like `Bildungsurlaub` are listed for the user to confirm on first start. | 4, 6, 7 |
+| 20 | Time off on a holiday adds hours | **Fix.** A holiday already meets the target; time off on it adds nothing and is flagged. | 7 |
+| 21 | Manual entry for an archived name creates a duplicate task | **Fix.** Offer to restore, as the main window does. | 6 |
+| 22 | Name lookup lowercases ASCII only | **Fix.** Unicode case folding in Rust, not SQL `lower()`. | 4 |
+| 23 | One invalid field resets all preferences silently | **Fix.** Invalid fields fall back one by one, with a notice. | 4 |
+| 24 | Backups lose archived tasks, inactive profiles, flags, timestamps | **Fix.** Backup format v2 holds every table and column. Restore reads v1 and v2. | 8 |
+| 25 | IDs reused after delete | **Fix.** New schema uses `AUTOINCREMENT`. | 4 |
+| 26 | Legacy migration puts `accounting_id` last | **Keep, ignore.** Code reads columns by name; the harness compares schema by column set. | 4 |
+
+## PRs in landing order
+
+| PR | Title | Depends on | Review-gated |
+|---|---|---|---|
+| 0 | Golden fixtures (branch `test/golden-fixtures`, done) | – | no |
+| 1 | Quirk decisions + overlay mechanism | 0 | **yes** (product decisions) |
+| 2 | Workspace scaffold, CI, golden harness, i18n | 1 | no |
+| 3 | Calendar and German holidays | 2 | no |
+| 4 | Store: schema, migrations, repositories, preferences | 2 | no |
+| 5 | Timer state machine and lock/unlock policy | 3, 4 | no |
+| 6 | Regulations and history rules | 3, 4 | no |
+| 7 | Reports: matrix CSV, detailed CSV, Excel | 3, 4 | no |
+| 8 | Backup and restore | 4 | no |
+| 9 | OS layer: lock monitor, paths, single instance, autostart | 2 | no |
+| 10 | App shell: tray, timer window, interruption dialog | 5, 9 | **yes** (interaction) |
+| 11 | History window | 6, 10 | **yes** (interaction) |
+| 12 | Report, settings, task and accounting windows | 7, 8, 10 | **yes** (interaction) |
+| 13 | Packaging and release builds | 10 | no |
+| 14 | Cutover: real-data parity and first-run migration | 11, 12, 13 | **yes** (user data) |
+| 15 | Delete the Python app | 14 | **yes** (removal) |
+
+Dependency graph:
+
+```
+0 ─ 1 ─ 2 ─┬─ 3 ─┬─ 5 ──────────┐
+           │     ├─ 6 ──────┐   ├─ 10 ─┬─ 11 ─┐
+           ├─ 4 ─┼─ 7 ──┐   │   │      ├─ 12 ─┼─ 14 ─ 15
+           │     └─ 8 ──┴───┼───┘      └─ 13 ─┘
+           └─ 9 ────────────┴── (10)
+```
+
+Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each PR in a wave owns its own crate module files. The shared files are `Cargo.toml`, `Cargo.lock` and each crate's `lib.rs` `mod` lines. The owner merges a wave one PR at a time and rebases the rest. Parallel workers each get their own worktree.
+
+## PR sections
+
+### PR 1: Quirk decisions + overlay mechanism
+
+- [ ] Depends on: PR 0 merged or stacked.
+- [ ] Files: `tests/golden/DEVIATIONS.md`, `tests/golden/diff_overlay.py`, `tests/golden/expected-rust/.gitkeep`, `tests/golden/README.md` (one section).
+- [ ] Change: record the operator's keep/fix answer for all 26 quirks with the PR that lands each fix. Add the overlay rule and the diff script.
+- [ ] Result: one table a reviewer reads to know every intended behavior change.
+- [ ] Unit: `diff_overlay.py` on an empty overlay prints nothing and exits 0; with a dummy overlay file it prints the diff.
+- [ ] Live: n/a, no runtime surface.
+- [ ] Perf: n/a.
+
+### PR 2: Workspace scaffold, CI, golden harness, i18n
+
+- [ ] Depends on: PR 1.
+- [ ] Files: `Cargo.toml`, `crates/*/Cargo.toml`, `crates/*/src/lib.rs` or `main.rs`, `crates/tt-core/src/i18n.rs`, `crates/tt-golden/**`, `.github/workflows/rust.yml`, `rust-toolchain.toml`.
+- [ ] Change: empty crates with the layout above. `tt-golden` walks `expected/`, applies the overlay, and runs one test per fixture category. A category is listed in `crates/tt-golden/required.toml` once its PR lands; unlisted categories report "pending" without failing. i18n loads `tests/golden/expected/i18n/{en,de}.json` at build time (`include_str!`) as the Rust translation tables, with `{name}` placeholders.
+- [ ] Result: `cargo test` green on three OSes. i18n category required and passing.
+- [ ] Unit: i18n round-trip of all 258 keys in both languages; missing key returns the key, as Python's `tr()` does.
+- [ ] Live: CI run on `windows-latest`, `ubuntu-latest`, `macos-latest` shows the harness summary line with `i18n: pass` and other categories `pending`.
+- [ ] Perf: `cargo test -p tt-golden` wall time recorded as baseline (budget < 30 s).
+
+### PR 3: Calendar and German holidays
+
+- [ ] Depends on: PR 2.
+- [ ] Files: `crates/tt-core/src/calendar/**`, `crates/tt-golden/required.toml`, `tests/golden/expected-rust/calendar/*` (only if quirk 18 changes English names).
+- [ ] Change: table-driven holidays for 16 states: fixed dates, Easter-relative dates (computus), Buß- und Bettag, and the state-specific rules the `holidays` 0.89 library applies. Working-day counts with `respect_holidays` and `respect_weekends`.
+- [ ] Result: `calendar` category passes for all 16 states, 2020 to 2035.
+- [ ] Unit: golden `calendar/*.json`; plus Easter dates 1900 to 2100 against a published table.
+- [ ] Live: `tt-cli holidays --state BY --year 2027` matches `uv run python -c` on the same call.
+- [ ] Perf: all 16 states × 16 years computed in < 50 ms.
+
+### PR 4: Store: schema, migrations, repositories, preferences
+
+- [ ] Depends on: PR 2.
+- [ ] Files: `crates/tt-store/**`, `crates/tt-core/src/model.rs`, `crates/tt-golden/required.toml`, overlays for `db/`, `settings/`.
+- [ ] Change: open the Python schema as `user_version = 0`. Migrations: v1 adds `accounting_id` when missing (legacy DB), v2 adds task `kind`, UTC columns, `AUTOINCREMENT` tables via copy-and-rename, and a `heartbeat_at` column. Migrations run in one transaction and are idempotent. Repositories mirror the Python ones that the fixtures exercise. Preferences: one JSON file in the user config folder, merging the old YAML once (quirks 8, 9, 14, 23). Name lookup with Unicode case folding (22).
+- [ ] Result: `seed.sqlite` and `legacy_v1.sqlite` open, migrate, and read back the same rows as `db/` and `settings/` fixtures (plus overlays).
+- [ ] Unit: golden `db/`, `settings/`; migrating twice is a no-op; a migration that fails midway leaves the DB at its old version.
+- [ ] Live: `tt-cli db info <copy of the operator's real DB>` migrates a copy and prints row counts equal to the Python app's counts on the original.
+- [ ] Perf: open + migrate of the real DB copy < 100 ms; plain open of a migrated DB < 10 ms.
+
+### PR 5: Timer state machine and lock/unlock policy
+
+- [ ] Depends on: PR 3, PR 4.
+- [ ] Files: `crates/tt-core/src/timer/**`, `crates/tt-store/src/timer_repo.rs`, `crates/tt-golden/src/timer.rs`, overlays for `timer/`.
+- [ ] Change: `Idle | Running { entry, since } | Paused { entry, locked_at }` with events `Start`, `StartByName`, `Stop`, `Tick`, `Lock`, `Unlock { choice }`, `Restart`. The machine returns effects (persist, notify, show dialog) instead of calling the UI. Target and limit notifications. Startup steps: default tasks, holiday notice, crash recovery from `heartbeat_at` (16). Lock policy per quirks 13, 14. Durations from UTC instants (15).
+- [ ] Result: all 15 timer scenarios pass, with overlays for DST, crash recovery and lock policy.
+- [ ] Unit: golden `timer/`; property test: for any event sequence, total recorded seconds ≤ real elapsed seconds, and entries never overlap.
+- [ ] Live: `tt-cli timer run tests/golden/inputs/timer_scenarios.json --scenario lock_above_threshold_break` prints the same log as the fixture.
+- [ ] Perf: n/a, no hot path; a tick does no DB write except the 10 s heartbeat.
+
+### PR 6: Regulations and history rules
+
+- [ ] Depends on: PR 3, PR 4.
+- [ ] Files: `crates/tt-core/src/regulations/**`, `crates/tt-core/src/history/**`, overlays for `regulations/`, `history/`.
+- [ ] Change: per-day view model (status, holiday, entries, summary, total, overtime, violations) as a pure function. Midnight split (10), one limit source and ArbZG §4/§5 checks (11), archived hours counted (1), task kind (19). Manual entry validation and the day-status cycle with undo, as commands returning DB changes and prompts (21).
+- [ ] Result: `regulations` and `history` categories pass with overlays.
+- [ ] Unit: golden fixtures; ArbZG cases: 6 h 01 min without break warns, 9 h 01 min with 30 min break warns, 10 h 59 min rest between days warns.
+- [ ] Live: `tt-cli day 2026-03-03 --db seed.sqlite` prints the same view the Python history window shows for that day (screenshot of the Python window attached to the PR).
+- [ ] Perf: one month of day views on the real DB copy < 20 ms.
+
+### PR 7: Reports: matrix CSV, detailed CSV, Excel
+
+- [ ] Depends on: PR 3, PR 4.
+- [ ] Files: `crates/tt-core/src/reports/**`, overlays for `reports/`.
+- [ ] Change: one `ReportData` model built from entries, calendar and time off, then three writers. Matrix CSV with QLocale-equivalent date and number formatting for en and de. Detailed CSV with real quoting (17). Excel with `rust_xlsxwriter`, same sheets, formulas, formats and charts. Fixes 1, 2, 3, 4, 5, 6, 10, 12, 19, 20.
+- [ ] Result: `reports` category passes; Excel compared through the `xlsx_to_data` shape (port the parser to Rust in `tt-golden`).
+- [ ] Unit: golden fixtures for 3 months × 2 languages plus `matrix_report_example`.
+- [ ] Live: generate all three reports from a copy of the operator's real DB for the last 3 months with Python and with `tt-cli report`. Open both Excel files side by side. Every difference maps to a row in `DEVIATIONS.md`.
+- [ ] Perf: Python vs Rust report time on the real DB copy, measured with `benchmark-checklist`. Fails if Rust is slower than Python.
+
+### PR 8: Backup and restore
+
+- [ ] Depends on: PR 4.
+- [ ] Files: `crates/tt-store/src/backup.rs`, overlays for `backup/`.
+- [ ] Change: format v2 with all tables and columns (24). Restore accepts v1 and v2, runs in one transaction, and takes a safety copy of the DB file first. Scheduling decision (`should_backup`) and retention as pure functions.
+- [ ] Result: `backup` category passes; a v1 file from the Python app restores.
+- [ ] Unit: golden fixtures; v2 backup → restore → backup gives identical bytes; restore interrupted midway leaves the DB unchanged.
+- [ ] Live: restore the operator's latest real Python backup file into a scratch DB with `tt-cli backup restore`; row counts match the backup file.
+- [ ] Perf: n/a, runs in the background.
+
+### PR 9: OS layer
+
+- [ ] Depends on: PR 2.
+- [ ] Files: `crates/tt-os/**`.
+- [ ] Change: port `lockmon` from the prototype. Windows: WTS session notifications. Linux: logind Lock/Unlock/LockedHint/PrepareForSleep and screensaver ActiveChanged over zbus. macOS: `com.apple.screenIsLocked` / `screenIsUnlocked`, plus sleep/wake as `macos_monitor.py` does today. Data paths that match the Python app (`%APPDATA%\TimeTracker`, `~/.local/share/timetracker`) so PR 14 finds existing data. Single instance. Autostart entry per OS.
+- [ ] Result: one `LockEvent` stream on all three OSes.
+- [ ] Unit: event parsing; path resolution per OS.
+- [ ] Live: Windows: operator presses Win+L, waits 10 s, unlocks; `tt-cli lockwatch` prints `Locked` then `Unlocked` about 10 s apart. Linux: same on a real GNOME or KDE session (not WSL). macOS: same on a Mac, or marked unproven.
+- [ ] Perf: lock event reaches the callback < 100 ms after the OS sends it (timestamps in the log).
+
+### PR 10: App shell
+
+- [ ] Depends on: PR 5, PR 9.
+- [ ] Files: `crates/tt-app/**` (shell, tray, timer window, interruption dialog), `crates/tt-app/build.rs` (manifest).
+- [ ] Change: tray with the Python menu items, floating timer window with task entry and autocomplete, interruption dialog, global shortcut Ctrl+Shift+T, notifications. Linux tray through `ksni`. macOS tray created after the event loop starts. No splash screen: startup is fast enough without one.
+- [ ] Result: a usable daily tracker on Windows and Linux.
+- [ ] Unit: view-model tests for timer text and menu state.
+- [ ] Live: start the app, start a task by name, lock for 6 min, choose "break", check the history rows in the DB show the gap. Repeat with "work".
+- [ ] Perf: cold start to tray icon and to first timer-window frame on Windows, N=20, with the prototype's `measure.ps1`. Baseline: Python 2244 ms cold to tray. Fails above 100 ms p90 to tray or 150 ms p90 to first frame.
+- [ ] Operator review: look and feel, especially software-rendered text without ClearType.
+
+### PR 11: History window
+
+- [ ] Depends on: PR 6, PR 10.
+- [ ] Files: `crates/tt-app/src/history/**`, `crates/tt-app/ui/history.slint`.
+- [ ] Change: calendar with day colors, day table, summary, edit and delete, manual entry, right-click day status with undo, regulation warnings.
+- [ ] Result: every action the Python history window offers.
+- [ ] Unit: view-model tests driven by the `regulations` and `history` fixtures.
+- [ ] Live: on a copy of the real DB, open March 2026, compare each day with the Python window (screenshots in the PR); add a manual entry, cycle a day to vacation and undo.
+- [ ] Perf: open window and render a month < 50 ms on the real DB copy.
+- [ ] Operator review.
+
+### PR 12: Report, settings, task and accounting windows
+
+- [ ] Depends on: PR 7, PR 8, PR 10.
+- [ ] Files: `crates/tt-app/src/{reports,settings,tasks,accounting}/**` and their `.slint` files.
+- [ ] Change: report wizard with file save dialog (`rfd`) and the configured state (7). Settings dialog for the single preferences file. Task and accounting management including archive and restore. Backup settings and the scheduled backup timer.
+- [ ] Result: feature parity with the Python UI.
+- [ ] Unit: view-model tests.
+- [ ] Live: change state to NW in settings, generate a January matrix report, confirm 6 January (Heilige Drei Könige, a holiday in BY but not NW) is a working day.
+- [ ] Perf: n/a.
+- [ ] Operator review.
+
+### PR 13: Packaging and release builds
+
+- [ ] Depends on: PR 10.
+- [ ] Files: `.github/workflows/release.yml`, `packaging/**`.
+- [ ] Change: Windows zip + MSI (`cargo-wix`), Linux AppImage + `.deb`, macOS `.app` in a `.dmg`. Icons from `app/assets`. Signing is out of scope until the operator decides (see open decisions).
+- [ ] Result: installable artifacts from one tagged CI run.
+- [ ] Unit: n/a.
+- [ ] Live: install each artifact on a clean machine or VM, start it, see the tray icon. Unavailable OSes are listed as unproven in the PR.
+- [ ] Perf: installed-build cold start on Windows, same budget as PR 10.
+
+### PR 14: Cutover
+
+- [ ] Depends on: PR 11, PR 12, PR 13.
+- [ ] Files: `crates/tt-app/src/first_run.rs`, `README.md`, `docs/`.
+- [ ] Change: first start finds the Python data folder, makes a backup, migrates, and asks the user to confirm task kinds for substring matches (19). Docs switch to the Rust app.
+- [ ] Result: the operator uses the Rust app on their real data for one week with the Python app untouched as fallback.
+- [ ] Unit: first-run on `seed.sqlite` and `legacy_v1.sqlite`.
+- [ ] Live: one week of daily use; end-of-week matrix and Excel reports match a Python report on the pre-migration copy, except listed deviations.
+- [ ] Perf: n/a beyond PR 10.
+- [ ] Operator review.
+
+### PR 15: Delete the Python app
+
+- [ ] Depends on: PR 14 accepted.
+- [ ] Files: delete `app/`, `main.py`, `build.py`, `pyproject.toml`, `uv.lock`, `.python-version`, `scripts/*.py`, `tests/*.py`, `tests/golden/generate.py`. Keep `tests/golden/inputs`, `expected`, `expected-rust`.
+- [ ] Change: the golden data stays as frozen fixtures for the Rust harness; the README says they can no longer be regenerated.
+- [ ] Result: one language in the repo.
+- [ ] Unit: `cargo test` green.
+- [ ] Live: CI release build from the cleaned tree installs and starts on Windows.
+- [ ] Perf: n/a.
+- [ ] Operator review.
+
+## Open decisions for the operator
+
+1. The *decide* rows in the quirk table: 1, 2, 10, 11, 13.
+2. Code signing: Windows (SmartScreen warns on unsigned exes) and macOS (Gatekeeper blocks unsigned apps). Both need paid certificates.
+3. Whether CI may run on GitHub Actions. That needs a push to `github.com/bleviet/time-tracker`.
+4. Minimum OS versions. Proposal: Windows 10 1809+, macOS 12+, Linux with a StatusNotifierItem tray (GNOME needs the AppIndicator extension).
+
+## Unproven so far
+
+- Real Win+L lock detection in Rust. The manual test from the prototype is still pending.
+- Anything on macOS: lock monitor, tray timing, packaging. Only `cargo check` ran.
+- Linux tray on a real desktop session. WSL has no tray host and no lock events.
+- Software-rendered text quality on high-DPI Windows displays.
+- Startup numbers on an installed build, as opposed to a build-folder exe.
