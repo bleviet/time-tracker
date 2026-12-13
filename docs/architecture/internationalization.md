@@ -4,7 +4,7 @@ The app is in English and German. The language comes from the preferences (`lang
 
 ## Where the texts live
 
-- `tests/golden/expected/i18n/{en,de}.json`: the Python app's texts, recorded by `tests/golden/generate.py`. Never edit them by hand.
+- `tests/golden/expected/i18n/{en,de}.json`: the Python app's texts, recorded by the former `tests/golden/generate.py` (frozen since PR 15). Never edit them by hand.
 - `tests/golden/expected-rust/i18n/{en,de}.json`: the full tables the Rust app uses, the Python texts plus the keys only the Rust app has. Add new keys here, in both files.
 - `crates/tt-core/build.rs` picks the files and `tt_core::i18n` embeds them. `tr(lang, key)` returns the text, or the key itself when it is missing, as Python's `tr()` did; `tr_args(lang, key, args)` fills `{name}` placeholders.
 

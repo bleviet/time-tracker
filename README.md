@@ -104,7 +104,7 @@ Packaging: [docs/deployment.md](docs/deployment.md). The rewrite plan and its ev
 
 ## Python app (legacy)
 
-The Python/PySide6 app in `app/` stays in the repository until the Rust app has run a week of daily use (plan PR 15), as the way back. It still runs with `uv sync` and `uv run main.py` and keeps using its own files in `%APPDATA%\TimeTracker` or `~/.local/share/timetracker`, which the Rust app never changes.
+The Python/PySide6 app was removed from the repository (plan PR 15). Its last version is commit `752d274`: `git checkout 752d274`, then `uv sync` and `uv run main.py`. It uses its own files in `%APPDATA%\TimeTracker` or `~/.local/share/timetracker`, which the Rust app never changes.
 
 ## License
 

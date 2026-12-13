@@ -31,4 +31,4 @@ The version comes from `crates/tt-app/Cargo.toml`. Nothing is signed: the workfl
 
 ## The Python app (legacy)
 
-The Python app's PyInstaller build (`uv run python build.py`, output in `dist/TimeTracker`) stays until plan PR 15 removes `app/`. It is no longer released.
+The Python app and its PyInstaller build were removed in plan PR 15; the last commit that has them is `752d274`.

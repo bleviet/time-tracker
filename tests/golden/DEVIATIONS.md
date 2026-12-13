@@ -1,5 +1,7 @@
 # Deviations from the Python fixtures
 
+> **Frozen.** PR 15 removed the Python app and the Python scripts named below (`generate.py`, `diff_overlay.py`, `derive_*_overlays.py`). The files here no longer change; the Rust harness in `crates/tt-golden` checks them. To rerun a script, check out commit `752d274`, the last one that has them.
+
 This table lists every behavior where the Rust app differs from the Python app on purpose. Each row is one quirk from [README.md](README.md#known-quirks-captured-as-is). The operator accepted these decisions on 2026-12-13.
 
 - **Keep** means the Rust app reproduces the Python output in `expected/`.

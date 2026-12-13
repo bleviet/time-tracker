@@ -1,5 +1,7 @@
 # Golden fixtures
 
+> **Frozen.** PR 15 removed the Python app and the Python scripts named below (`generate.py`, `diff_overlay.py`, `derive_*_overlays.py`). The files here no longer change; the Rust harness in `crates/tt-golden` checks them. To rerun a script, check out commit `752d274`, the last one that has them.
+
 These files record what the current Python app produces for a fixed scenario. A rewrite in another language passes when it reproduces them from the same inputs. Every expected value comes from running the app's own services, repositories, and Qt handlers. `generate.py` never computes an expected value itself.
 
 ## Regenerate and check

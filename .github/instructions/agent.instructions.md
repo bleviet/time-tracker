@@ -22,18 +22,16 @@ Because these rules are modular, you must **actively read** the relevant file be
 - **Review First:** You may `git add` files to stage them, but you must ask for explicit user confirmation before committing.
 - **Commit Messages:** When requested to commit, always draft the commit message for the user to review first.
 
-## 3. Python Bestpractices
+## 3. Rust Best Practices
 
-### Environment Management
-- **Tooling:** STRICTLY use `uv` for all package operations.
-- **Execution:** ALWAYS use `uv run <command>` (e.g., `uv run python`, `uv run pytest`).
-- **Do Not:** Never attempt to source `bin/activate`. It fails in non-persistent agent shells.
+### Tooling
+- **Toolchain:** pinned in `rust-toolchain.toml`; use `cargo` from the workspace root.
+- **Before every commit:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (includes the golden fixture tests in `tt-golden`).
 
 ### Code Standards
-- **Style:** Adhere to PEP 8. Configuration in `pyproject.toml` and `mypy.ini`.
-- **Type Hints:** Required for all function signatures. Use mypy for type checking.
-- **Imports:** Absolute imports preferred instead of relative imports.
-- **Docstrings:** Use Google-style docstrings for all public APIs.
+- **Layering:** business logic lives in `tt-core` and does no I/O; `tt-store`, `tt-os` and `tt-app` do I/O.
+- **Errors:** no `unwrap`/`expect` on I/O paths in `tt-app` (release builds abort on panic).
+- **Behavior changes:** never edit `tests/golden/expected/`; record a deviation in `tests/golden/expected-rust/` and `tests/golden/DEVIATIONS.md`.
 - **Whitespace:** ALWAYS trim trailing spaces from all lines. No trailing whitespace allowed.
 
 ## 4. Documentation Standards: Usage vs. Architecture
