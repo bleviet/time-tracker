@@ -5,6 +5,7 @@
 //! `required.toml`. Each check compares every fixture of its folder with [`Check::output`]
 //! or [`Check::value`]. A fixture under `expected-rust/` replaces the one under `expected/`.
 
+mod backup;
 mod calendar;
 mod check;
 mod compare;
@@ -22,6 +23,10 @@ pub use fixture::{Fixture, Golden, Origin};
 pub use run::{Category, Outcome, Report, Selection, required, run};
 
 pub const CATEGORIES: &[Category] = &[
+    Category {
+        name: "backup",
+        check: backup::check,
+    },
     Category {
         name: "calendar",
         check: calendar::check,

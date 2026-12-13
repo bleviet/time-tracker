@@ -1,0 +1,171 @@
+{
+ "kept_after_runs": [
+  {
+   "date": "2026-03-09T09:30:00",
+   "filename": "timetracker_backup_2026-03-09_093000.json",
+   "size_bytes": 42554
+  },
+  {
+   "date": "2026-03-07T09:30:00",
+   "filename": "timetracker_backup_2026-03-07_093000.json",
+   "size_bytes": 42554
+  },
+  {
+   "date": "2026-03-05T09:30:00",
+   "filename": "timetracker_backup_2026-03-05_093000.json",
+   "size_bytes": 42554
+  }
+ ],
+ "scheduled_runs": [
+  {
+   "created": "timetracker_backup_2026-03-01_093000.json",
+   "last_backup_date": "2026-03-01",
+   "now": "2026-03-01T09:30:00"
+  },
+  {
+   "created": null,
+   "last_backup_date": "2026-03-01",
+   "now": "2026-03-02T09:30:00"
+  },
+  {
+   "created": "timetracker_backup_2026-03-03_093000.json",
+   "last_backup_date": "2026-03-03",
+   "now": "2026-03-03T09:30:00"
+  },
+  {
+   "created": null,
+   "last_backup_date": "2026-03-03",
+   "now": "2026-03-04T09:30:00"
+  },
+  {
+   "created": "timetracker_backup_2026-03-05_093000.json",
+   "last_backup_date": "2026-03-05",
+   "now": "2026-03-05T09:30:00"
+  },
+  {
+   "created": null,
+   "last_backup_date": "2026-03-05",
+   "now": "2026-03-06T09:30:00"
+  },
+  {
+   "created": "timetracker_backup_2026-03-07_093000.json",
+   "last_backup_date": "2026-03-07",
+   "now": "2026-03-07T09:30:00"
+  },
+  {
+   "created": null,
+   "last_backup_date": "2026-03-07",
+   "now": "2026-03-08T09:30:00"
+  },
+  {
+   "created": "timetracker_backup_2026-03-09_093000.json",
+   "last_backup_date": "2026-03-09",
+   "now": "2026-03-09T09:30:00"
+  },
+  {
+   "created": null,
+   "last_backup_date": "2026-03-09",
+   "now": "2026-03-10T09:30:00"
+  }
+ ],
+ "should_backup": [
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": false
+   },
+   "should_backup": false
+  },
+  {
+   "now": "2026-03-10T08:59:59",
+   "prefs": {
+    "backup_enabled": true
+   },
+   "should_backup": false
+  },
+  {
+   "now": "2026-03-10T09:00:00",
+   "prefs": {
+    "backup_enabled": true
+   },
+   "should_backup": true
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_frequency_days": 1,
+    "last_backup_date": "2026-03-10"
+   },
+   "should_backup": false
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_frequency_days": 1,
+    "last_backup_date": "2026-03-09"
+   },
+   "should_backup": true
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_frequency_days": 7,
+    "last_backup_date": "2026-03-04"
+   },
+   "should_backup": false
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_frequency_days": 7,
+    "last_backup_date": "2026-03-03"
+   },
+   "should_backup": true
+  },
+  {
+   "now": "2026-03-10T08:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_time": "9am"
+   },
+   "should_backup": false
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_time": "9am"
+   },
+   "should_backup": true
+  },
+  {
+   "now": "2026-03-10T23:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_time": "23:30"
+   },
+   "should_backup": false
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "last_backup_date": "yesterday"
+   },
+   "should_backup": true
+  },
+  {
+   "now": "2026-03-10T10:00:00",
+   "prefs": {
+    "backup_enabled": true,
+    "backup_frequency_days": 7,
+    "last_backup_date": "2026-03-12"
+   },
+   "should_backup": false
+  }
+ ]
+}

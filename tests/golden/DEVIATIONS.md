@@ -44,6 +44,36 @@ The migration rebuilds the three tables and copies each row with these rules:
 
 `python3 tests/golden/derive_store_overlays.py` computes the `db/` and `settings/` overlay files from these rules with Python's `sqlite3` and `zoneinfo`. `--check` reports a committed file that differs.
 
+## Backup format v2
+
+PR 8 writes backups in format v2 and restores both v2 and the Python app's v1 (quirk 24, and the backup part of quirk 1). File names stay `timetracker_backup_YYYY-MM-DD_HHMMSS.json` in local time, so the Rust app lists the Python app's backups too.
+
+A v2 file is one JSON object with its keys sorted at every level, two-space indent, UTF-8 without escapes for non-ASCII text, and a final newline:
+
+| Key | Content |
+|---|---|
+| `app_name` | `TimeTracker` |
+| `version` | `2`, a number. The Python app wrote the string `"1.0"`. |
+| `created_utc` | The clock's instant when the backup was taken, as schema v2 writes instants. |
+| `data.accounting` | Every profile, deleted ones included, in id order: every schema v2 column, with `attributes` as an object and `is_active` as a boolean. |
+| `data.tasks` | Every task, archived ones included, in id order: every schema v2 column. |
+| `data.time_entries` | Every entry in id order: every schema v2 column, the running entry included. |
+| `data.preferences` | The preferences as `user_prefs.json` holds them, without its `version`. |
+
+A restore first copies the database file to `timetracker_db_before_restore_YYYY-MM-DD_HHMMSS.db` beside it and returns that path. A copy that already exists is never overwritten: the restore fails instead. Then one transaction deletes every row and inserts the rows of the file with their ids. Any row that breaks a constraint, such as an entry whose task is not in the file, rolls back the whole restore. The Python app skipped such rows one by one. The file's preferences are saved to `user_prefs.json`. Accounting `attributes` are written back as compact JSON, so their text in the database can differ from the Python app's spacing while the values stay the same.
+
+A v1 file holds only what the Python export wrote, so a v1 restore cannot bring back what the file lacks:
+
+- Archived tasks, their entries, and deleted profiles are missing from the file. A task linked to a deleted profile loses the link.
+- Every row gets the file's `created_at`. Entries are uninterrupted and have no heartbeat.
+- Times are naive Berlin wall-clock time, read as the schema v2 migration reads them. Task kinds come from the names, as the migration sets them.
+- Ids are kept from the file. The Python restore numbered rows anew.
+- Preference fields are read one by one (quirk 23). `unlock_default` gets its default.
+
+`should_backup` keeps the Python rules. `"9am"` and `"yesterday"` fall back to 09:00 and no date, as Python's own fallbacks did, so every decision in `backup/schedule.json` stays. Retention keeps the newest `backup_retention_count` files and always the newest one. The list of backups drops `size_human`, which is display text for PR 12.
+
+`python3 tests/golden/derive_backup_overlays.py` computes the `backup/` overlay files from these rules with Python's `json`, `sqlite3`, and `zoneinfo`. `--check` reports a committed file that differs. `restore_into_seed.json` records two restores into the seed database: the Python v1 file, and the v2 file of the seed itself, which brings back every row.
+
 ## Decisions
 
 | # | Quirk | Decision | Lands in PR | Overlay files |
@@ -71,6 +101,6 @@ The migration rebuilds the three tables and copies each row with these rules:
 | 21 | A manual entry for an archived task's name creates a duplicate task. | Fix. Offer to restore the archived task, as the main window does. | 6 | none yet |
 | 22 | Name lookup lowercases ASCII only. | Fix. Unicode case folding in Rust, not SQL `lower()`. `Tasks::find_by_name` prefers an active task, then the lowest id, where Python raised on two matches. | 4 | none in PR 4: unit tests in `tt-core` and `tt-store`. PR 5 changes `timer/start_by_name.json`. |
 | 23 | One invalid field resets all preferences silently. | Fix. Each invalid field falls back to its default on its own, with a notice. Invalid means the wrong JSON type or a value outside the field's domain: an unknown state, theme, language, or `unlock_default`, a font scale outside 0.5 to 2.0, a negative count, a `backup_time` that is not `HH:MM`. A file that does not parse gives defaults and a notice, and stays on disk unchanged. The notice texts are new i18n keys `prefs.invalid_field` and `prefs.unreadable`. | 4 | `expected-rust/settings/user_prefs_json.json`, `expected-rust/i18n/en.json`, `expected-rust/i18n/de.json` |
-| 24 | Backups lose archived tasks, inactive profiles, flags, and timestamps. | Fix. Backup format v2 holds every table and column. Restore reads v1 and v2. | 8 | none yet |
+| 24 | Backups lose archived tasks, inactive profiles, flags, and timestamps. | Fix. Backup format v2 holds every table and column. Restore reads v1 and v2 in one transaction after a safety copy of the database file (see Backup format v2). | 8 | `expected-rust/backup/timetracker_backup_2026-10-30_170000.json`, `expected-rust/backup/restore_into_seed.json`, `expected-rust/backup/schedule.json` |
 | 25 | IDs are reused after a delete. | Fix. The new schema uses `AUTOINCREMENT` (see Schema v2). | 4 | `expected-rust/db/schema.json`, `expected-rust/db/legacy_v1_after_init_db.json`, `expected-rust/db/seed_after_migration.json` |
 | 26 | Legacy migration puts `accounting_id` last. | Keep. Code reads columns by name. Schema v2 rebuilds every table, so a legacy database ends with the same columns in the same order as any other; `db/schema.json` lists the same statements for both. | 4 | none, keep |

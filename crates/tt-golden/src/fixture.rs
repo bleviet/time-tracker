@@ -82,6 +82,16 @@ impl Golden {
             })
     }
 
+    /// The Python fixture at `rel`, even when an overlay replaces it.
+    pub fn python_fixture(&self, rel: &str) -> Option<Fixture> {
+        let path = self.root.join(Origin::Python.dir()).join(rel);
+        path.is_file().then(|| Fixture {
+            rel: rel.to_owned(),
+            origin: Origin::Python,
+            path,
+        })
+    }
+
     /// Every fixture under `dir` in either folder, resolved, sorted by path.
     pub fn fixtures(&self, dir: &str) -> Vec<Fixture> {
         let rels: BTreeSet<String> = [Origin::Python, Origin::Overlay]
