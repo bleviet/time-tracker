@@ -1,0 +1,557 @@
+{
+  "description": "Timer event sequences. Each scenario starts from an empty database holding only its own tasks, entries and preferences. 'start' is the naive local wall-clock time (Europe/Berlin); an ambiguous time resolves to its first (summer-time) occurrence. See README.md for event semantics.",
+  "default_tasks": [
+    {
+      "id": 1,
+      "name": "Software Development"
+    },
+    {
+      "id": 2,
+      "name": "Meetings"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "basic_start_stop",
+      "description": "Start, run 1h30m15s, stop.",
+      "preferences": {},
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 5415
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "switch_task",
+      "description": "Starting another task stops the running one. Totals include earlier entries of the same task today.",
+      "preferences": {},
+      "time_entries": [
+        {
+          "task_id": 2,
+          "start_time": "2026-03-10T08:00:00",
+          "end_time": "2026-03-10T08:30:00",
+          "duration_seconds": 1800
+        }
+      ],
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 1800
+        },
+        {
+          "type": "start",
+          "task_id": 2
+        },
+        {
+          "type": "advance",
+          "seconds": 900
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "lock_below_threshold",
+      "description": "Lock for 3 minutes with a 5-minute threshold: resumes without asking.",
+      "preferences": {
+        "auto_pause_threshold_minutes": 5
+      },
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 180
+        },
+        {
+          "type": "unlock"
+        },
+        {
+          "type": "advance",
+          "seconds": 600
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "lock_above_threshold_work",
+      "description": "Lock for 20 minutes, user answers that the time was work.",
+      "preferences": {
+        "auto_pause_threshold_minutes": 5
+      },
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 1200
+        },
+        {
+          "type": "unlock",
+          "dialog_choice": "track"
+        },
+        {
+          "type": "advance",
+          "seconds": 1800
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "lock_above_threshold_break",
+      "description": "Lock for 45 minutes, user answers that it was a break: entry closed at lock time, new entry from unlock.",
+      "preferences": {
+        "auto_pause_threshold_minutes": 5
+      },
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 2700
+        },
+        {
+          "type": "unlock",
+          "dialog_choice": "ignore"
+        },
+        {
+          "type": "advance",
+          "seconds": 1800
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "auto_pause_on_lock_off",
+      "description": "auto_pause_on_lock disabled: lock and unlock are ignored, the timer keeps counting.",
+      "preferences": {
+        "auto_pause_on_lock": false,
+        "auto_pause_threshold_minutes": 5
+      },
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 1200
+        },
+        {
+          "type": "unlock"
+        },
+        {
+          "type": "advance",
+          "seconds": 1800
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "ask_on_unlock_off",
+      "description": "ask_on_unlock disabled, lock above threshold: no dialog, timer resumes.",
+      "preferences": {
+        "ask_on_unlock": false,
+        "auto_pause_threshold_minutes": 5
+      },
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 1200
+        },
+        {
+          "type": "unlock"
+        },
+        {
+          "type": "advance",
+          "seconds": 1800
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "default_threshold_zero",
+      "description": "Default preferences (threshold 0): even a 10-second lock asks.",
+      "preferences": {},
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 600
+        },
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 10
+        },
+        {
+          "type": "unlock",
+          "dialog_choice": "track"
+        },
+        {
+          "type": "advance",
+          "seconds": 60
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "lock_without_active_task",
+      "description": "Lock and unlock while nothing is tracked, then start a task.",
+      "preferences": {
+        "auto_pause_threshold_minutes": 5
+      },
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "lock"
+        },
+        {
+          "type": "advance",
+          "seconds": 1200
+        },
+        {
+          "type": "unlock"
+        },
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 60
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "midnight_crossing",
+      "description": "An entry running across midnight, then a new entry on the next day.",
+      "preferences": {},
+      "start": "2026-03-10T23:30:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "stop"
+        },
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 60
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "dst_spring_forward",
+      "description": "Run 1 real hour across the March DST switch (02:00 -> 03:00).",
+      "preferences": {},
+      "start": "2026-03-29T01:30:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 3600
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "dst_fall_back",
+      "description": "Run 1 real hour across the October DST switch (03:00 -> 02:00), starting at the first 02:15.",
+      "preferences": {},
+      "start": "2026-10-25T02:15:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 2699
+        },
+        {
+          "type": "advance",
+          "seconds": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 900
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "target_and_limit",
+      "description": "7h already tracked today (plus 1h on an archived task); target 8h and limit 10h notifications.",
+      "preferences": {
+        "work_hours_per_day": 8.0,
+        "max_daily_hours": 10.0
+      },
+      "tasks": [
+        {
+          "id": 1,
+          "name": "Software Development"
+        },
+        {
+          "id": 2,
+          "name": "Meetings"
+        },
+        {
+          "id": 3,
+          "name": "Archived Project",
+          "archived_at": "2026-03-09T18:00:00"
+        }
+      ],
+      "time_entries": [
+        {
+          "task_id": 3,
+          "start_time": "2026-03-10T07:00:00",
+          "end_time": "2026-03-10T08:00:00",
+          "duration_seconds": 3600
+        },
+        {
+          "task_id": 2,
+          "start_time": "2026-03-10T08:00:00",
+          "end_time": "2026-03-10T12:00:00",
+          "duration_seconds": 14400
+        },
+        {
+          "task_id": 1,
+          "start_time": "2026-03-10T12:30:00",
+          "end_time": "2026-03-10T15:30:00",
+          "duration_seconds": 10800
+        }
+      ],
+      "start": "2026-03-10T16:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 10801
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "crash_recovery",
+      "description": "App dies while tracking; on restart open entries are closed at start + last saved duration.",
+      "preferences": {},
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 150
+        },
+        {
+          "type": "restart"
+        },
+        {
+          "type": "advance",
+          "seconds": 30
+        },
+        {
+          "type": "start",
+          "task_id": 2
+        },
+        {
+          "type": "advance",
+          "seconds": 45
+        },
+        {
+          "type": "restart"
+        },
+        {
+          "type": "start",
+          "task_id": 1
+        },
+        {
+          "type": "advance",
+          "seconds": 60
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    },
+    {
+      "name": "start_by_name",
+      "description": "Typing a task name in the main window. Only archived tasks exist, so startup creates the default tasks. Names match case-insensitively; an archived name asks to restore; an unknown name creates a task.",
+      "preferences": {},
+      "tasks": [
+        {
+          "id": 1,
+          "name": "Old Project",
+          "archived_at": "2026-03-01T12:00:00"
+        },
+        {
+          "id": 2,
+          "name": "Übergabe",
+          "archived_at": "2026-03-01T12:00:00"
+        }
+      ],
+      "start": "2026-03-10T09:00:00",
+      "events": [
+        {
+          "type": "start_by_name",
+          "name": "software development"
+        },
+        {
+          "type": "advance",
+          "seconds": 600
+        },
+        {
+          "type": "start_by_name",
+          "name": "Old Project",
+          "restore_answer": "no"
+        },
+        {
+          "type": "advance",
+          "seconds": 60
+        },
+        {
+          "type": "start_by_name",
+          "name": "OLD PROJECT",
+          "restore_answer": "yes"
+        },
+        {
+          "type": "advance",
+          "seconds": 300
+        },
+        {
+          "type": "start_by_name",
+          "name": "übergabe",
+          "restore_answer": "yes"
+        },
+        {
+          "type": "advance",
+          "seconds": 120
+        },
+        {
+          "type": "start_by_name",
+          "name": "Customer Call"
+        },
+        {
+          "type": "advance",
+          "seconds": 90
+        },
+        {
+          "type": "stop"
+        }
+      ]
+    }
+  ]
+}
