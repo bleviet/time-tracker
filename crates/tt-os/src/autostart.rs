@@ -47,9 +47,16 @@ impl Autostart {
                     Some(p) if p.is_absolute() => p,
                     _ => require(&env, "HOME")?.join(".config"),
                 };
+                // Inside an AppImage, `exe` is a temporary mount path that is gone after
+                // logout; the runtime sets APPIMAGE to the file the user actually keeps.
+                let appimage = env("APPIMAGE").map(PathBuf::from);
+                let target = match &appimage {
+                    Some(p) if p.is_absolute() => p.as_path(),
+                    _ => exe,
+                };
                 Place::File {
                     path: config_home.join("autostart").join("timetracker.desktop"),
-                    contents: desktop_entry(exe),
+                    contents: desktop_entry(target),
                 }
             }
             Os::MacOs => Place::File {
@@ -310,6 +317,33 @@ mod tests {
         assert!(!file.exists());
         assert!(!a.is_enabled().unwrap());
         a.disable().unwrap();
+    }
+
+    #[test]
+    fn linux_appimage_launches_the_appimage_file_not_the_mount() {
+        let mount = Path::new("/tmp/.mount_TimeTrXyz/usr/bin/tt-app");
+        let a = Autostart::resolve(
+            Os::Linux,
+            env(vec![
+                ("HOME", "/h".into()),
+                ("APPIMAGE", "/home/u/Apps/Time Tracker.AppImage".into()),
+            ]),
+            mount,
+        )
+        .unwrap();
+        let Place::File { contents, .. } = &a.place else {
+            panic!("expected a file entry")
+        };
+        assert!(
+            contents.contains("\nExec=\"/home/u/Apps/Time Tracker.AppImage\"\n"),
+            "{contents}"
+        );
+        assert!(!contents.contains(".mount_"), "{contents}");
+        let plain = Autostart::resolve(Os::Linux, env(vec![("HOME", "/h".into())]), mount).unwrap();
+        let Place::File { contents, .. } = &plain.place else {
+            panic!("expected a file entry")
+        };
+        assert!(contents.contains(".mount_TimeTrXyz"), "{contents}");
     }
 
     #[cfg(unix)]
