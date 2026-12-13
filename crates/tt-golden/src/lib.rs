@@ -20,6 +20,7 @@ mod scratch;
 mod seed;
 mod settings;
 pub mod sqlite;
+pub mod timer;
 pub mod xlsx;
 
 pub use check::{Check, Mismatch, Rule};
@@ -58,5 +59,9 @@ pub const CATEGORIES: &[Category] = &[
     Category {
         name: "settings",
         check: settings::check,
+    },
+    Category {
+        name: "timer",
+        check: timer::check,
     },
 ];
