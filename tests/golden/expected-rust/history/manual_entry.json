@@ -1,0 +1,338 @@
+[
+ {
+  "case": {
+   "date": "2026-03-02",
+   "end": "18:00",
+   "name": "weekday_existing_task_case_insensitive",
+   "notes": "Follow-up",
+   "start": "17:00",
+   "task": "meetings"
+  },
+  "messages": [],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "duration_seconds": 3600,
+    "end_utc": "2026-03-02T17:00:00.000000Z",
+    "heartbeat_utc": null,
+    "id": 114,
+    "interruption": "none",
+    "notes": "Follow-up",
+    "start_utc": "2026-03-02T16:00:00.000000Z",
+    "task_id": 3
+   }
+  ],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-02",
+   "end": "17:00",
+   "name": "touching_previous_entry",
+   "start": "16:30",
+   "task": "Software Development"
+  },
+  "messages": [],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "duration_seconds": 1800,
+    "end_utc": "2026-03-02T16:00:00.000000Z",
+    "heartbeat_utc": null,
+    "id": 115,
+    "interruption": "none",
+    "notes": "",
+    "start_utc": "2026-03-02T15:30:00.000000Z",
+    "task_id": 1
+   }
+  ],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-07",
+   "end": "15:00",
+   "name": "saturday_allowed",
+   "start": "14:00",
+   "task": "Software Development"
+  },
+  "messages": [],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "duration_seconds": 3600,
+    "end_utc": "2026-03-07T14:00:00.000000Z",
+    "heartbeat_utc": null,
+    "id": 116,
+    "interruption": "none",
+    "notes": "",
+    "start_utc": "2026-03-07T13:00:00.000000Z",
+    "task_id": 1
+   }
+  ],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-08",
+   "end": "11:00",
+   "name": "sunday_rejected",
+   "start": "10:00",
+   "task": "General Admin"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "warning",
+    "kind": "message_box",
+    "text": "This date is Sunday.\n\nWork entries are not allowed on holidays and Sundays.",
+    "title": "Cannot Add Entry"
+   }
+  ],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-04-03",
+   "end": "14:00",
+   "name": "holiday_rejected",
+   "start": "13:00",
+   "task": "General Admin"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "warning",
+    "kind": "message_box",
+    "text": "This date is a holiday (Good Friday).\n\nWork entries are not allowed on holidays and Sundays.",
+    "title": "Cannot Add Entry"
+   }
+  ],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-02",
+   "end": "12:30",
+   "name": "overlap_rejected",
+   "start": "11:00",
+   "task": "General Admin"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "critical",
+    "kind": "message_box",
+    "text": "Failed to save entry: Time entry overlaps with an existing entry.",
+    "title": "Error"
+   }
+  ],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-02",
+   "end": "18:30",
+   "name": "end_before_start_rejected",
+   "start": "19:00",
+   "task": "General Admin"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "warning",
+    "kind": "message_box",
+    "text": "End time must be after start time.",
+    "title": "Invalid Time"
+   }
+  ],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-10-30",
+   "end": "18:00",
+   "name": "end_in_future_rejected",
+   "start": "16:00",
+   "task": "General Admin"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "warning",
+    "kind": "message_box",
+    "text": "Cannot add entries in the future.",
+    "title": "Invalid Time"
+   }
+  ],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-12",
+   "end": "18:30",
+   "name": "new_task_confirmed",
+   "start": "17:00",
+   "task": "Customer Workshop"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "question",
+    "kind": "message_box",
+    "text": "The task 'Customer Workshop' does not exist.\nDo you want to create a new task?",
+    "title": "Create New Task?"
+   }
+  ],
+  "tasks_added": [
+   {
+    "accounting_id": null,
+    "archived_utc": null,
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "description": null,
+    "id": 11,
+    "kind": "work",
+    "name": "Customer Workshop"
+   }
+  ],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "duration_seconds": 5400,
+    "end_utc": "2026-03-12T17:30:00.000000Z",
+    "heartbeat_utc": null,
+    "id": 117,
+    "interruption": "none",
+    "notes": "",
+    "start_utc": "2026-03-12T16:00:00.000000Z",
+    "task_id": 11
+   }
+  ],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "confirm_new_task": false,
+   "date": "2026-03-12",
+   "end": "19:30",
+   "name": "new_task_declined",
+   "start": "19:00",
+   "task": "Unplanned"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "question",
+    "kind": "message_box",
+    "text": "The task 'Unplanned' does not exist.\nDo you want to create a new task?",
+    "title": "Create New Task?"
+   }
+  ],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-13",
+   "end": "18:00",
+   "name": "archived_task_name",
+   "start": "17:00",
+   "task": "Old Migration"
+  },
+  "messages": [
+   {
+    "at": "2026-10-30T17:00:00",
+    "box": "question",
+    "kind": "message_box",
+    "text": "Task 'Old Migration' is currently archived. Do you want to restore it?",
+    "title": "Restore Task"
+   }
+  ],
+  "tasks_added": [
+   {
+    "accounting_id": 1,
+    "archived_utc": null,
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "description": "Finished project",
+    "id": 6,
+    "kind": "work",
+    "name": "Old Migration"
+   }
+  ],
+  "tasks_removed": [
+   {
+    "accounting_id": 1,
+    "archived_utc": "2026-03-20T17:00:00.000000Z",
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "description": "Finished project",
+    "id": 6,
+    "kind": "work",
+    "name": "Old Migration"
+   }
+  ],
+  "time_entries_added": [
+   {
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "duration_seconds": 3600,
+    "end_utc": "2026-03-13T17:00:00.000000Z",
+    "heartbeat_utc": null,
+    "id": 118,
+    "interruption": "none",
+    "notes": "",
+    "start_utc": "2026-03-13T16:00:00.000000Z",
+    "task_id": 6
+   }
+  ],
+  "time_entries_removed": []
+ },
+ {
+  "case": {
+   "date": "2026-03-09",
+   "end": "18:00",
+   "name": "work_on_vacation_day",
+   "start": "17:30",
+   "task": "Software Development"
+  },
+  "messages": [],
+  "tasks_added": [],
+  "tasks_removed": [],
+  "time_entries_added": [
+   {
+    "created_utc": "2026-10-30T16:00:00.000000Z",
+    "duration_seconds": 1800,
+    "end_utc": "2026-03-09T17:00:00.000000Z",
+    "heartbeat_utc": null,
+    "id": 119,
+    "interruption": "none",
+    "notes": "",
+    "start_utc": "2026-03-09T16:30:00.000000Z",
+    "task_id": 1
+   }
+  ],
+  "time_entries_removed": []
+ }
+]
