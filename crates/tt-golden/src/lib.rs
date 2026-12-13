@@ -11,9 +11,12 @@ mod check;
 mod compare;
 mod db;
 mod fixture;
+mod history;
 mod i18n;
+mod regulations;
 mod run;
 mod scratch;
+mod seed;
 mod settings;
 pub mod sqlite;
 pub mod xlsx;
@@ -36,8 +39,16 @@ pub const CATEGORIES: &[Category] = &[
         check: db::check,
     },
     Category {
+        name: "history",
+        check: history::check,
+    },
+    Category {
         name: "i18n",
         check: i18n::check,
+    },
+    Category {
+        name: "regulations",
+        check: regulations::check,
     },
     Category {
         name: "settings",

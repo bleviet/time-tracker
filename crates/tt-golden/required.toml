@@ -4,6 +4,8 @@ categories = [
     "backup",
     "calendar",
     "db",
+    "history",
     "i18n",
+    "regulations",
     "settings",
 ]
