@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Per-user MSI for Time Tracker (WiX Toolset 3, built by cargo-wix; see packaging/windows/build.ps1).
+  Installs to %LOCALAPPDATA%\Programs\TimeTracker with no elevation, adds a Start menu shortcut and
+  an entry under Settings > Apps. cargo-wix passes Version, Platform and CargoTargetBinDir.
+  The UpgradeCode never changes: a newer MSI replaces the installed version.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Time Tracker" Language="1033" Codepage="1252" Manufacturer="bleviet"
+           Version="$(var.Version)" UpgradeCode="0C23F00F-3869-4FFC-8B3D-3952F27E5452">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"
+             Platform="$(var.Platform)" Description="Time Tracker $(var.Version)" Manufacturer="bleviet" />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Time Tracker is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="TimeTracker.ico" SourceFile="packaging\icons\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="TimeTracker.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bleviet/time-tracker" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLDIR]" After="CostFinalize" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="UserPrograms" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="TimeTracker" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+
+    <!-- Per-user components need an HKCU value as key path (ICE38) and RemoveFolder for each
+         profile folder they create (ICE64). -->
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="App" Guid="F5E56B0D-2AC6-4590-BD17-1A64614B807B">
+        <File Id="TtAppExe" Name="tt-app.exe" Source="$(var.CargoTargetBinDir)\tt-app.exe" />
+        <File Id="License" Name="LICENSE.txt" Source="LICENSE" />
+        <RegistryValue Root="HKCU" Key="Software\TimeTracker" Name="InstallDir" Type="string"
+                       Value="[INSTALLDIR]" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallDir" Directory="INSTALLDIR" On="uninstall" />
+        <RemoveFolder Id="RemoveUserPrograms" Directory="UserPrograms" On="uninstall" />
+        <RemoveRegistryKey Root="HKCU" Key="Software\TimeTracker" Action="removeOnUninstall" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="C724FAB8-102A-4F2D-B646-176FB615827E">
+        <Shortcut Id="StartMenuShortcut" Name="Time Tracker" Description="Track working time from the tray"
+                  Target="[INSTALLDIR]tt-app.exe" WorkingDirectory="INSTALLDIR" />
+        <RegistryValue Root="HKCU" Key="Software\TimeTracker" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Complete" Title="Time Tracker" Level="1">
+      <ComponentRef Id="App" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Product>
+</Wix>
