@@ -2,6 +2,7 @@
 
 mod autostart;
 mod instance;
+pub mod lock;
 mod paths;
 
 pub use autostart::Autostart;
