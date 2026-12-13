@@ -8,11 +8,10 @@ mod lockwatch;
 
 fn usage() -> String {
     format!(
-        "usage:\n  {}\n  lockwatch [SECONDS]  print screen lock and sleep events (default: until killed)\n  {}\n  {}",
+        "usage:\n  {}\n  lockwatch [SECONDS]  print screen lock and sleep events (default: until killed)\n  {}\n  {}\n  {}",
         holidays::USAGE,
         db::USAGE,
-        backup::USAGE
-        db::USAGE,
+        backup::USAGE,
         day::USAGE
     )
 }
