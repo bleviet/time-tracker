@@ -1,12 +1,21 @@
 use std::process::ExitCode;
 
 mod holidays;
+mod lockwatch;
+
+fn usage() -> String {
+    format!(
+        "usage:\n  {}\n  lockwatch [SECONDS]  print screen lock and sleep events (default: until killed)",
+        holidays::USAGE
+    )
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.split_first() {
         Some((command, rest)) if command == "holidays" => holidays::run(rest),
-        _ => Err(format!("usage:\n  {}", holidays::USAGE)),
+        Some((command, rest)) if command == "lockwatch" => return lockwatch::run(rest),
+        _ => Err(usage()),
     };
     match result {
         Ok(text) => {
