@@ -8,6 +8,7 @@ pub mod backup;
 mod changes;
 mod entries;
 pub mod prefs;
+mod reports;
 mod schema;
 mod sql;
 mod tasks;
@@ -20,6 +21,7 @@ use rusqlite::Connection;
 
 pub use accountings::Accountings;
 pub use entries::Entries;
+pub use reports::{ReportRows, read_report_config};
 pub use schema::{LEGACY_ZONE, Migration, SCHEMA_VERSION};
 pub use tasks::Tasks;
 
