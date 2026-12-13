@@ -1,6 +1,7 @@
 use std::process::ExitCode;
 
 mod backup;
+mod day;
 mod db;
 mod holidays;
 mod lockwatch;
@@ -11,6 +12,8 @@ fn usage() -> String {
         holidays::USAGE,
         db::USAGE,
         backup::USAGE
+        db::USAGE,
+        day::USAGE
     )
 }
 
@@ -21,6 +24,7 @@ fn main() -> ExitCode {
         Some((command, rest)) if command == "lockwatch" => return lockwatch::run(rest),
         Some((command, rest)) if command == "db" => db::run(rest),
         Some((command, rest)) if command == "backup" => backup::run(rest),
+        Some((command, rest)) if command == "day" => day::run(rest),
         _ => Err(usage()),
     };
     match result {

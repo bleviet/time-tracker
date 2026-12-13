@@ -44,8 +44,9 @@ def hh_mm(seconds):
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
-def seed():
-    con = sqlite3.connect(f"file:{GOLDEN / 'inputs/seed.sqlite'}?mode=ro", uri=True)
+def seed(path=GOLDEN / "inputs/seed.sqlite"):
+    """Tasks by id and entries of a database the Python app wrote."""
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
         tasks = {t["id"]: dict(t) for t in con.execute("SELECT * FROM tasks")}
@@ -86,6 +87,27 @@ def pieces(day, entries, now):
     return sorted(out, key=lambda p: (p[0], p[4]["id"]))
 
 
+def rest_before(day, entries, kind_of, now):
+    """ArbZG §5: seconds from the end of the previous work to the first work that starts on
+    `day`. Whole work entries merged where they touch, so night work across midnight is one
+    run that started the day before."""
+    runs = []
+    for e in sorted(entries, key=lambda e: e["start_time"]):
+        if kind_of[e["task_id"]] != "work":
+            continue
+        start = local(e["start_time"])
+        end = max(now if e["end_time"] is None else local(e["end_time"]), start)
+        if runs and start <= runs[-1][1]:
+            runs[-1][1] = max(runs[-1][1], end)
+        else:
+            runs.append([start, end])
+    day_start, day_end = midnight(day), midnight(day + timedelta(days=1))
+    first = next((i for i, run in enumerate(runs) if day_start <= run[0] < day_end), None)
+    if not first:  # no work starts on the day, or nothing earlier is known
+        return None
+    return int((runs[first][0] - runs[first - 1][1]).total_seconds())
+
+
 def day_view(day, tasks, entries, prefs, holidays, now):
     parts = pieces(day, entries, now)
     kind_of = {tid: kind(t["name"]) for tid, t in tasks.items()}  # quirk 19: by kind
@@ -100,7 +122,8 @@ def day_view(day, tasks, entries, prefs, holidays, now):
 
     work = sum(p[3] for p in parts if kind_of[p[4]["task_id"]] == "work")
     time_off = sum(p[3] for p in parts if kind_of[p[4]["task_id"]] in TIME_OFF)
-    working_day = day.weekday() < 5 and day.isoformat() not in holidays
+    weekend = prefs["respect_weekends"] and day.weekday() >= 5
+    working_day = not weekend and not (prefs["respect_holidays"] and day.isoformat() in holidays)
     target = round(prefs["work_hours_per_day"] * 3600) if working_day else 0
     overtime = work + min(time_off, target) - target
     limit = round(prefs["max_daily_hours"] * 3600)
@@ -137,7 +160,10 @@ def day_view(day, tasks, entries, prefs, holidays, now):
                 run_start = None
         if longest > 6 * 3600:
             violations.append(f"⚠️ {h(int(longest))}h of work without a break (6h at most)")
-    assert not prefs["check_rest_periods"], "the seed keeps §5 off; this script has no rest rule"
+    if prefs["check_rest_periods"]:
+        rest = rest_before(day, entries, kind_of, now)
+        if rest is not None and rest < 11 * 3600:
+            violations.append(f"⚠️ Rest period too short: {h(rest)}h since the last work (11h required)")
     if overtime > 7200:
         violations.append(f"📊 {h(overtime)}h over daily target ({h(target)}h)")
 
@@ -161,8 +187,8 @@ def day_view(day, tasks, entries, prefs, holidays, now):
 def regulations_overlays():
     tasks, entries = seed()
     prefs = read_json("inputs/user_prefs.json")
-    assert prefs["german_state"] == "BY" and prefs["respect_holidays"] and prefs["respect_weekends"]
-    holidays = {h["date"]: h["name_en"] for h in read_json("expected/calendar/BY.json")["holidays"]}
+    holidays = {h["date"]: h["name_en"]
+                for h in read_json(f"expected/calendar/{prefs['german_state']}.json")["holidays"]}
     now = local(read_json("inputs/scenario.json")["now"])
     out = {}
     for path in sorted((GOLDEN / "expected/regulations").glob("daily_*.json")):
