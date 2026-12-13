@@ -194,13 +194,13 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 
 ### PR 9: OS layer
 
-- [ ] Depends on: PR 2.
-- [ ] Files: `crates/tt-os/**`.
-- [ ] Change: port `lockmon` from the prototype. Windows: WTS session notifications. Linux: logind Lock/Unlock/LockedHint/PrepareForSleep and screensaver ActiveChanged over zbus. macOS: `com.apple.screenIsLocked` / `screenIsUnlocked`, plus sleep/wake as `macos_monitor.py` does today. Data paths that match the Python app (`%APPDATA%\TimeTracker`, `~/.local/share/timetracker`) so PR 14 finds existing data. Single instance. Autostart entry per OS.
-- [ ] Result: one `LockEvent` stream on all three OSes.
-- [ ] Unit: event parsing; path resolution per OS.
-- [ ] Live: Windows: operator presses Win+L, waits 10 s, unlocks; `tt-cli lockwatch` prints `Locked` then `Unlocked` about 10 s apart. Linux: same on a real GNOME or KDE session (not WSL). macOS: same on a Mac, or marked unproven.
-- [ ] Perf: lock event reaches the callback < 100 ms after the OS sends it (timestamps in the log).
+- [x] Depends on: PR 2. Built on `rewrite/rust` at 3f96af2.
+- [x] Files: `crates/tt-os/**`, plus the `lockwatch` subcommand in `crates/tt-cli`.
+- [x] Change: port `lockmon` from the prototype. Windows: WTS session notifications. Linux: logind Lock/Unlock/LockedHint/PrepareForSleep and screensaver ActiveChanged over zbus. macOS: `com.apple.screenIsLocked` / `screenIsUnlocked`, plus sleep/wake as `macos_monitor.py` does today. Data paths that match the Python app (`%APPDATA%\TimeTracker`, `~/.local/share/timetracker`) so PR 14 finds existing data. Single instance. Autostart entry per OS. Evidence: API and locations in `crates/tt-os/README.md`. `DataPaths` resolves to the folders that hold the Python data on this Windows host and in WSL (existence checked only).
+- [x] Result: one `LockEvent` stream on all three OSes. `tt_os::lock::start(callback)`. Repeats are dropped, so `Locked`/`Unlocked` alternate. macOS is type-checked only (`cargo clippy --target aarch64-apple-darwin -p tt-os -p tt-cli` clean).
+- [x] Unit: event parsing; path resolution per OS. 21 tests on Linux, 16 on Windows (plus 2 ignored live tests): window messages, mac notification names, zbus signals built as real `Message`s, the repeat filter, paths per OS with a fake env, the single-instance guard (second guard and a second process refused, released on drop), and autostart file contents in a temp home. The Run key round trip runs in a scratch HKCU key.
+- [ ] Live: Windows: operator presses Win+L, waits 10 s, unlocks; `tt-cli lockwatch` prints `Locked` then `Unlocked` about 10 s apart. Linux: same on a real GNOME or KDE session (not WSL). macOS: same on a Mac, or marked unproven. PENDING-HUMAN: a real lock needs a person. Windows one-liner: `C:\Users\blevi\tt-build\pr9\tt-cli.exe lockwatch 60`, then Win+L, wait 10 s, unlock. Linux and macOS: `cargo run --release -p tt-cli -- lockwatch 60` on a real desktop session; macOS is unproven until then. Synthetic runs passed: `scripts/fake-lock.ps1` posted 400 LOCK/UNLOCK messages to `tt-cli lockwatch` on Windows, 400/400 printed in order; `scripts/fake-lock.sh` sent 400 gdbus signals on the WSL system and session buses, 400/400 printed with the right kind. The real HKCU Run key create-then-delete was checked with `reg.exe` and removed.
+- [x] Perf: lock event reaches the callback < 100 ms after the OS sends it (timestamps in the log). Synthetic, release: Windows cross-process p90 0.050 to 0.078 ms, max 7.0 ms on the cold first event (4 runs × 100); Linux in-process zbus p90 0.163 to 0.174 ms (3 × 100). Table and limits in `crates/tt-os/README.md`. The OS-side delay of a real lock is not observable and not included.
 
 ### PR 10: App shell
 
