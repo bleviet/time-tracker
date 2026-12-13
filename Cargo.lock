@@ -577,6 +577,7 @@ name = "tt-os"
 version = "0.1.0"
 dependencies = [
  "tempfile",
+ "windows-sys",
 ]
 
 [[package]]
