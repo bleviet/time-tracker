@@ -176,6 +176,19 @@ PR 5 ports the timer to `tt_core::timer`, a state machine (idle, running, paused
 | Tray messages are i18n keys: `tray.paused_title`, `tray.paused_msg`, `tray.time_added_title`, `tray.time_added_msg`, `tray.recovered_title`, `tray.recovered_msg`, `tray.day_off_title`, `tray.holiday_msg`, `tray.weekend_msg`. English keeps the Python wording. Minutes and hours in messages use the language's decimal separator. | Hard-coded English. | German users get German text. |
 | `timer/` fixtures compare rows in the Python columns: each schema v2 row as the Python app would store it (Berlin wall-clock text, `is_active`, and the two interruption flags). `heartbeat_utc` and `kind` have no Python column; `tt-store` tests check the heartbeat. | | The schema conversion is the `db/` category's subject. |
 
+## App shell
+
+PR 10 replaces the Qt tray and main window with `crates/tt-app`: a tray icon, a floating timer window, and the interruption dialog, on Slint's software renderer. Nothing here changes a fixture; these are the visible differences.
+
+| Rule | Python | Why |
+|---|---|---|
+| The tray menu has Show Window (Hide while the window shows), Stop with the task's name while one runs (`tray.stop_task`), the five most recent active tasks of the last 30 days with a check on the tracked one, and Quit. A task's entry starts it, or stops it when checked. The history, report, task, accounting, and settings entries appear when their windows land (PRs 11 and 12). The timer window's context menu has the same entries. | The tray menu had Show Window and Quit. The main window's context menu had Stop, History, Hide, and Quit. | Switching tasks is the most common action, and the context menu is the only menu on a desktop without a tray. |
+| The tray tooltip says `(Paused)` (`tray.paused_title`) after the tick text while the screen is locked. With `show_seconds_in_tray` off it shows hours and minutes. | The last tick text stayed while paused. The setting was saved and read by nothing. | The tooltip says whether the timer counts, and the setting does what its label says. |
+| The timer window shows the day's total (`main.today`) from `tt_core::days` next to the task's time, and a Hide button (`main.hide`). Escape and closing hide it, as before. | The task's time only. | The day's total is what the target and limit notices count. |
+| The interruption dialog writes the away minutes with the language's decimal separator. Closing it still counts as a break. | `6.2` in German too. | As for the tray messages. |
+| Notices go to the tray icon's balloon on Windows (a toast on Windows 10 and 11), as Qt's `showMessage` did. On Linux they go to an `org.freedesktop.Notifications` service only when one already runs, else to stderr. macOS shows none yet. Preference notices (quirk 23) show once at start, titled `settings.title`. | Qt's `showMessage` on every platform. | Starting a notification service for one message can fail on screen: WSLg's Xfce notifyd did. |
+| A second start exits at once with status 0 and leaves the running app alone (`tt_os::InstanceGuard`). | No guard: two instances ran and both wrote the database. | One timer per database. |
+
 ## Decisions
 
 | # | Quirk | Decision | Lands in PR | Overlay files |
