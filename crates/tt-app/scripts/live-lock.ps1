@@ -2,7 +2,9 @@
 # build of tt-app on a scratch copy of a database, starts a task by name, posts the
 # WM_WTSSESSION_CHANGE lock message Windows sends on Win+L to the app's lock window, moves the
 # app's clock past the away threshold, posts the unlock, answers the interruption dialog, stops
-# and quits. Prints the state after each step; the caller checks the database rows.
+# and quits. Prints the state after each step; the caller checks the database rows in
+# <Work>\data\rust\timetracker.db. The seed goes there as the app's own database, so the first
+# start's import of Python data does not run.
 #
 # usage: powershell -NoProfile -ExecutionPolicy Bypass -File live-lock.ps1 `
 #          -App <tt-app.exe built with --features dev-hooks> -Seed <db> -Work <scratch dir> `
@@ -26,7 +28,8 @@ public static class U {
 "@
 if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 $data = New-Item -ItemType Directory -Path (Join-Path $Work 'data')
-Copy-Item $Seed (Join-Path $data 'timetracker.db')
+$own = New-Item -ItemType Directory -Path (Join-Path $data 'rust')
+Copy-Item $Seed (Join-Path $own 'timetracker.db')
 $control = Join-Path $Work 'control'
 $state = "$control.state"
 $env:TT_DEV_CONTROL = $control

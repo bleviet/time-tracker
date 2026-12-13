@@ -75,8 +75,9 @@ if (Test-Path $exe) {
 
   $data = "$Scratch\data"
   if (Test-Path $data) { Remove-Item -Recurse -Force $data }
-  New-Item -ItemType Directory -Force $data | Out-Null
-  Copy-Item $Seed "$data\timetracker.db"
+  # The seed is the app's own database (<data>\rust), so no start imports Python data.
+  New-Item -ItemType Directory -Force "$data\rust" | Out-Null
+  Copy-Item $Seed "$data\rust\timetracker.db"
 
   # Startup to the first frame, with the tray icon added on the way.
   $m = Start-Process $exe -ArgumentList '--measure', '--data-dir', "`"$data`"" -Wait -PassThru `

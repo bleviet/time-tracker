@@ -11,7 +11,8 @@
 #   Each launch runs `tt-app --measure --data-dir <scratch>` on a copy of -Seed, so no real profile
 #   is read or written. The app prints milliseconds since its process was created (GetProcessTimes)
 #   at each startup point; paint_ms is when a zero timer queued on the first redraw fires, after
-#   Slint drew and presented the frame. One untimed launch first migrates the scratch database.
+#   Slint drew and presented the frame. One untimed launch first migrates the scratch database, which
+#   sits in <scratch>\rust as the app's own, so no launch imports Python data.
 #   cold = a fresh copy of the exe made with `xcopy /J` (unbuffered, so the image is not in the file
 #          cache and the path has no prefetch trace) into a coldcopies folder next to the exe,
 #          launched after a process touched -HogGB GiB of memory. System DLLs stay cached: purging
@@ -34,8 +35,8 @@ $data = "$work\data"
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 if (Test-Path $coldDir) { Remove-Item -Recurse -Force $coldDir }
 if (Test-Path $data) { Remove-Item -Recurse -Force $data }
-New-Item -ItemType Directory -Force $Out, $coldDir, $data | Out-Null
-Copy-Item $Seed "$data\timetracker.db"
+New-Item -ItemType Directory -Force $Out, $coldDir, "$data\rust" | Out-Null
+Copy-Item $Seed "$data\rust\timetracker.db"
 
 Add-Type -TypeDefinition @"
 using System.Collections.Generic;
