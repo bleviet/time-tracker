@@ -42,3 +42,18 @@ The tray menu and the context menu pick the command up with no other change: bot
 - `cargo run -p tt-app --example shots -- <out-dir> tests/golden/inputs/seed.sqlite [font-scale]`: every window and dialog as PNG, English and German, light and dark, plus the tray icons.
 - `scripts/live-lock.ps1` (Windows, a `--features dev-hooks` build): start a task, post the session lock, move the clock 6 minutes, unlock, answer the interruption dialog; then check the database rows.
 - `scripts/measure-startup.ps1` (Windows, release build): cold and warm launches to the tray icon and the first frame. Budget: p90 under 100 ms to the tray and under 150 ms to the first frame.
+
+## Packaging
+
+Scripts in `packaging/` write the release artifacts to `target/dist`; `.github/workflows/release.yml` runs all three on a `v<version>` tag and attaches the files to a GitHub release. Icons come from `packaging/icons` (copied from `app/assets`).
+
+| OS | Command | Artifacts | Tools |
+|---|---|---|---|
+| Windows | `packaging\windows\build.ps1 -WixBin <dir>` | per-user `.msi`, portable `.zip` | `cargo-wix`, WiX 3 binaries zip (no install) |
+| Linux | `packaging/linux/build.sh` | `.deb`, `.AppImage` | `cargo-deb`, `appimagetool` |
+| macOS | `packaging/macos/build.sh` | `.dmg` with a universal `Time Tracker.app` | Xcode command line tools |
+
+- The MSI installs to `%LOCALAPPDATA%\Programs\TimeTracker` without elevation, with a Start menu shortcut and a Settings > Apps entry. `packaging\windows\test-install.ps1 -Msi <msi> -Seed <db> -Scratch <dir>` installs it, runs the installed exe with `--data-dir`, uninstalls and checks nothing is left; `-Keep` leaves it installed for `scripts/measure-startup.ps1 -Exe <installed exe>`.
+- `build.rs` embeds the exe icon and version info (`winresource`, needs `rc.exe` from the Windows SDK) next to the manifest.
+- The macOS app sets `LSUIElement`, so it has a menu bar icon and no Dock icon.
+- Nothing is signed: the release workflow's signing steps wait for the repository variable `SIGN_RELEASES` and the secrets listed at the top of the workflow.
