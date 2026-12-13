@@ -1,0 +1,11 @@
+[package]
+name = "tt-app"
+description = "Time tracker desktop app: Slint UI and tray."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+embed-manifest = "1.5"

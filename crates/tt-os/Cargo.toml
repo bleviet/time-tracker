@@ -1,0 +1,8 @@
+[package]
+name = "tt-os"
+description = "Time tracker OS integration: lock monitor, data paths, single instance, autostart."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
