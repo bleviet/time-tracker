@@ -189,6 +189,50 @@ PR 10 replaces the Qt tray and main window with `crates/tt-app`: a tray icon, a 
 | Notices go to the tray icon's balloon on Windows (a toast on Windows 10 and 11), as Qt's `showMessage` did. On Linux they go to an `org.freedesktop.Notifications` service only when one already runs, else to stderr. macOS shows none yet. Preference notices (quirk 23) show once at start, titled `settings.title`. | Qt's `showMessage` on every platform. | Starting a notification service for one message can fail on screen: WSLg's Xfce notifyd did. |
 | A second start exits at once with status 0 and leaves the running app alone (`tt_os::InstanceGuard`). | No guard: two instances ran and both wrote the database. | One timer per database. |
 
+## Report, settings, task and accounting windows
+
+PR 12 adds the report window, the settings dialog, the task and accounting windows, and backup and restore to `crates/tt-app`. Their logic stays in `tt_core` and `tt_store`; the windows only call it. No fixture changes except the i18n tables. These are the visible differences.
+
+The report window:
+
+| Rule | Python | Why |
+|---|---|---|
+| Holidays and the daily target come from `german_state`, `respect_holidays`, and `respect_weekends` in the preferences. The window names the state under its calendar (`report.holidays_of`). | `BY`, whatever the settings said. | Quirk 7. Under `NW`, 6 January 2027 has a target of `work_hours_per_day`; under `BY` it is Heilige Drei Könige (`reports::tests`). |
+| The window writes all three reports: the matrix CSV, the detailed CSV, and the Excel workbook, in English or German. Generate opens the system's save dialog (`rfd`) in `reports_directory`, which then remembers the folder of the last report. The default file name is `report_MM_YYYY` with the kind's extension, `report_detailed_MM_YYYY.csv` for the detailed list. | The matrix CSV and Excel, in the app's language, and a separate file field. | The CLI already writes all three. `reports_directory` was saved and read by nothing. |
+| Both CSV files from the window start with a UTF-8 BOM and end lines with `\n`. The CLI and the fixtures write no BOM, as before. | A BOM through `utf-8-sig`, with `\r\n` on Windows through text mode. | Excel reads a CSV without a BOM as ANSI and garbles umlauts. |
+| A click on a working day marks it as vacation, then sickness, then other time off, then nothing. Each kind's days go to the report as `time_off_configs` with `work_hours_per_day`, named by the first active task of that kind, else by the status text. Weekends and holidays take no click. Excluded tasks are picked from the active tasks and the archived ones with time in the month. | The window sent no time off and no excluded tasks. | The report configuration had both and no way to set them. Quirks 3 and 20 hold. |
+| `report_settings.yaml` remembers the kind, the language, the excluded task names, and the marked days per month under `history` (`YYYY-MM` to vacation, sickness, and time-off dates). A file the Python app wrote, `history: {}`, or one that does not parse, gives the defaults: the current month, Excel, the app's language. | Saved `history: {}` and read nothing back. | What the user picked stays for next month. |
+| After the report is written, the window closes and a question offers Open Folder or OK, as before. | | |
+
+The settings dialog:
+
+| Rule | Python | Why |
+|---|---|---|
+| One dialog over `user_prefs.json`, in three tabs: General, Working Time, Backup. It shows every field the app reads: also `unlock_default`, `work_hours_per_day`, `max_daily_hours`, `enable_german_compliance`, `check_breaks`, `check_rest_periods`, and `reports_directory`. The compliance switch reads `settings.compliance_limit` with the typed maximum. `default_report_template` stays hidden: nothing reads it. | No field for these seven; `work_hours_per_day` came from `settings.yaml`. | One preferences file (quirk 8) and the ArbZG checks of quirk 11 need their switches. |
+| Hours accept a decimal point or comma, above 0 and up to 24, else the dialog says which field is wrong (`settings.invalid_work_hours`, `settings.invalid_max_hours`) and keeps itself open. | No such fields. | |
+| Theme, font size, and language apply to every window while the dialog is open. Cancel puts them back. | Applied on Save; some labels changed only after a restart. | |
+| "Start when I log in" shows whether the autostart entry exists and adds or removes it on Save (`tt_os::Autostart`: the value `TimeTracker` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` on Windows, a `.desktop` file on Linux, a LaunchAgent on macOS). The entry's place shows under the switch. | `start_with_windows` was saved and nothing read it. | The label does what it says. |
+| "Minimize to tray instead of closing" decides what closing the timer window does: hide it, or quit. Escape always hides it. | Saved and read by nothing; closing always hid the window. | As above. |
+| A backup frequency outside 1, 3, 7, 14, and 30 days stays in the list as "Every n days" (`backup.every_n_days`). | Fell back to the first entry and saved 1 day. | Opening and saving the dialog changes nothing. |
+
+The task and accounting windows:
+
+| Rule | Python | Why |
+|---|---|---|
+| The task window is a table with an edit pane: name, kind (`task_kind.*`), and accounting profile. A task linked to a deleted profile keeps it in the list as `task_edit.deleted_profile`. Archive asks first; Restore does not. | A table edited in place, with no kind. | Quirk 19: the kind decides how time counts, so the user sets it. |
+| A task name is trimmed, must not be empty (`task_mgmt.name_required`), and must not match another task's name, archived ones included, under Unicode case folding. Renaming the tracked task renames it in the timer window. | Compared ASCII lowercase with the tasks in the table only, so an archived task's name could repeat while the archived ones were hidden. | Quirk 22, and a typed name must find one task. |
+| The accounting window lists the profiles that are not deleted and edits the name and one field per attribute column. An empty value removes the attribute; attributes outside the columns stay. Delete asks first and deactivates the profile (soft delete), as before. The attribute columns are added and removed in the same window; removing one asks first (`acc_mgmt.confirm_remove_column`). | The same, with columns in a context menu. | |
+
+Backup and restore:
+
+| Rule | Python | Why |
+|---|---|---|
+| Restore asks first, then stops the timer, restores, applies and saves the preferences in the file, and runs the timer's startup again. The message counts profiles, tasks, and entries (`backup.count_*`) and names the copy of the database taken before the restore (`backup.safety_copy`). | Restored while the timer ran on, and kept the old preferences in memory. | The running entry belongs to the data being replaced (backup format v2). |
+| Backup Now writes to the folder typed in the dialog, else `backup_directory`, else `backups` in the data folder, and sets `last_backup_date`. A check every 30 minutes, and once at start, runs the scheduled backup and reports it in a tray message (`backup.auto_done_*`, `backup.auto_failed_*`). | The same check, with hard-coded English messages. | German users get German text. |
+| The button and question texts `settings.backup_delete`, `settings.backup_refresh`, and `settings.restore_confirm_msg` lose their emoji. | 🗑️, 🔄, and ⚠️ in front. | The software renderer has no color emoji font and drew a box or nothing. |
+
+All new window texts are i18n keys in `expected-rust/i18n/en.json` and `expected-rust/i18n/de.json`: `report.kind_*`, `report.previous_month`, `report.next_month`, `report.time_off_*`, `report.excluded_*`, `report.holidays_of`, `report.filter_*`, `month.long.*`, `settings.*` (the new fields), `task_kind.*`, `task_mgmt.header_kind`, `task_mgmt.new_task`, `task_mgmt.choose_hint`, `task_mgmt.name_required`, `task_edit.kind`, `task_edit.kind_hint`, `task_edit.deleted_profile`, `action.restore`, `acc_mgmt.columns`, `acc_mgmt.choose_hint`, `acc_mgmt.confirm_remove_column`, and `backup.*`. A test in `crates/tt-app/src/forms.rs` fails when a window uses a key that either table lacks.
+
 ## Decisions
 
 | # | Quirk | Decision | Lands in PR | Overlay files |
@@ -199,7 +243,7 @@ PR 10 replaces the Qt tray and main window with `crates/tt-app`: a tray icon, a 
 | 4 | Excel dashboard totals differ from the data sheet totals. | Fix. Both use the matrix totals from #2. PR 7: Total Hours, the doughnut, and the bars all add up to Total Work. | 7 | `expected-rust/reports/excel/2026-03.de.json`, `expected-rust/reports/excel/2026-03.en.json`, `expected-rust/reports/excel/2026-04.de.json`, `expected-rust/reports/excel/2026-04.en.json`, `expected-rust/reports/excel/2026-10.de.json`, `expected-rust/reports/excel/2026-10.en.json` |
 | 5 | Excel parses only `MM.YYYY` and falls back to the current month. | Fix. The period is a typed `YearMonth`. Bad input is an error. PR 7: `YYYY-MM` or `MM.YYYY`. | 7 | none: `reports::period` tests |
 | 6 | German Excel shows English day names. | Fix. Day names come from the i18n tables. PR 7: month names too, from the new `month.short.*` keys. | 7 | `expected-rust/reports/excel/2026-03.de.json`, `expected-rust/reports/excel/2026-04.de.json`, `expected-rust/reports/excel/2026-10.de.json`, `expected-rust/i18n/en.json`, `expected-rust/i18n/de.json` |
-| 7 | The report window always uses `BY`. | Fix. Reports use the configured state. | 12 | none yet |
+| 7 | The report window always uses `BY`. | Fix. Reports use the configured state. PR 12: the report window builds its `WorkRules` from the preferences, so `german_state` sets the holidays (see Report, settings, task and accounting windows). | 12 | none: no fixture runs the window; `reports::tests` in `tt-app` compare `BY` and `NW` on 6 January 2027 |
 | 8 | Preferences are split between `user_prefs.json` and `settings.yaml`. | Fix. One preferences file: `user_prefs.json`, read in place. The first load of a file the Python app wrote merges the YAML from the user config folder: a key the JSON file holds wins, the YAML fills the rest, and the result is saved with `"version": 2`, so later loads skip the YAML. The files also carry the new `unlock_default` (quirk 13). PR 6: the day status cycle takes `work_hours_per_day` from this file, so a new vacation entry lasts 7.5 h in the seed, not the YAML's 8 h. | 4, 6 | `expected-rust/settings/settings_yaml.json`, `expected-rust/settings/user_prefs_written_defaults.json`, `expected-rust/history/day_status.json` |
 | 9 | `settings.yaml` is read from the working directory first. | Fix. Only the user config folder. `TIMETRACKER_*` environment variables and a `.env` file in the working directory are not read either. The fixture's `db_url`, `config_dir`, and `data_dir` keys leave this file, because `tt-os` (PR 9) owns paths and tests them; `env_database_url` leaves with them. | 4 | `expected-rust/settings/settings_yaml.json` |
 | 10 | An entry that crosses midnight counts in full on both days in history. Reports use the start day. | Fix. Split entries at midnight everywhere, because ArbZG counts per calendar day. PR 6: `tt_core::days` (see Counting time per day); 2026-03-05 and 2026-03-06 in the history window. PR 7: the reports count through it; the detailed CSV has a row per day part. PR 5: the timer shows the task's time on the local day (see Timer). | 5, 6, 7 | `expected-rust/regulations/daily_2026-03.json`, `expected-rust/reports/matrix/2026-03.de.csv`, `expected-rust/reports/matrix/2026-03.en.csv`, `expected-rust/reports/detailed/2026-03.csv`, `expected-rust/reports/excel/2026-03.de.json`, `expected-rust/reports/excel/2026-03.en.json`, `expected-rust/timer/midnight_crossing.json` |

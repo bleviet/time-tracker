@@ -17,15 +17,18 @@ The desktop app: tray icon, floating timer window, interruption dialog. Slint 1.
 | `src/tray/` | `Tray`: `tray-icon` on Windows and macOS (`menu_tray.rs`), `ksni` on Linux (`sni.rs`), and notifications. |
 | `src/ui.rs` | Window placement, dragging, raising; the winit hook that keeps tool windows out of the taskbar. |
 | `src/platform.rs` | The work area and the process start time (for `--measure`). |
+| `src/forms.rs` | `Forms`: the report, settings, task and accounting windows and the shared question; `apply_lang!`, the native file dialogs (`rfd`). |
+| `src/reports.rs`, `src/settings.rs`, `src/tasks.rs`, `src/accounting.rs`, `src/backup.rs` | One window or feature each: a pure view model tested in `src/<name>/tests.rs`, then the `App` methods that fill the window and handle its `Msg`. |
 | `src/dev.rs` | Scripted live tests, only with `--features dev-hooks`. |
-| `ui/app.slint` | Exports every window. `style.slint` has the shared `Style` global, `AppKeys` (Ctrl+Shift+T) and `IconButton`. |
+| `ui/app.slint` | Exports every window. `style.slint` has the shared `Style` global, `AppKeys` (Ctrl+Shift+T) and `IconButton`. `widgets.slint` has the `Tr` global, `SectionTitle` and `Hint`. |
 
 ## Adding a window (PRs 11 and 12)
 
 1. Write `ui/<window>.slint` with an `export component <Name> inherits Window`. Wrap its content in `AppKeys { show-timer => { root.show-timer(); } ... }` so Ctrl+Shift+T works from it, and set `default-font-size: Style.font-size; background: Palette.background;`. Add one `export { <Name> } from "<window>.slint";` line to `ui/app.slint`.
 2. Write `src/<window>.rs` (or `src/<window>/`) with the window's view model as pure functions over store data, tested without a window, and a small part that fills and wires the Slint component.
 3. Turn its command on in `Command::available` and handle it in `App::run_command` in `src/shell.rs`: create the component once, `apply_look!(window, self.look)`, place it with `ui::place(..., Place::Center)`, show it. Callbacks that change data `post` a `Msg`; after a change call `reload_day` so the tray, the timer window and the menus see it.
-4. Store errors go to `App::show_error`; questions use the `MessageDialog` the shell already has.
+4. Store errors go to `App::show_error`; questions use the `MessageDialog` the shell already has, or `Forms::confirm` with a `Question` whose `on_yes` is the `Msg` to run.
+5. Texts: `Tr.t("key")` in Slint follows a language change at once after `apply_lang!(window, lang)`. Add new keys to `tests/golden/expected-rust/i18n/{en,de}.json`; `forms::tests` checks the keys of the PR 12 windows.
 
 The tray menu and the context menu pick the command up with no other change: both come from `commands::tray_menu`.
 
