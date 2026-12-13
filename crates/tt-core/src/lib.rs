@@ -2,6 +2,7 @@
 
 pub mod calendar;
 pub mod days;
+pub mod history;
 pub mod i18n;
 pub mod model;
 pub mod regulations;

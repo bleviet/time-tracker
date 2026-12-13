@@ -1,0 +1,413 @@
+use std::collections::HashMap;
+
+use chrono::{Datelike, NaiveDate, NaiveTime, TimeDelta, Weekday};
+
+use super::view::{DayStatus, HistoryContext, day_status};
+use crate::calendar::is_weekend;
+use crate::days::{day_bounds, segments};
+use crate::i18n::{Lang, tr, tr_args};
+use crate::model::{
+    ChangeSet, EntryDraft, NewTask, Task, TaskChoice, TaskId, TaskKind, TimeEntry, local_to_utc,
+    names_match,
+};
+
+/// What a history command decided.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outcome {
+    /// Nothing changes. Show the reason.
+    Refused(Refusal),
+    /// Ask the user. On yes, run the command again with the question in `confirmed`. On no,
+    /// nothing changes.
+    Ask(Question),
+    /// Apply these changes.
+    Apply(Plan),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Plan {
+    pub changes: ChangeSet,
+    /// What puts the day back as it was, for Ctrl+Z.
+    pub undo: Option<UndoRecord>,
+}
+
+/// The day's entries before a change, to put back on undo.
+#[derive(Clone, Debug, PartialEq)]
+pub struct UndoRecord {
+    pub date: NaiveDate,
+    pub before: Vec<TimeEntry>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Question {
+    CreateTask {
+        name: String,
+    },
+    /// The name belongs to an archived task (quirk 21).
+    RestoreTask {
+        task: TaskId,
+        name: String,
+    },
+    /// Work entries on the day would give way to vacation or sickness.
+    ReplaceWork {
+        date: NaiveDate,
+        status: DayStatus,
+    },
+    /// The day's vacation or sickness entries would be deleted.
+    ClearStatus {
+        date: NaiveDate,
+        status: DayStatus,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Manual work entries are not allowed on holidays and Sundays. `holiday` is the
+    /// holiday's name, `None` on a Sunday.
+    WorkOnDayOff {
+        holiday: Option<String>,
+    },
+    EndNotAfterStart,
+    InFuture,
+    EmptyTaskName,
+    Overlap,
+    /// Vacation and sickness cannot be set on holidays and weekends. `holiday` is the
+    /// holiday's name, `None` on a weekend.
+    StatusOnDayOff {
+        holiday: Option<String>,
+    },
+}
+
+/// How a prompt looks: the kind of message box.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PromptKind {
+    Question,
+    Information,
+    Warning,
+    Critical,
+}
+
+impl PromptKind {
+    pub fn code(self) -> &'static str {
+        match self {
+            PromptKind::Question => "question",
+            PromptKind::Information => "information",
+            PromptKind::Warning => "warning",
+            PromptKind::Critical => "critical",
+        }
+    }
+}
+
+/// A message box as the user sees it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Prompt {
+    pub kind: PromptKind,
+    pub title: String,
+    pub text: String,
+}
+
+impl Question {
+    pub fn prompt(&self, lang: Lang) -> Prompt {
+        let (title, text) = match self {
+            Question::CreateTask { name } => (
+                tr(lang, "manual_entry.create_task_title"),
+                tr_args(lang, "manual_entry.create_task_msg", &[("name", name)]),
+            ),
+            Question::RestoreTask { name, .. } => (
+                tr(lang, "task.restore_title"),
+                tr_args(lang, "task.restore_message", &[("name", name)]),
+            ),
+            Question::ReplaceWork { date, status } => (
+                tr(lang, "history.confirm_overwrite_title"),
+                tr_args(
+                    lang,
+                    "history.confirm_overwrite_msg",
+                    &[
+                        ("date", &date_text(*date, lang)),
+                        ("status", &status.name(lang)),
+                    ],
+                ),
+            ),
+            Question::ClearStatus { date, status } => (
+                tr(lang, "history.confirm_clear_title"),
+                tr_args(
+                    lang,
+                    "history.confirm_clear_msg",
+                    &[
+                        ("date", &date_text(*date, lang)),
+                        ("status", &status.name(lang)),
+                    ],
+                ),
+            ),
+        };
+        Prompt {
+            kind: PromptKind::Question,
+            title: title.to_owned(),
+            text,
+        }
+    }
+}
+
+impl Refusal {
+    pub fn prompt(&self, lang: Lang) -> Prompt {
+        let warning = |title: &str, text: String| Prompt {
+            kind: PromptKind::Warning,
+            title: tr(lang, title).to_owned(),
+            text,
+        };
+        let invalid_time =
+            |key: &str| warning("manual_entry.invalid_time_title", tr(lang, key).to_owned());
+        match self {
+            Refusal::WorkOnDayOff { holiday } => warning(
+                "manual_entry.day_off_title",
+                match holiday {
+                    Some(name) => tr_args(lang, "manual_entry.holiday_msg", &[("name", name)]),
+                    None => tr(lang, "manual_entry.sunday_msg").to_owned(),
+                },
+            ),
+            Refusal::EndNotAfterStart => invalid_time("manual_entry.invalid_time_msg_order"),
+            Refusal::InFuture => invalid_time("manual_entry.invalid_time_msg_future"),
+            Refusal::EmptyTaskName => warning(
+                "manual_entry.invalid_task_title",
+                tr(lang, "manual_entry.invalid_task_msg").to_owned(),
+            ),
+            Refusal::Overlap => Prompt {
+                kind: PromptKind::Critical,
+                title: tr(lang, "error").to_owned(),
+                text: tr(lang, "manual_entry.overlap_msg").to_owned(),
+            },
+            Refusal::StatusOnDayOff { holiday } => Prompt {
+                kind: PromptKind::Information,
+                title: tr(lang, "history.cannot_change_status_title").to_owned(),
+                text: match holiday {
+                    Some(name) => tr_args(lang, "history.status_holiday_msg", &[("name", name)]),
+                    None => tr(lang, "history.status_weekend_msg").to_owned(),
+                },
+            },
+        }
+    }
+}
+
+/// A date in a question: ISO in English, as the Python app wrote it, and `DD.MM.YYYY` in German.
+fn date_text(date: NaiveDate, lang: Lang) -> String {
+    match lang {
+        Lang::En => date.format("%Y-%m-%d").to_string(),
+        Lang::De => date.format("%d.%m.%Y").to_string(),
+    }
+}
+
+/// What the manual entry dialog holds when the user presses OK.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ManualEntry {
+    pub date: NaiveDate,
+    pub task_name: String,
+    pub start: NaiveTime,
+    pub end: NaiveTime,
+    pub notes: String,
+}
+
+impl ManualEntry {
+    /// Checks the entry and plans the new rows. `entries` must hold every entry that touches
+    /// the entry's date, and `tasks` every task, archived ones included.
+    pub fn decide(
+        &self,
+        ctx: &HistoryContext,
+        tasks: &[Task],
+        entries: &[TimeEntry],
+        confirmed: &[Question],
+    ) -> Outcome {
+        let calendar = &ctx.rules.calendar;
+        if calendar.is_holiday(self.date) || self.date.weekday() == Weekday::Sun {
+            return Outcome::Refused(Refusal::WorkOnDayOff {
+                holiday: calendar.holiday_name(self.date, ctx.lang),
+            });
+        }
+        if self.start >= self.end {
+            return Outcome::Refused(Refusal::EndNotAfterStart);
+        }
+        let start = local_to_utc(self.date.and_time(self.start), ctx.zone);
+        let end = local_to_utc(self.date.and_time(self.end), ctx.zone);
+        if end > ctx.now {
+            return Outcome::Refused(Refusal::InFuture);
+        }
+        let name = self.task_name.trim();
+        if name.is_empty() {
+            return Outcome::Refused(Refusal::EmptyTaskName);
+        }
+        // A running entry lasts until further notice.
+        if entries
+            .iter()
+            .any(|e| e.start < end && e.end.is_none_or(|e_end| e_end > start))
+        {
+            return Outcome::Refused(Refusal::Overlap);
+        }
+        let task = match find_task(tasks, |t| names_match(&t.name, name)) {
+            Found::Active(id) => TaskChoice::Existing(id),
+            Found::Archived(task) => {
+                let question = Question::RestoreTask {
+                    task: task.id,
+                    name: task.name.clone(),
+                };
+                if !confirmed.contains(&question) {
+                    return Outcome::Ask(question);
+                }
+                TaskChoice::Restore(task.id)
+            }
+            Found::None => {
+                let question = Question::CreateTask {
+                    name: name.to_owned(),
+                };
+                if !confirmed.contains(&question) {
+                    return Outcome::Ask(question);
+                }
+                TaskChoice::Create(NewTask::new(name, ctx.now))
+            }
+        };
+        Outcome::Apply(Plan {
+            changes: ChangeSet {
+                create_entries: vec![EntryDraft {
+                    task,
+                    start,
+                    end,
+                    // A time skipped by the spring DST switch can put the end first.
+                    duration_seconds: (end - start).num_seconds().max(0),
+                    notes: Some(self.notes.clone()),
+                    created_at: ctx.now,
+                }],
+                ..ChangeSet::default()
+            },
+            undo: None,
+        })
+    }
+}
+
+enum Found<'t> {
+    Active(TaskId),
+    Archived(&'t Task),
+    None,
+}
+
+/// The first active task that matches, else the first archived one, by id.
+fn find_task<'t>(tasks: &'t [Task], matches: impl Fn(&Task) -> bool) -> Found<'t> {
+    let mut candidates: Vec<&Task> = tasks.iter().filter(|t| matches(t)).collect();
+    candidates.sort_by_key(|t| (t.is_archived(), t.id));
+    match candidates.first() {
+        Some(task) if !task.is_archived() => Found::Active(task.id),
+        Some(task) => Found::Archived(task),
+        None => Found::None,
+    }
+}
+
+/// The closed entries that lie wholly on `date`. Day status changes and undo replace these.
+/// An entry across midnight, or one still running, stays: part of it belongs elsewhere.
+fn entries_within(date: NaiveDate, ctx: &HistoryContext, entries: &[TimeEntry]) -> Vec<TimeEntry> {
+    let (day_start, day_end) = day_bounds(date, ctx.zone);
+    entries
+        .iter()
+        .filter(|e| e.start >= day_start && e.end.is_some_and(|end| end <= day_end))
+        .cloned()
+        .collect()
+}
+
+/// The right-click on a calendar day: work, then vacation, then sickness, then work again.
+/// `entries` must hold every entry that touches `date`, and `tasks` every task.
+pub fn cycle_day_status(
+    date: NaiveDate,
+    ctx: &HistoryContext,
+    tasks: &[Task],
+    entries: &[TimeEntry],
+    confirmed: &[Question],
+) -> Outcome {
+    let calendar = &ctx.rules.calendar;
+    if calendar.is_holiday(date) || is_weekend(date) {
+        return Outcome::Refused(Refusal::StatusOnDayOff {
+            holiday: calendar.holiday_name(date, ctx.lang),
+        });
+    }
+    let current = day_status(date, &segments(entries, tasks, ctx.zone, ctx.now), calendar);
+    let next = match current {
+        DayStatus::Work | DayStatus::Holiday => DayStatus::Vacation,
+        DayStatus::Vacation => DayStatus::Sickness,
+        DayStatus::Sickness | DayStatus::TimeOff => DayStatus::Work,
+    };
+    let within = entries_within(date, ctx, entries);
+    let kinds: HashMap<TaskId, TaskKind> = tasks.iter().map(|t| (t.id, t.kind)).collect();
+    let is_work = |e: &TimeEntry| {
+        !matches!(
+            kinds.get(&e.task_id),
+            Some(TaskKind::Vacation | TaskKind::Sickness)
+        )
+    };
+    let question = match next {
+        DayStatus::Work if !within.is_empty() => Some(Question::ClearStatus {
+            date,
+            status: current,
+        }),
+        DayStatus::Vacation | DayStatus::Sickness if within.iter().any(is_work) => {
+            Some(Question::ReplaceWork { date, status: next })
+        }
+        _ => None,
+    };
+    if let Some(question) = question.filter(|q| !confirmed.contains(q)) {
+        return Outcome::Ask(question);
+    }
+    let kind = match next {
+        DayStatus::Vacation => Some(TaskKind::Vacation),
+        DayStatus::Sickness => Some(TaskKind::Sickness),
+        _ => None,
+    };
+    let create_entries = kind
+        .map(|kind| {
+            let task = match find_task(tasks, |t| t.kind == kind) {
+                Found::Active(id) => TaskChoice::Existing(id),
+                Found::Archived(task) => TaskChoice::Restore(task.id),
+                Found::None => TaskChoice::Create(NewTask {
+                    kind,
+                    ..NewTask::new(next.name(ctx.lang), ctx.now)
+                }),
+            };
+            let start = local_to_utc(
+                date.and_time(NaiveTime::from_hms_opt(9, 0, 0).expect("09:00")),
+                ctx.zone,
+            );
+            let seconds = ctx.rules.target_seconds;
+            EntryDraft {
+                task,
+                start,
+                end: start + TimeDelta::seconds(seconds),
+                duration_seconds: seconds,
+                notes: Some(tr_args(
+                    ctx.lang,
+                    "history.auto_note",
+                    &[("status", &next.name(ctx.lang))],
+                )),
+                created_at: ctx.now,
+            }
+        })
+        .into_iter()
+        .collect();
+    Outcome::Apply(Plan {
+        changes: ChangeSet {
+            delete_entries: within.iter().map(|e| e.id).collect(),
+            restore_entries: Vec::new(),
+            create_entries,
+        },
+        undo: Some(UndoRecord {
+            date,
+            before: within,
+        }),
+    })
+}
+
+/// Puts the day of `record` back as it was: deletes what lies wholly on the day now and
+/// restores the old entries with their ids. Applying it twice gives the same rows.
+/// `entries` must hold every entry that touches the day.
+pub fn undo(record: &UndoRecord, ctx: &HistoryContext, entries: &[TimeEntry]) -> ChangeSet {
+    ChangeSet {
+        delete_entries: entries_within(record.date, ctx, entries)
+            .iter()
+            .map(|e| e.id)
+            .collect(),
+        restore_entries: record.before.clone(),
+        create_entries: Vec::new(),
+    }
+}
