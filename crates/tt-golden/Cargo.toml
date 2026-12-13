@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["std"] }
 roxmltree = "0.21"
 rusqlite.workspace = true
 serde.workspace = true

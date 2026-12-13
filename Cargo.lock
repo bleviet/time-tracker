@@ -502,6 +502,7 @@ dependencies = [
 name = "tt-golden"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "roxmltree",
  "rusqlite",
  "rust_xlsxwriter",

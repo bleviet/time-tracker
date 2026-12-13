@@ -1,5 +1,6 @@
 # Golden fixture categories that must pass. The PR that ports a category adds its name here.
 # Categories not listed show as "pending" and do not fail the run.
 categories = [
+    "calendar",
     "i18n",
 ]
