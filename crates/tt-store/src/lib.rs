@@ -18,7 +18,7 @@ use std::fmt;
 use std::path::Path;
 use std::time::Duration;
 
-use rusqlite::Connection;
+use rusqlite::{Connection, OpenFlags};
 
 pub use accountings::Accountings;
 pub use entries::Entries;
@@ -153,6 +153,17 @@ impl Store {
         tx.commit()?;
         Ok(value)
     }
+}
+
+/// Copies the database at `from` into the new file `to` with `VACUUM INTO`. `from` is opened
+/// read-only, so its file stays byte for byte as it was, and the copy holds one committed
+/// state even while another program writes to it.
+pub fn copy_database(from: &Path, to: &Path) -> Result<()> {
+    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let source = Connection::open_with_flags(from, flags)?;
+    source.busy_timeout(Duration::from_secs(5))?;
+    source.execute("VACUUM INTO ?1", [to.to_string_lossy()])?;
+    Ok(())
 }
 
 /// `Err(NotFound)` unless the statement changed exactly one row.
