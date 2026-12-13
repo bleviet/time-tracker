@@ -124,13 +124,13 @@ Parallel waves after PR 2: {3, 4, 9}, then {5, 6, 7, 8}, then {11, 12, 13}. Each
 
 ### PR 2: Workspace scaffold, CI, golden harness, i18n
 
-- [ ] Depends on: PR 1.
-- [ ] Files: `Cargo.toml`, `crates/*/Cargo.toml`, `crates/*/src/lib.rs` or `main.rs`, `crates/tt-core/src/i18n.rs`, `crates/tt-golden/**`, `.github/workflows/rust.yml`, `rust-toolchain.toml`.
-- [ ] Change: empty crates with the layout above. `tt-golden` walks `expected/`, applies the overlay, and runs one test per fixture category. A category is listed in `crates/tt-golden/required.toml` once its PR lands; unlisted categories report "pending" without failing. i18n loads `tests/golden/expected/i18n/{en,de}.json` at build time (`include_str!`) as the Rust translation tables, with `{name}` placeholders.
-- [ ] Result: `cargo test` green on three OSes. i18n category required and passing.
-- [ ] Unit: i18n round-trip of all 258 keys in both languages; missing key returns the key, as Python's `tr()` does.
-- [ ] Live: CI run on `windows-latest`, `ubuntu-latest`, `macos-latest` shows the harness summary line with `i18n: pass` and other categories `pending`.
-- [ ] Perf: `cargo test -p tt-golden` wall time recorded as baseline (budget < 30 s).
+- [x] Depends on: PR 1. Stacked on `725e868`.
+- [x] Files: `Cargo.toml`, `crates/*/Cargo.toml`, `crates/*/src/lib.rs` or `main.rs`, `crates/tt-core/src/i18n.rs`, `crates/tt-golden/**`, `.github/workflows/rust.yml`, `rust-toolchain.toml`. Plus `crates/tt-app/build.rs` (manifest), `.gitattributes` (no line-ending conversion of fixtures), and `/target/` in `.gitignore`.
+- [x] Change: empty crates with the layout above. `tt-golden` walks `expected/`, applies the overlay, and runs one test per fixture category. A category is listed in `crates/tt-golden/required.toml` once its PR lands; unlisted categories report "pending" without failing. i18n loads `tests/golden/expected/i18n/{en,de}.json` at build time (`include_str!`) as the Rust translation tables, with `{name}` placeholders. Also in `tt-golden`: `sqlite` (rows and column sets) and `xlsx::xlsx_to_data`, the Rust port of the reference parser for PR 7. To add a category, write a module with `check`, add it to `CATEGORIES` in `src/lib.rs`, and list it in `required.toml`.
+- [ ] Result: `cargo test` green on three OSes. i18n category required and passing. PENDING-HUMAN: macOS needs a CI run (a push) or a Mac. Linux (WSL) and the Windows host are green; `cargo check --workspace --all-targets --target aarch64-apple-darwin` is green with `LIBSQLITE3_SYS_USE_PKG_CONFIG=1`, which skips compiling the bundled SQLite C source.
+- [x] Unit: i18n round-trip of all 258 keys in both languages; missing key returns the key, as Python's `tr()` does. Golden `i18n` category plus `tt-core` `i18n::tests` (6 tests). Breaking `tr` fails both files with 258 differences each.
+- [ ] Live: CI run on `windows-latest`, `ubuntu-latest`, `macos-latest` shows the harness summary line with `i18n: pass` and other categories `pending`. PENDING-HUMAN: no push allowed, so `.github/workflows/rust.yml` is written but has not run. `cargo test --workspace` prints the line on Linux and on the Windows host.
+- [x] Perf: `cargo test -p tt-golden` wall time recorded as baseline (budget < 30 s). Warm: 0.10 s, 5 runs, range 0.10 to 0.10 s; the `golden` binary alone takes under 0.01 s. Cold build plus run: 8.85 s, 1 run, mostly compiling the bundled SQLite.
 
 ### PR 3: Calendar and German holidays
 
