@@ -11,3 +11,4 @@ publish.workspace = true
 chrono = { version = "0.4.46", default-features = false, features = ["std"] }
 tt-core.workspace = true
 tt-os = { path = "../tt-os" }
+tt-store.workspace = true
