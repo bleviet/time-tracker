@@ -10,11 +10,12 @@ use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
 use tt_app::commands::Command;
+use tt_app::first_run::{Imported, KindQuestion};
 use tt_app::shell::{self, App, Clock, Msg, Setup};
 use tt_app::view::TrayIcon;
 use tt_app::{accounting, backup, reports, tasks};
 use tt_core::i18n::Lang;
-use tt_core::model::{FontScale, Preferences, Theme};
+use tt_core::model::{FontScale, Preferences, TaskId, TaskKind, Theme};
 use tt_core::timer::{Away, TimerRules};
 use tt_store::Store;
 
@@ -211,6 +212,13 @@ fn plan(
         };
         add(Box::new(|| {
             shell::dispatch(Msg::MessageClosed);
+            shell::with_app(|app| app.welcome(first_run()));
+        }));
+        add(shoot("message-first-run"));
+        add(Box::new(|| shell::dispatch(Msg::MessageClosed)));
+        add(shoot("confirm-kind"));
+        add(Box::new(|| {
+            shell::dispatch(Msg::Confirm(false));
             shell::dispatch(Msg::Command(Command::Reports));
             // Vacation on two days, sickness on one, and the first task excluded.
             for (day, clicks) in [(12, 1), (13, 1), (19, 2)] {
@@ -274,6 +282,20 @@ fn plan(
     steps
 }
 
+/// What a first start on the seed reports, with the Python app tracking a task.
+fn first_run() -> Imported {
+    Imported {
+        folder: PathBuf::from(r"C:\Users\me\AppData\Roaming\TimeTracker\rust"),
+        kinds_to_confirm: vec![KindQuestion {
+            task: TaskId(10),
+            name: "Bildungsurlaub".into(),
+            suggested: TaskKind::Vacation,
+        }],
+        python_running_since: "2026-10-29T07:30:00Z".parse().ok(),
+        notices: Vec::new(),
+    }
+}
+
 /// The app on a fresh copy of `seed`, with Berlin time and these preferences, at a moment
 /// the seed has hours for.
 fn start(seed: &Path, lang: Lang, theme: Theme, scale: f64) -> Result<(), Error> {
@@ -281,6 +303,13 @@ fn start(seed: &Path, lang: Lang, theme: Theme, scale: f64) -> Result<(), Error>
     std::fs::create_dir_all(&dir)?;
     let db = dir.join(format!("{}-{theme:?}.db", lang.code()));
     std::fs::copy(seed, &db)?;
+    // A backup of the Python app, which the backup tab lists read-only.
+    let python_backups = data_dir(lang, theme).join("backups");
+    std::fs::create_dir_all(&python_backups)?;
+    std::fs::write(
+        python_backups.join("timetracker_backup_2026-06-30_180000.json"),
+        "{}",
+    )?;
     let mut store = Store::open(&db)?;
     let prefs = Preferences {
         theme,
@@ -305,8 +334,8 @@ fn start(seed: &Path, lang: Lang, theme: Theme, scale: f64) -> Result<(), Error>
         tray: tt_app::tray::Tray::none(),
         first_run: None,
         paths: tt_os::DataPaths {
-            data_dir: dir.join(format!("{}-{theme:?}", lang.code())),
-            config_dir: dir.join(format!("{}-{theme:?}", lang.code())),
+            data_dir: data_dir(lang, theme),
+            config_dir: data_dir(lang, theme),
         },
     })?;
     shell::install(app);
@@ -319,6 +348,10 @@ fn settings_tab(tab: i32) {
             settings.window.set_tab(tab);
         }
     });
+}
+
+fn data_dir(lang: Lang, theme: Theme) -> PathBuf {
+    scratch_dir().join(format!("{}-{theme:?}", lang.code()))
 }
 
 fn scratch_dir() -> PathBuf {
