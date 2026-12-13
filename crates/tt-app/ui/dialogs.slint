@@ -1,0 +1,120 @@
+import { Button, Palette } from "std-widgets.slint";
+import { Style, AppKeys } from "style.slint";
+
+// "Welcome Back": what the time the screen was locked counts as. Closing it counts as a
+// break, as in the Python app.
+export component InterruptionDialog inherits Window {
+    in property <string> heading;
+    in property <string> message;
+    in property <string> question;
+    in property <string> break-label;
+    in property <string> work-label;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: content.preferred-height;
+    callback answer(bool);
+    callback show-timer();
+
+    title: heading;
+    icon: @image-url("../assets/icon-64.png");
+    always-on-top: true;
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: 30rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        content := VerticalLayout {
+            padding: 1.5rem;
+            spacing: 0.6rem;
+
+            Text {
+                text: root.message;
+                font-size: 1.15rem;
+                font-weight: 700;
+                wrap: word-wrap;
+                color: Palette.foreground;
+            }
+
+            Text {
+                text: root.question;
+                wrap: word-wrap;
+                color: Style.muted;
+            }
+
+            HorizontalLayout {
+                padding-top: 0.9rem;
+                spacing: 0.75rem;
+
+                Button {
+                    text: root.break-label;
+                    min-height: 4.2rem;
+                    horizontal-stretch: 1;
+                    clicked => { root.answer(false); }
+                }
+
+                Button {
+                    text: root.work-label;
+                    primary: true;
+                    min-height: 4.2rem;
+                    horizontal-stretch: 1;
+                    clicked => { root.answer(true); }
+                }
+            }
+        }
+    }
+}
+
+// A message with OK, or a question with No and Yes. Closing it answers No.
+export component MessageDialog inherits Window {
+    in property <string> heading;
+    in property <string> message;
+    in property <bool> question;
+    in property <string> ok-label;
+    in property <string> yes-label;
+    in property <string> no-label;
+    out property <length> natural-width: self.width;
+    out property <length> natural-height: content.preferred-height;
+    callback answer(bool);
+    callback show-timer();
+
+    title: heading;
+    icon: @image-url("../assets/icon-64.png");
+    always-on-top: true;
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: 28rem;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        content := VerticalLayout {
+            padding: 1.5rem;
+            spacing: 1.2rem;
+
+            Text {
+                text: root.message;
+                wrap: word-wrap;
+                color: Palette.foreground;
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 0.75rem;
+
+                if root.question: Button {
+                    text: root.no-label;
+                    min-width: 6rem;
+                    clicked => { root.answer(false); }
+                }
+
+                Button {
+                    text: root.question ? root.yes-label : root.ok-label;
+                    primary: true;
+                    min-width: 6rem;
+                    clicked => { root.answer(true); }
+                }
+            }
+        }
+    }
+}

@@ -7,5 +7,51 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# Clock offset and a command file for scripted live tests. Never in a shipped build.
+dev-hooks = []
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+iana-time-zone = "0.1"
+# Only the software renderer is compiled in, so no environment variable can pick a GPU renderer.
+slint = { version = "~1.18", default-features = false, features = [
+  "std",
+  "compat-1-2",
+  "backend-winit",
+  "renderer-software",
+  "software-renderer-path",
+  "accessibility",
+  "unstable-winit-030",
+] }
+sys-locale = "0.3"
+tt-core.workspace = true
+tt-os = { path = "../tt-os" }
+tt-store.workspace = true
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tray-icon = { version = "0.24", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3", default-features = false, features = ["blocking", "async-io"] }
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
 [build-dependencies]
 embed-manifest = "1.5"
+png = "0.18"
+slint-build = "~1.18"
+
+[dev-dependencies]
+png = "0.18"
+tempfile = "3"

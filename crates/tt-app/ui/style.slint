@@ -1,0 +1,68 @@
+import { Palette } from "std-widgets.slint";
+
+// Set on every window instance from Rust: the font scale from the preferences. The color
+// scheme goes to `Palette.color-scheme`, so the std widgets follow it too.
+export global Style {
+    in property <float> font-scale: 1.0;
+    out property <length> font-size: 14px * font-scale;
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+    out property <color> accent: dark ? #90caf9 : #1565c0;
+    out property <color> muted: dark ? #a8b0ba : #5a6573;
+    out property <color> start: dark ? #81c784 : #2e7d32;
+    out property <color> stop: dark ? #ffb74d : #e65100;
+    out property <color> paused: #f59e0b;
+}
+
+// One entry of a context menu, as the Rust command registry builds it.
+export struct MenuRow {
+    id: string,
+    label: string,
+    checked: bool,
+}
+
+// Wraps a window's content and handles the app's keyboard shortcuts while that window has
+// focus. Ctrl+Shift+T shows the timer window, as the Python app's application shortcut did.
+export component AppKeys inherits FocusScope {
+    callback show-timer();
+
+    capture-key-pressed(event) => {
+        if event.modifiers.control && event.modifiers.shift && (event.text == "T" || event.text == "t") {
+            root.show-timer();
+            return accept;
+        }
+        reject
+    }
+}
+
+// A round flat button that draws `glyph`, an SVG path in a 12 by 12 box.
+export component IconButton inherits Rectangle {
+    in property <string> glyph;
+    in property <bool> stroke;
+    in property <color> tint: Style.muted;
+    callback clicked();
+
+    width: 2.2rem;
+    height: self.width;
+    border-radius: self.width / 2;
+    background: touch.pressed ? (Style.dark ? #ffffff26 : #0000001f) : touch.has-hover ? (Style.dark ? #ffffff14 : #0000000f) : transparent;
+    accessible-role: button;
+    accessible-action-default => { root.clicked(); }
+
+    Path {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 1rem;
+        height: self.width;
+        viewbox-width: 12;
+        viewbox-height: 12;
+        commands: root.glyph;
+        fill: root.stroke ? transparent : root.tint;
+        stroke: root.stroke ? root.tint : transparent;
+        stroke-width: root.stroke ? 2px : 0px;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

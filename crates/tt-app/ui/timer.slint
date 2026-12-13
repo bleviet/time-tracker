@@ -1,0 +1,237 @@
+import { LineEdit, Palette } from "std-widgets.slint";
+import { Style, MenuRow, AppKeys, IconButton } from "style.slint";
+
+component SuggestionList inherits Rectangle {
+    in property <[string]> entries;
+    in property <int> highlighted;
+    in property <length> row-height;
+    callback pick(string);
+
+    height: entries.length * row-height;
+    background: Palette.alternate-background;
+
+    VerticalLayout {
+        for name[i] in root.entries: Rectangle {
+            height: root.row-height;
+            background: i == root.highlighted ? Palette.accent-background : touch.has-hover ? Palette.control-background : transparent;
+            accessible-role: list-item;
+            accessible-label: name;
+
+            Text {
+                x: 2.4rem;
+                width: parent.width - 3rem;
+                text: name;
+                overflow: elide;
+                vertical-alignment: center;
+                color: i == root.highlighted ? Palette.accent-foreground : Palette.foreground;
+            }
+
+            touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.pick(name); }
+            }
+        }
+    }
+}
+
+// The floating bar: task input with suggestions, start/stop, the task's time today and the
+// day's total. The suggestion list opens above the bar when the bar sits in the lower half
+// of the screen, below it otherwise; Rust moves the window so the bar stays where it is.
+export component TimerWindow inherits Window {
+    in property <string> heading;
+    in property <string> placeholder;
+    in property <string> start-label;
+    in property <string> stop-label;
+    in property <string> hide-label;
+    in property <string> today-caption;
+    in property <string> time: "00:00:00";
+    in property <string> today: "00:00";
+    in property <bool> tracking;
+    in property <bool> paused;
+    in property <[string]> suggestions;
+    in property <bool> suggestions-above: true;
+    in property <[MenuRow]> menu;
+    in-out property <int> highlighted: -1;
+    out property <length> row-height: 2.1rem;
+    out property <length> bar-height: 3.6rem;
+    out property <length> bar-width: 34rem;
+
+    callback submit(string);
+    callback toggle(string);
+    callback edited(string);
+    callback pick(string);
+    callback dismiss-suggestions();
+    callback hide-window();
+    callback drag-window();
+    callback command(string);
+    callback show-timer();
+
+    public function set-task(name: string) {
+        input.text = name;
+    }
+
+    // Focuses the task input with its text selected, so typing names another task.
+    public function focus-input() {
+        input.focus();
+        input.select-all();
+    }
+
+    title: heading;
+    icon: @image-url("../assets/icon-64.png");
+    no-frame: true;
+    always-on-top: true;
+    default-font-size: Style.font-size;
+    background: Palette.background;
+    width: bar-width;
+    height: bar-height + suggestions.length * row-height;
+
+    AppKeys {
+        show-timer => { root.show-timer(); }
+
+        ContextMenuArea {
+            Menu {
+                for entry in root.menu: MenuItem {
+                    title: entry.label;
+                    checkable: entry.checked;
+                    checked: entry.checked;
+                    activated => { root.command(entry.id); }
+                }
+            }
+
+            Rectangle {
+                border-width: 1px;
+                border-color: Palette.border;
+
+                TouchArea {
+                    pointer-event(event) => {
+                        if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                            root.drag-window();
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    if root.suggestions-above: list-above := SuggestionList {
+                        entries: root.suggestions;
+                        highlighted: root.highlighted;
+                        row-height: root.row-height;
+                        pick(name) => { root.pick(name); }
+                    }
+                    HorizontalLayout {
+                        height: root.bar-height;
+                        padding-left: 0.9rem;
+                        padding-right: 0.5rem;
+                        spacing: 0.6rem;
+                        alignment: stretch;
+
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 0.6rem;
+                                height: self.width;
+                                border-radius: self.width / 2;
+                                background: root.paused ? Style.paused : root.tracking ? Style.start : Palette.border;
+                            }
+                        }
+
+                        keys := FocusScope {
+                            horizontal-stretch: 1;
+                            min-width: 10rem;
+                            capture-key-pressed(event) => {
+                                if root.suggestions.length > 0 {
+                                    if event.text == Key.DownArrow {
+                                        root.highlighted = Math.min(root.highlighted + 1, root.suggestions.length - 1);
+                                        return accept;
+                                    }
+                                    if event.text == Key.UpArrow {
+                                        root.highlighted = Math.max(root.highlighted - 1, -1);
+                                        return accept;
+                                    }
+                                    if event.text == Key.Return && root.highlighted >= 0 {
+                                        root.pick(root.suggestions[root.highlighted]);
+                                        return accept;
+                                    }
+                                    if event.text == Key.Escape {
+                                        root.dismiss-suggestions();
+                                        return accept;
+                                    }
+                                }
+                                if event.text == Key.Escape {
+                                    root.hide-window();
+                                    return accept;
+                                }
+                                reject
+                            }
+
+                            input := LineEdit {
+                                width: parent.width;
+                                y: (parent.height - self.height) / 2;
+                                placeholder-text: root.placeholder;
+                                accessible-label: root.placeholder;
+                                edited(text) => { root.edited(text); }
+                                accepted(text) => { root.submit(text); }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                accessible-label: root.tracking ? root.stop-label : root.start-label;
+                                tint: root.tracking ? Style.stop : Style.start;
+                                glyph: root.tracking ? "M 2 2 L 10 2 L 10 10 L 2 10 Z" : "M 3 1.5 L 10.5 6 L 3 10.5 Z";
+                                clicked => { root.toggle(input.text); }
+                            }
+                        }
+
+                        Text {
+                            text: root.time;
+                            horizontal-stretch: 0;
+                            min-width: 5.6rem;
+                            font-size: 1.35rem;
+                            font-weight: 700;
+                            color: root.paused ? Style.paused : Style.accent;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 0;
+                            min-width: 3.6rem;
+                            Text {
+                                text: root.today-caption;
+                                font-size: 0.8rem;
+                                color: Style.muted;
+                                horizontal-alignment: right;
+                            }
+                            Text {
+                                text: root.today;
+                                font-size: 0.95rem;
+                                color: Palette.foreground;
+                                horizontal-alignment: right;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                accessible-label: root.hide-label;
+                                tint: Style.muted;
+                                glyph: "M 2 6 L 10 6";
+                                stroke: true;
+                                clicked => { root.hide-window(); }
+                            }
+                        }
+                    }
+                    if !root.suggestions-above: list-below := SuggestionList {
+                        entries: root.suggestions;
+                        highlighted: root.highlighted;
+                        row-height: root.row-height;
+                        pick(name) => { root.pick(name); }
+                    }
+                }
+            }
+        }
+    }
+}
