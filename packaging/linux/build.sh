@@ -30,6 +30,7 @@ appdir=$root/target/appimage/TimeTracker.AppDir
 rm -rf "$appdir"
 install -Dm755 target/release/tt-app "$appdir/usr/bin/tt-app"
 install -Dm644 "packaging/linux/$id.desktop" "$appdir/usr/share/applications/$id.desktop"
+install -Dm644 docs/tutorial/video/TimeTracker_VideoTutorial.mp4 "$appdir/usr/share/timetracker/TimeTracker_VideoTutorial.mp4"
 for png in packaging/icons/linux/*.png; do
   size=$(basename "$png" .png)
   install -Dm644 "$png" "$appdir/usr/share/icons/hicolor/$size/apps/$id.png"

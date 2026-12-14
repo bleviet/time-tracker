@@ -33,6 +33,7 @@ iconutil -c icns -o "$app/Contents/Resources/TimeTracker.icns" packaging/icons/m
 sed "s/@VERSION@/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 cp LICENSE "$app/Contents/Resources/LICENSE.txt"
+cp docs/tutorial/video/TimeTracker_VideoTutorial.mp4 "$app/Contents/Resources/"
 
 if [[ -n ${SIGN_IDENTITY:-} ]]; then
   codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" "$app"

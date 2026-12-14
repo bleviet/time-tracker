@@ -22,6 +22,7 @@ pub enum Command {
     Tasks,
     Accounting,
     Settings,
+    Tutorial,
     Quit,
 }
 
@@ -41,6 +42,7 @@ impl Command {
             Command::Tasks => "tasks".into(),
             Command::Accounting => "accounting".into(),
             Command::Settings => "settings".into(),
+            Command::Tutorial => "tutorial".into(),
             Command::Quit => "quit".into(),
         }
     }
@@ -58,6 +60,7 @@ impl Command {
             "tasks" => Command::Tasks,
             "accounting" => Command::Accounting,
             "settings" => Command::Settings,
+            "tutorial" => Command::Tutorial,
             "quit" => Command::Quit,
             _ => return None,
         })

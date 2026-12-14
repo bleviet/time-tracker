@@ -14,7 +14,7 @@ use std::time::{Duration, SystemTime};
 use chrono::{DateTime, TimeDelta, Utc};
 use chrono_tz::Tz;
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use tt_core::i18n::{Lang, tr};
+use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::model::{Preferences, PrefsNotice, TaskId, TaskKind};
 use tt_core::timer::{Away, Effect, Event, State, Timer};
 use tt_os::DataPaths;
@@ -411,6 +411,7 @@ impl App {
             Command::Tasks => self.open_tasks(),
             Command::Accounting => self.open_accounting(),
             Command::Settings => self.open_settings(),
+            Command::Tutorial => self.open_tutorial(),
             Command::History => self.history_msg(history::Msg::Open, now),
         }
     }
@@ -709,6 +710,23 @@ impl App {
     }
 
     /// An error or notice in a dialog. Messages that arrive while it is open are added to it.
+    /// Plays the video tutorial in the system's video player: Slint has no video widget.
+    fn open_tutorial(&mut self) {
+        let lang = self.lang;
+        match crate::tutorial::video() {
+            Ok(path) => {
+                if let Err(e) = crate::tutorial::open(&path) {
+                    let text = tr_args(lang, "main.video_unavailable", &[("error", &e)]);
+                    self.show_message(tr(lang, "error"), &text);
+                }
+            }
+            Err(expected) => {
+                let text = tr_args(lang, "main.video_missing", &[("path", &expected.display())]);
+                self.show_message(tr(lang, "error"), &text);
+            }
+        }
+    }
+
     pub(crate) fn show_message(&mut self, heading: &str, text: &str) {
         eprintln!("{heading}: {text}");
         self.message_lines.push(text.to_owned());
@@ -847,6 +865,9 @@ fn setup_timer_window(
     window.set_start_label(tr(lang, "main.start").into());
     window.set_stop_label(tr(lang, "main.stop").into());
     window.set_hide_label(tr(lang, "main.hide").into());
+    window.set_history_label(tr(lang, "main.history").into());
+    window.set_settings_label(tr(lang, "main.settings").into());
+    window.set_tutorial_label(tr(lang, "main.video_tutorial").into());
     window.set_today_caption(tr(lang, "main.today").into());
     window.set_suggestions(ModelRc::from(suggestions.clone()));
     window.on_submit(|text| post(Msg::Submit(text.into())));

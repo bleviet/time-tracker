@@ -272,6 +272,7 @@ fn every_command_id_reads_back() {
         Command::Tasks,
         Command::Accounting,
         Command::Settings,
+        Command::Tutorial,
         Command::Quit,
     ];
     for command in all {

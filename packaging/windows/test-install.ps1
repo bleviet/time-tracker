@@ -57,6 +57,7 @@ if (Test-Path $exe) {
   $code = Msiexec @('/i', "`"$Msi`"", '/qn', '/l*v', "`"$Scratch\install.log`"")
   Check "install exit code 0 (got $code)" ($code -eq 0)
   Check 'tt-app.exe installed' (Test-Path $exe)
+  Check 'video tutorial installed next to tt-app.exe' (Test-Path (Join-Path (Split-Path $exe) 'TimeTracker_VideoTutorial.mp4'))
   $entry = UninstallEntry
   Check 'uninstall entry (Settings > Apps)' ($null -ne $entry)
   if ($entry) {

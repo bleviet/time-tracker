@@ -28,6 +28,7 @@ pub mod shell;
 pub mod suggest;
 pub mod tasks;
 pub mod tray;
+pub mod tutorial;
 pub mod ui;
 pub mod view;
 

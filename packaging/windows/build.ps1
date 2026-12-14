@@ -1,5 +1,5 @@
 # Builds the Windows release artifacts into target\dist:
-#   TimeTracker-<version>-windows-x86_64.zip   portable: tt-app.exe and LICENSE.txt
+#   TimeTracker-<version>-windows-x86_64.zip   portable: tt-app.exe, LICENSE.txt and the video tutorial
 #   TimeTracker-<version>-windows-x86_64.msi   per-user installer (packaging\windows\main.wxs)
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File packaging\windows\build.ps1 -WixBin <dir> [-NoBuild]
@@ -29,6 +29,7 @@ if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item "$root\target\release\tt-app.exe" $stage
 Copy-Item "$root\LICENSE" "$stage\LICENSE.txt"
+Copy-Item "$root\docs\tutorial\video\TimeTracker_VideoTutorial.mp4" $stage
 Remove-Item -Force "$dist\$name.zip" -ErrorAction SilentlyContinue
 Compress-Archive -Path $stage -DestinationPath "$dist\$name.zip"
 
