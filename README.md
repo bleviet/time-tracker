@@ -31,8 +31,10 @@ On Linux the tray icon needs a StatusNotifierItem host: KDE has one; GNOME needs
 ### Run from source
 
 ```sh
-cargo run --release -p tt-app
+cargo run -p tt-app
 ```
+
+This debug build optimizes the dependencies, so it runs about as fast as the shipped one and rebuilds in seconds after a change. `--release` builds what the packages ship, with link-time optimization: a change costs minutes to rebuild.
 
 Rust 1.93 (pinned in `rust-toolchain.toml`). Linux also needs the development packages for X11 or Wayland, xkbcommon, fontconfig and D-Bus.
 

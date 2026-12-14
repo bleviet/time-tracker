@@ -22,6 +22,13 @@ serde_json = "1"
 serde_yaml = "0.9"
 unicase = "2.8"
 
+# Dependencies are optimized in debug builds too: the app then starts and renders about as
+# fast as a release build, while a change to the workspace still rebuilds in seconds.
+[profile.dev.package."*"]
+opt-level = 1
+
+# The shipped build. Full LTO makes every build relink the whole program, so use the debug
+# build while working on the app.
 [profile.release]
 lto = true
 codegen-units = 1
