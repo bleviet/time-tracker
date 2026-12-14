@@ -31,8 +31,14 @@ pub fn window_attributes(attributes: WindowAttributes) -> WindowAttributes {
     }
     #[cfg(windows)]
     {
-        use slint::winit_030::winit::platform::windows::WindowAttributesExtWindows as _;
-        attributes.with_skip_taskbar(true)
+        use slint::winit_030::winit::platform::windows::{
+            CornerPreference, WindowAttributesExtWindows as _,
+        };
+        // The software renderer's pixels reach the screen without alpha on Windows, so the
+        // timer window's rounded corners come from the window manager.
+        attributes
+            .with_skip_taskbar(true)
+            .with_corner_preference(CornerPreference::Round)
     }
     #[cfg(not(windows))]
     attributes

@@ -1,4 +1,4 @@
-import { LineEdit, Palette } from "std-widgets.slint";
+import { Palette } from "std-widgets.slint";
 import { Style, MenuRow, AppKeys, IconButton } from "style.slint";
 
 component SuggestionList inherits Rectangle {
@@ -18,8 +18,8 @@ component SuggestionList inherits Rectangle {
             accessible-label: name;
 
             Text {
-                x: 2.4rem;
-                width: parent.width - 3rem;
+                x: 1.05rem;
+                width: parent.width - 2.1rem;
                 text: name;
                 overflow: elide;
                 vertical-alignment: center;
@@ -57,7 +57,7 @@ export component TimerWindow inherits Window {
     in-out property <int> highlighted: -1;
     out property <length> row-height: 2.1rem;
     out property <length> bar-height: 3.6rem;
-    out property <length> bar-width: 40.6rem;
+    out property <length> bar-width: 42rem;
 
     callback submit(string);
     callback toggle(string);
@@ -79,12 +79,21 @@ export component TimerWindow inherits Window {
         input.select-all();
     }
 
+    // The Python window's look: a rounded bar with a borderless task input, the timer in a
+    // capsule and flat round buttons. Only macOS shows a frameless window's transparent
+    // corners; on Windows the window manager rounds them (`ui::window_attributes`).
+    property <bool> transparent-corners: Platform.os == OperatingSystemType.macos;
+    property <color> panel: Style.dark ? #2d2d2d : #ffffff;
+    property <color> line: Style.dark ? #ffffff26 : #0000001f;
+    property <color> ink: Style.dark ? #e0e0e0 : #2c3e50;
+    property <color> blue: Style.dark ? #90caf9 : #1976d2;
+
     title: heading;
     icon: @image-url("../assets/icon-64.png");
     no-frame: true;
     always-on-top: true;
     default-font-size: Style.font-size;
-    background: Palette.background;
+    background: transparent-corners ? transparent : panel;
     width: bar-width;
     height: bar-height + suggestions.length * row-height;
 
@@ -102,8 +111,11 @@ export component TimerWindow inherits Window {
             }
 
             Rectangle {
+                background: root.panel;
+                border-radius: root.transparent-corners ? 15px : 0;
                 border-width: 1px;
-                border-color: Palette.border;
+                border-color: root.line;
+                clip: true;
 
                 TouchArea {
                     pointer-event(event) => {
@@ -122,20 +134,10 @@ export component TimerWindow inherits Window {
                     }
                     HorizontalLayout {
                         height: root.bar-height;
-                        padding-left: 0.9rem;
-                        padding-right: 0.5rem;
-                        spacing: 0.6rem;
+                        padding-left: 1.05rem;
+                        padding-right: 0.7rem;
+                        spacing: 0.5rem;
                         alignment: stretch;
-
-                        VerticalLayout {
-                            alignment: center;
-                            Rectangle {
-                                width: 0.6rem;
-                                height: self.width;
-                                border-radius: self.width / 2;
-                                background: root.paused ? Style.paused : root.tracking ? Style.start : Palette.border;
-                            }
-                        }
 
                         keys := FocusScope {
                             horizontal-stretch: 1;
@@ -166,13 +168,31 @@ export component TimerWindow inherits Window {
                                 reject
                             }
 
-                            input := LineEdit {
+                            input := TextInput {
                                 width: parent.width;
-                                y: (parent.height - self.height) / 2;
-                                placeholder-text: root.placeholder;
+                                height: parent.height;
+                                single-line: true;
+                                vertical-alignment: center;
+                                font-size: 1.05rem;
+                                color: self.has-focus ? root.blue : root.ink;
+                                selection-background-color: Palette.selection-background;
+                                selection-foreground-color: Palette.selection-foreground;
+                                accessible-role: text-input;
                                 accessible-label: root.placeholder;
-                                edited(text) => { root.edited(text); }
-                                accepted(text) => { root.submit(text); }
+                                edited => { root.edited(self.text); }
+                                accepted => { root.submit(self.text); }
+                            }
+
+                            Text {
+                                visible: input.text == "";
+                                x: 0;
+                                width: parent.width;
+                                height: parent.height;
+                                vertical-alignment: center;
+                                font-size: input.font-size;
+                                text: root.placeholder;
+                                color: Style.muted;
+                                overflow: elide;
                             }
                         }
 
@@ -180,45 +200,60 @@ export component TimerWindow inherits Window {
                             alignment: center;
                             IconButton {
                                 accessible-label: root.tracking ? root.stop-label : root.start-label;
-                                tint: root.tracking ? Style.stop : Style.start;
-                                glyph: root.tracking ? "M 2 2 L 10 2 L 10 10 L 2 10 Z" : "M 3 1.5 L 10.5 6 L 3 10.5 Z";
+                                tint: root.tracking ? #ff9800 : #4caf50;
+                                glyph: root.tracking ? "M 2.5 1.5 L 5 1.5 L 5 10.5 L 2.5 10.5 Z M 7 1.5 L 9.5 1.5 L 9.5 10.5 L 7 10.5 Z" : "M 2.5 1 L 11 6 L 2.5 11 Z";
                                 clicked => { root.toggle(input.text); }
                             }
                         }
 
-                        Text {
-                            text: root.time;
-                            horizontal-stretch: 0;
-                            min-width: 5.6rem;
-                            font-size: 1.35rem;
-                            font-weight: 700;
-                            color: root.paused ? Style.paused : Style.accent;
-                            horizontal-alignment: right;
-                            vertical-alignment: center;
-                            accessible-role: text;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 0.5rem;
+                                height: 2.1rem;
+                                border-radius: self.width / 2;
+                                border-width: 1px;
+                                border-color: root.line;
+                            }
                         }
 
                         VerticalLayout {
                             alignment: center;
-                            horizontal-stretch: 0;
-                            min-width: 3.6rem;
-                            Text {
-                                text: root.today-caption;
-                                font-size: 0.8rem;
-                                color: Style.muted;
-                                horizontal-alignment: right;
-                            }
-                            Text {
-                                text: root.today;
-                                font-size: 0.95rem;
-                                color: Palette.foreground;
-                                horizontal-alignment: right;
+                            Rectangle {
+                                height: 2.1rem;
+                                min-width: 6.6rem;
+                                border-radius: self.height / 2;
+                                border-width: 1px;
+                                border-color: root.line;
+                                HorizontalLayout {
+                                    padding-left: 0.7rem;
+                                    padding-right: 0.7rem;
+                                    Text {
+                                        text: root.time;
+                                        font-size: 1.05rem;
+                                        font-weight: 700;
+                                        color: root.paused ? Style.paused : root.blue;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        accessible-role: text;
+                                    }
+                                }
                             }
                         }
 
-                        // History, settings and the video tutorial, as the Python window had them.
+                        // The day's total, which the target and limit notices count.
+                        Text {
+                            horizontal-stretch: 0;
+                            text: root.today-caption + " " + root.today;
+                            font-size: 0.85rem;
+                            color: Style.muted;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                        }
+
                         HorizontalLayout {
                             alignment: center;
+                            horizontal-stretch: 0;
                             IconButton {
                                 y: (parent.height - self.height) / 2;
                                 accessible-label: root.history-label;
@@ -230,8 +265,7 @@ export component TimerWindow inherits Window {
                                 y: (parent.height - self.height) / 2;
                                 accessible-label: root.settings-label;
                                 tint: Style.muted;
-                                glyph: "M 1 3.5 L 11 3.5 M 1 8.5 L 11 8.5 M 4 1.5 L 4 5.5 M 8 6.5 L 8 10.5";
-                                stroke: true;
+                                glyph: "M 10.16 4.90 L 11.54 5.16 L 11.54 6.84 L 10.16 7.10 L 9.72 8.16 L 10.51 9.32 L 9.32 10.51 L 8.16 9.72 L 7.10 10.16 L 6.84 11.54 L 5.16 11.54 L 4.90 10.16 L 3.84 9.72 L 2.68 10.51 L 1.49 9.32 L 2.28 8.16 L 1.84 7.10 L 0.46 6.84 L 0.46 5.16 L 1.84 4.90 L 2.28 3.84 L 1.49 2.68 L 2.68 1.49 L 3.84 2.28 L 4.90 1.84 L 5.16 0.46 L 6.84 0.46 L 7.10 1.84 L 8.16 2.28 L 9.32 1.49 L 10.51 2.68 L 9.72 3.84 Z M 7.9 6 A 1.9 1.9 0 1 0 4.1 6 A 1.9 1.9 0 1 0 7.9 6 Z";
                                 clicked => { root.command("settings"); }
                             }
                             IconButton {
@@ -242,15 +276,11 @@ export component TimerWindow inherits Window {
                                 stroke: true;
                                 clicked => { root.command("tutorial"); }
                             }
-                        }
-
-                        VerticalLayout {
-                            alignment: center;
                             IconButton {
+                                y: (parent.height - self.height) / 2;
                                 accessible-label: root.hide-label;
                                 tint: Style.muted;
-                                glyph: "M 2 6 L 10 6";
-                                stroke: true;
+                                glyph: "M 1.5 3 L 10.5 3 L 6 10 Z";
                                 clicked => { root.hide-window(); }
                             }
                         }
