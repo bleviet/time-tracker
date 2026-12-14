@@ -5,6 +5,7 @@ component SuggestionList inherits Rectangle {
     in property <[string]> entries;
     in property <int> highlighted;
     in property <length> row-height;
+    in property <length> inset;
     callback pick(string);
 
     height: entries.length * row-height;
@@ -18,8 +19,8 @@ component SuggestionList inherits Rectangle {
             accessible-label: name;
 
             Text {
-                x: 1.05rem;
-                width: parent.width - 2.1rem;
+                x: root.inset;
+                width: parent.width - 2 * root.inset;
                 text: name;
                 overflow: elide;
                 vertical-alignment: center;
@@ -86,7 +87,10 @@ export component TimerWindow inherits Window {
     property <color> panel: Style.dark ? #2d2d2d : #ffffff;
     property <color> line: Style.dark ? #ffffff26 : #0000001f;
     property <color> ink: Style.dark ? #e0e0e0 : #2c3e50;
-    property <color> blue: Style.dark ? #90caf9 : #1976d2;
+    property <color> play: #4caf50;
+    property <color> pause: #ff9800;
+    // Where the task input's text starts, in the bar and in the suggestion rows below it.
+    property <length> inset: 1.05rem;
 
     title: heading;
     icon: @image-url("../assets/icon-64.png");
@@ -130,11 +134,12 @@ export component TimerWindow inherits Window {
                         entries: root.suggestions;
                         highlighted: root.highlighted;
                         row-height: root.row-height;
+                        inset: root.inset;
                         pick(name) => { root.pick(name); }
                     }
                     HorizontalLayout {
                         height: root.bar-height;
-                        padding-left: 1.05rem;
+                        padding-left: root.inset;
                         padding-right: 0.7rem;
                         spacing: 0.5rem;
                         alignment: stretch;
@@ -174,7 +179,7 @@ export component TimerWindow inherits Window {
                                 single-line: true;
                                 vertical-alignment: center;
                                 font-size: 1.05rem;
-                                color: self.has-focus ? root.blue : root.ink;
+                                color: self.has-focus ? Style.accent : root.ink;
                                 selection-background-color: Palette.selection-background;
                                 selection-foreground-color: Palette.selection-foreground;
                                 accessible-role: text-input;
@@ -200,7 +205,7 @@ export component TimerWindow inherits Window {
                             alignment: center;
                             IconButton {
                                 accessible-label: root.tracking ? root.stop-label : root.start-label;
-                                tint: root.tracking ? #ff9800 : #4caf50;
+                                tint: root.tracking ? root.pause : root.play;
                                 glyph: root.tracking ? "M 2.5 1.5 L 5 1.5 L 5 10.5 L 2.5 10.5 Z M 7 1.5 L 9.5 1.5 L 9.5 10.5 L 7 10.5 Z" : "M 2.5 1 L 11 6 L 2.5 11 Z";
                                 clicked => { root.toggle(input.text); }
                             }
@@ -232,7 +237,7 @@ export component TimerWindow inherits Window {
                                         text: root.time;
                                         font-size: 1.05rem;
                                         font-weight: 700;
-                                        color: root.paused ? Style.paused : root.blue;
+                                        color: root.paused ? Style.paused : Style.accent;
                                         horizontal-alignment: center;
                                         vertical-alignment: center;
                                         accessible-role: text;
@@ -251,37 +256,38 @@ export component TimerWindow inherits Window {
                             accessible-role: text;
                         }
 
-                        HorizontalLayout {
+                        VerticalLayout {
                             alignment: center;
                             horizontal-stretch: 0;
-                            IconButton {
-                                y: (parent.height - self.height) / 2;
-                                accessible-label: root.history-label;
-                                tint: Style.muted;
-                                glyph: "M 1.5 11 L 1.5 6.5 L 4 6.5 L 4 11 Z M 4.75 11 L 4.75 1.5 L 7.25 1.5 L 7.25 11 Z M 8 11 L 8 4 L 10.5 4 L 10.5 11 Z";
-                                clicked => { root.command("history"); }
-                            }
-                            IconButton {
-                                y: (parent.height - self.height) / 2;
-                                accessible-label: root.settings-label;
-                                tint: Style.muted;
-                                glyph: "M 10.16 4.90 L 11.54 5.16 L 11.54 6.84 L 10.16 7.10 L 9.72 8.16 L 10.51 9.32 L 9.32 10.51 L 8.16 9.72 L 7.10 10.16 L 6.84 11.54 L 5.16 11.54 L 4.90 10.16 L 3.84 9.72 L 2.68 10.51 L 1.49 9.32 L 2.28 8.16 L 1.84 7.10 L 0.46 6.84 L 0.46 5.16 L 1.84 4.90 L 2.28 3.84 L 1.49 2.68 L 2.68 1.49 L 3.84 2.28 L 4.90 1.84 L 5.16 0.46 L 6.84 0.46 L 7.10 1.84 L 8.16 2.28 L 9.32 1.49 L 10.51 2.68 L 9.72 3.84 Z M 7.9 6 A 1.9 1.9 0 1 0 4.1 6 A 1.9 1.9 0 1 0 7.9 6 Z";
-                                clicked => { root.command("settings"); }
-                            }
-                            IconButton {
-                                y: (parent.height - self.height) / 2;
-                                accessible-label: root.tutorial-label;
-                                tint: Style.muted;
-                                glyph: "M 3.5 4.25 C 3.5 1.5 8.5 1.5 8.5 4.25 C 8.5 6 6 6 6 8 M 6 9.75 L 6 11";
-                                stroke: true;
-                                clicked => { root.command("tutorial"); }
-                            }
-                            IconButton {
-                                y: (parent.height - self.height) / 2;
-                                accessible-label: root.hide-label;
-                                tint: Style.muted;
-                                glyph: "M 1.5 3 L 10.5 3 L 6 10 Z";
-                                clicked => { root.hide-window(); }
+                            HorizontalLayout {
+                                IconButton {
+                                    accessible-label: root.history-label;
+                                    tint: Style.muted;
+                                    glyph: "M 1.5 11 L 1.5 6.5 L 4 6.5 L 4 11 Z M 4.75 11 L 4.75 1.5 L 7.25 1.5 L 7.25 11 Z M 8 11 L 8 4 L 10.5 4 L 10.5 11 Z";
+                                    clicked => { root.command("history"); }
+                                }
+                                IconButton {
+                                    accessible-label: root.settings-label;
+                                    tint: Style.muted;
+                                    // A gear around (6, 6): 8 teeth from radius 4.3 to 5.6, a third of the
+                                    // pitch wide at the root and a fifth at the tip, and a hole of radius
+                                    // 1.9 wound the other way so it stays unfilled.
+                                    glyph: "M 10.16 4.90 L 11.54 5.16 L 11.54 6.84 L 10.16 7.10 L 9.72 8.16 L 10.51 9.32 L 9.32 10.51 L 8.16 9.72 L 7.10 10.16 L 6.84 11.54 L 5.16 11.54 L 4.90 10.16 L 3.84 9.72 L 2.68 10.51 L 1.49 9.32 L 2.28 8.16 L 1.84 7.10 L 0.46 6.84 L 0.46 5.16 L 1.84 4.90 L 2.28 3.84 L 1.49 2.68 L 2.68 1.49 L 3.84 2.28 L 4.90 1.84 L 5.16 0.46 L 6.84 0.46 L 7.10 1.84 L 8.16 2.28 L 9.32 1.49 L 10.51 2.68 L 9.72 3.84 Z M 7.9 6 A 1.9 1.9 0 1 0 4.1 6 A 1.9 1.9 0 1 0 7.9 6 Z";
+                                    clicked => { root.command("settings"); }
+                                }
+                                IconButton {
+                                    accessible-label: root.tutorial-label;
+                                    tint: Style.muted;
+                                    glyph: "M 3.5 4.25 C 3.5 1.5 8.5 1.5 8.5 4.25 C 8.5 6 6 6 6 8 M 6 9.75 L 6 11";
+                                    stroke: true;
+                                    clicked => { root.command("tutorial"); }
+                                }
+                                IconButton {
+                                    accessible-label: root.hide-label;
+                                    tint: Style.muted;
+                                    glyph: "M 1.5 3 L 10.5 3 L 6 10 Z";
+                                    clicked => { root.hide-window(); }
+                                }
                             }
                         }
                     }
@@ -289,6 +295,7 @@ export component TimerWindow inherits Window {
                         entries: root.suggestions;
                         highlighted: root.highlighted;
                         row-height: root.row-height;
+                        inset: root.inset;
                         pick(name) => { root.pick(name); }
                     }
                 }
