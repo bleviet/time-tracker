@@ -2,7 +2,8 @@ Task name;Accounting Profile;Cost Center;Project Code;Total hours;Wed, Apr 01, 2
 Day Info;;;;;;;Holiday: Good Friday;;;Holiday: Easter Monday (Vacation not counted);;Vacation;Vacation;Sickness;;;;;;;;;;;;;;;;;;;;
 Meetings;Internal;CC-900;INT;3.0;1.0;1.0;;;;;1.0;;;;;;;;;;;;;;;;;;;;;;;
 Code Review, Software Development;Project Apollo;CC-100;APO-1;23.0;7.0;7.0;2.0;;;;7.0;;;;;;;;;;;;;;;;;;;;;;;
-Sickness, Vacation;;;;22.5;;;;;;;;7.5;7.5;7.5;;;;;;;;;;;;;;;;;;;;
+Sickness;;;;7.5;;;;;;;;;;7.5;;;;;;;;;;;;;;;;;;;;
+Vacation;;;;15.0;;;;;;;;7.5;7.5;;;;;;;;;;;;;;;;;;;;;
 
 Total Work;;;;48.5;8.0;8.0;2.0;;;;8.0;7.5;7.5;7.5;;;;;;;;;;;;;;;;;;;;
 Daily Target;;;;150.0;7.5;7.5;0.0;0.0;0.0;0.0;7.5;7.5;7.5;7.5;0.0;0.0;7.5;7.5;7.5;7.5;7.5;0.0;0.0;7.5;7.5;7.5;7.5;7.5;0.0;0.0;7.5;7.5;7.5;7.5

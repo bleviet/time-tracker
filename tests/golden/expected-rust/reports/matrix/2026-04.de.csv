@@ -2,7 +2,8 @@ Aufgabenname;Kontierung;Cost Center;Project Code;Gesamtstunden;Mi., 01. Apr. 26;
 Tagesinfo;;;;;;;Feiertag: Karfreitag;;;Feiertag: Ostermontag (Urlaub nicht angerechnet);;Urlaub;Urlaub;Krankheit;;;;;;;;;;;;;;;;;;;;
 Meetings;Internal;CC-900;INT;3,0;1,0;1,0;;;;;1,0;;;;;;;;;;;;;;;;;;;;;;;
 Code Review, Software Development;Project Apollo;CC-100;APO-1;23,0;7,0;7,0;2,0;;;;7,0;;;;;;;;;;;;;;;;;;;;;;;
-Sickness, Vacation;;;;22,5;;;;;;;;7,5;7,5;7,5;;;;;;;;;;;;;;;;;;;;
+Sickness;;;;7,5;;;;;;;;;;7,5;;;;;;;;;;;;;;;;;;;;
+Vacation;;;;15,0;;;;;;;;7,5;7,5;;;;;;;;;;;;;;;;;;;;;
 
 Gesamtarbeit;;;;48,5;8,0;8,0;2,0;;;;8,0;7,5;7,5;7,5;;;;;;;;;;;;;;;;;;;;
 Tagesziel;;;;150,0;7,5;7,5;0,0;0,0;0,0;0,0;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5;7,5;0,0;0,0;7,5;7,5;7,5;7,5

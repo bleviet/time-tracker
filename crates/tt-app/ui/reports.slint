@@ -167,6 +167,9 @@ export component ReportWindow inherits Window {
                 }
             }
 
+            // The Excel totals are formulas; say what a correction in the file does not do.
+            if root.kind-index == 2: Hint { text: Tr.t("report.excel_note"); }
+
             SectionTitle { text: Tr.t("report.time_off_days"); }
 
             Hint { text: Tr.t("report.time_off_hint"); }

@@ -1,10 +1,16 @@
 //! The Excel workbook: a Data sheet with the matrix, a Dashboard with two cards and two
 //! charts, and the hidden sheet the charts read, as `ExcelReportService` laid them out.
+//!
+//! Every number derived from the hours is a formula over the Data sheet's hour cells, with
+//! the value as its cached result, so a correction typed into the sheet updates the totals,
+//! the overtime, the cards and the charts. The breaks and excluded tasks stay values: they
+//! feed no total.
 
 use chrono::Datelike;
+use rust_xlsxwriter::utility::{cell_range, row_col_to_cell as cell};
 use rust_xlsxwriter::{
     Chart, ChartDataLabel, ChartFormat, ChartLegendPosition, ChartPoint, ChartSolidFill, ChartType,
-    ColNum, Format, FormatAlign, FormatBorder, RowNum, Workbook, Worksheet, XlsxError,
+    ColNum, Format, FormatAlign, FormatBorder, Formula, RowNum, Workbook, Worksheet, XlsxError,
 };
 
 use super::config::TimeOffKind;
@@ -20,8 +26,9 @@ const SICKNESS_COLOR: &str = "#C62828";
 /// The workbook as `.xlsx` bytes.
 pub fn excel(data: &ReportData) -> Result<Vec<u8>, XlsxError> {
     let mut workbook = Workbook::new();
-    workbook.push_worksheet(data_sheet(data)?);
-    let (dashboard, chart_data) = dashboard_sheets(data)?;
+    let (sheet, layout) = data_sheet(data)?;
+    workbook.push_worksheet(sheet);
+    let (dashboard, chart_data) = dashboard_sheets(data, &layout)?;
     workbook.push_worksheet(dashboard);
     workbook.push_worksheet(chart_data);
     workbook.save_to_buffer()
@@ -90,10 +97,10 @@ struct DataFormats {
 impl DataFormats {
     fn new() -> DataFormats {
         let num = |f: Format| f.set_num_format("0.0");
-        let footer = |color: &str| ByLook {
-            normal: num(filled(color)),
-            weekend: num(filled("#E0E0E0")),
-            holiday: num(filled("#BBDEFB")),
+        let footer = |color: &str, num_format: &str| ByLook {
+            normal: filled(color).set_num_format(num_format),
+            weekend: filled("#E0E0E0").set_num_format(num_format),
+            holiday: filled("#BBDEFB").set_num_format(num_format),
         };
         let small = |color: &str| filled(color).set_font_size(9);
         DataFormats {
@@ -111,9 +118,10 @@ impl DataFormats {
             info_vacation: small("#C8E6C9"),
             info_sickness: small("#FFCDD2"),
             footer_header: filled("#FFF2CC").set_bold(),
-            total: footer("#FFF2CC"),
-            target: footer("#DDEBF7"),
-            overtime: footer("#FCE4D6"),
+            // A day without work shows no total, as before the totals were formulas.
+            total: footer("#FFF2CC", "0.0;-0.0;;@"),
+            target: footer("#DDEBF7", "0.0"),
+            overtime: footer("#FCE4D6", "0.0"),
             hours: ByLook {
                 normal: num(bordered()),
                 weekend: num(filled("#F5F5F5")),
@@ -137,6 +145,62 @@ fn col(index: usize) -> ColNum {
     ColNum::try_from(index).expect("fewer columns than Excel allows")
 }
 
+/// A formula with `result` cached, for readers that show values without calculating.
+fn formula(
+    sheet: &mut Worksheet,
+    row: RowNum,
+    column: ColNum,
+    text: &str,
+    result: impl ToString,
+    format: Option<&Format>,
+) -> Result<(), XlsxError> {
+    let formula = Formula::new(text).set_result(result.to_string());
+    match format {
+        Some(format) => sheet.write_formula_with_format(row, column, formula, format)?,
+        None => sheet.write_formula(row, column, formula)?,
+    };
+    Ok(())
+}
+
+/// Where the Data sheet put the cells the other sheets' formulas read.
+struct Layout {
+    /// The sheet row of each of `ReportData::counted`, in its order.
+    counted: Vec<RowNum>,
+    total_row: RowNum,
+    target_row: RowNum,
+    total_col: ColNum,
+    /// The date columns, first to last.
+    dates: (ColNum, ColNum),
+}
+
+impl Layout {
+    /// The `Data!` reference of a cell.
+    fn data(&self, row: RowNum, column: ColNum) -> String {
+        format!("Data!{}", cell(row, column))
+    }
+
+    /// The sheet row of the time off of `kind`, if the month has any.
+    fn time_off_row(&self, data: &ReportData, kind: TimeOffKind) -> Option<RowNum> {
+        data.counted
+            .iter()
+            .zip(&self.counted)
+            .find(|(row, _)| row.time_off == Some(kind))
+            .map(|(_, &sheet_row)| sheet_row)
+    }
+
+    /// The first and last sheet rows of the counted rows that are (or are not) time off.
+    fn span(&self, data: &ReportData, time_off: bool) -> Option<(RowNum, RowNum)> {
+        let mut rows = data
+            .counted
+            .iter()
+            .zip(&self.counted)
+            .filter(|(row, _)| row.time_off.is_some() == time_off)
+            .map(|(_, &sheet_row)| sheet_row);
+        let first = rows.next()?;
+        Some((first, rows.next_back().unwrap_or(first)))
+    }
+}
+
 /// Text, or a blank cell with the format when the text is empty, as XlsxWriter's `write`.
 fn text(
     sheet: &mut Worksheet,
@@ -153,13 +217,16 @@ fn text(
     Ok(())
 }
 
-fn data_sheet(data: &ReportData) -> Result<Worksheet, XlsxError> {
+fn data_sheet(data: &ReportData) -> Result<(Worksheet, Layout), XlsxError> {
     let lang = data.lang;
     let f = DataFormats::new();
     let mut sheet = Worksheet::new();
     sheet.set_name("Data")?;
     let cols = &data.columns;
     let first_date = cols.len() + 3;
+    let dates = (col(first_date), col(first_date + data.days.len() - 1));
+    let total_col = col(cols.len() + 2);
+    let row_sum = |row: RowNum| format!("SUM({})", cell_range(row, dates.0, row, dates.1));
     let looks: Vec<Look> = data.days.iter().map(Look::of).collect();
 
     let mut headers: Vec<String> = vec![
@@ -198,7 +265,8 @@ fn data_sheet(data: &ReportData) -> Result<Worksheet, XlsxError> {
         text(&mut sheet, 1, first_date + i, &day.info(lang), format)?;
     }
 
-    let task_rows = |sheet: &mut Worksheet, mut row: RowNum, rows: &[Row]| {
+    // `counted` rows add up to the totals, so their Total column is a formula.
+    let task_rows = |sheet: &mut Worksheet, mut row: RowNum, rows: &[Row], counted: bool| {
         for item in rows {
             row += 1;
             let (name, attributes) = match &item.profile {
@@ -211,12 +279,19 @@ fn data_sheet(data: &ReportData) -> Result<Worksheet, XlsxError> {
                 let value = attributes.and_then(|a| a.get(c)).map_or("", String::as_str);
                 text(sheet, row, 2 + i, value, &f.text)?;
             }
-            sheet.write_number_with_format(
-                row,
-                col(cols.len() + 2),
-                hours(item.total()),
-                &f.hours.normal,
-            )?;
+            let total = hours(item.total());
+            if counted {
+                formula(
+                    sheet,
+                    row,
+                    total_col,
+                    &row_sum(row),
+                    total,
+                    Some(&f.hours.normal),
+                )?;
+            } else {
+                sheet.write_number_with_format(row, total_col, total, &f.hours.normal)?;
+            }
             for (i, &seconds) in item.seconds.iter().enumerate() {
                 if seconds > 0 {
                     sheet.write_number_with_format(
@@ -232,38 +307,94 @@ fn data_sheet(data: &ReportData) -> Result<Worksheet, XlsxError> {
         }
         Ok::<RowNum, XlsxError>(row)
     };
-    let mut row = task_rows(&mut sheet, 1, &data.counted)?;
-
-    let totals: Vec<i64> = data.days.iter().map(Day::total).collect();
-    let targets: Vec<i64> = data.days.iter().map(|d| d.target).collect();
-    let overtime: Vec<i64> = data.days.iter().map(Day::overtime).collect();
+    let last_counted = task_rows(&mut sheet, 1, &data.counted, true)?;
+    let layout = Layout {
+        counted: (2..=last_counted).collect(),
+        total_row: last_counted + 2,
+        target_row: last_counted + 3,
+        total_col,
+        dates,
+    };
+    let overtime_row = last_counted + 4;
+    let work = layout.span(data, false);
+    let time_off = layout.span(data, true);
+    // Total Work: working time, and time off up to the target.
+    let day_total = |column: ColNum| {
+        let mut parts = Vec::new();
+        if let Some((first, last)) = work {
+            parts.push(format!("SUM({})", cell_range(first, column, last, column)));
+        }
+        if let Some((first, last)) = time_off {
+            parts.push(format!(
+                "MIN(SUM({}),{})",
+                cell_range(first, column, last, column),
+                cell(layout.target_row, column)
+            ));
+        }
+        if parts.is_empty() {
+            "0".to_owned()
+        } else {
+            parts.join("+")
+        }
+    };
+    let overtime = |column: ColNum| {
+        format!(
+            "{}-{}",
+            cell(layout.total_row, column),
+            cell(layout.target_row, column)
+        )
+    };
     let footer = [
-        ("report.row_total", &totals, &f.total, false),
-        ("report.row_target", &targets, &f.target, true),
-        ("report.row_overtime", &overtime, &f.overtime, true),
+        (layout.total_row, "report.row_total", &f.total),
+        (layout.target_row, "report.row_target", &f.target),
+        (overtime_row, "report.row_overtime", &f.overtime),
     ];
-    row += 1;
-    for (label, values, formats, zeros) in footer {
-        row += 1;
+    for (row, label, formats) in footer {
         text(&mut sheet, row, 0, tr(lang, label), &f.footer_header)?;
         for i in 1..cols.len() + 2 {
             sheet.write_blank(row, col(i), &formats.normal)?;
         }
-        sheet.write_number_with_format(
-            row,
-            col(cols.len() + 2),
-            hours(values.iter().sum()),
-            &formats.normal,
-        )?;
-        for (i, &seconds) in values.iter().enumerate() {
+        let mut sum = 0;
+        for (i, day) in data.days.iter().enumerate() {
+            let column = col(first_date + i);
             let format = formats.get(looks[i]);
-            if zeros || seconds > 0 {
-                sheet.write_number_with_format(row, col(first_date + i), hours(seconds), format)?;
+            if row == layout.target_row {
+                sum += day.target;
+                sheet.write_number_with_format(row, column, hours(day.target), format)?;
+            } else if row == layout.total_row {
+                sum += day.total();
+                let value = hours(day.total());
+                formula(
+                    &mut sheet,
+                    row,
+                    column,
+                    &day_total(column),
+                    value,
+                    Some(format),
+                )?;
             } else {
-                sheet.write_blank(row, col(first_date + i), format)?;
+                sum += day.overtime();
+                let value = hours(day.overtime());
+                formula(
+                    &mut sheet,
+                    row,
+                    column,
+                    &overtime(column),
+                    value,
+                    Some(format),
+                )?;
             }
         }
+        formula(
+            &mut sheet,
+            row,
+            total_col,
+            &row_sum(row),
+            hours(sum),
+            Some(&formats.normal),
+        )?;
     }
+    let mut row = overtime_row;
 
     if !data.not_counted.is_empty() {
         row += 3;
@@ -276,7 +407,7 @@ fn data_sheet(data: &ReportData) -> Result<Worksheet, XlsxError> {
         )?;
         row += 1;
         header_row(&mut sheet, row)?;
-        task_rows(&mut sheet, row, &data.not_counted)?;
+        task_rows(&mut sheet, row, &data.not_counted, false)?;
     }
 
     sheet.set_column_width(0, 30)?;
@@ -290,10 +421,13 @@ fn data_sheet(data: &ReportData) -> Result<Worksheet, XlsxError> {
     for i in 0..data.days.len() {
         sheet.set_column_width(col(first_date + i), 12)?;
     }
-    Ok(sheet)
+    Ok((sheet, layout))
 }
 
-fn dashboard_sheets(data: &ReportData) -> Result<(Worksheet, Worksheet), XlsxError> {
+fn dashboard_sheets(
+    data: &ReportData,
+    layout: &Layout,
+) -> Result<(Worksheet, Worksheet), XlsxError> {
     let lang = data.lang;
     let mut sheet = Worksheet::new();
     sheet.set_name("Dashboard")?;
@@ -343,25 +477,41 @@ fn dashboard_sheets(data: &ReportData) -> Result<(Worksheet, Worksheet), XlsxErr
     )?;
     let total = hours(data.total());
     let worked_days = data.days.iter().filter(|d| d.total() > 0).count().max(1);
+    let total_cell = cell(4, 1);
+    let day_totals = format!(
+        "Data!{}",
+        cell_range(
+            layout.total_row,
+            layout.dates.0,
+            layout.total_row,
+            layout.dates.1
+        )
+    );
     let cards = [
-        (1, "report.dashboard.total_hours", total),
+        (
+            1,
+            "report.dashboard.total_hours",
+            layout.data(layout.total_row, layout.total_col),
+            total,
+        ),
         (
             4,
             "report.dashboard.avg_hours_day",
+            format!("{total_cell}/MAX(1,COUNTIF({day_totals},\">0\"))"),
             total / worked_days as f64,
         ),
     ];
-    for (column, label, value) in cards {
+    for (column, label, text, value) in cards {
         sheet.merge_range(3, column, 3, column + 1, tr(lang, label), &card_header)?;
         sheet.merge_range(4, column, 4, column + 1, "", &card_value)?;
-        sheet.write_number_with_format(4, column, value, &card_value)?;
+        formula(&mut sheet, 4, column, &text, value, Some(&card_value))?;
     }
 
     let mut chart_data = Worksheet::new();
     chart_data.set_name(CHART_DATA)?;
     chart_data.set_hidden(true);
-    let slices = slice_rows(&mut chart_data, data)?;
-    let days = day_rows(&mut chart_data, data)?;
+    let slices = slice_rows(&mut chart_data, data, layout)?;
+    let days = day_rows(&mut chart_data, data, layout)?;
 
     if slices > 0 {
         let mut doughnut = Chart::new(ChartType::Doughnut);
@@ -438,23 +588,46 @@ fn round2(seconds: i64) -> f64 {
 }
 
 /// The doughnut's rows: label with its share, and hours. Returns the last row.
-fn slice_rows(sheet: &mut Worksheet, data: &ReportData) -> Result<RowNum, XlsxError> {
+fn slice_rows(
+    sheet: &mut Worksheet,
+    data: &ReportData,
+    layout: &Layout,
+) -> Result<RowNum, XlsxError> {
     let lang = data.lang;
     sheet.write_string(0, 0, tr(lang, "report.dashboard.category"))?;
     sheet.write_string(0, 1, tr(lang, "report.dashboard.hours"))?;
     let total: i64 = data.slices.iter().map(|s| s.seconds).sum();
+    let hours_column = cell_range(1, 1, data.slices.len() as RowNum, 1);
     let mut row = 0;
     for slice in &data.slices {
         row += 1;
+        let label = slice.label.text(lang);
         let share = slice.seconds as f64 / total as f64 * 100.0;
-        sheet.write_string(row, 0, format!("{} ({share:.2}%)", slice.label.text(lang)))?;
-        sheet.write_number(row, 1, round2(slice.seconds))?;
+        let text = format!(
+            "\"{} (\"&FIXED({}/SUM({hours_column})*100,2)&\"%)\"",
+            label.replace('"', "\"\""),
+            cell(row, 1)
+        );
+        formula(sheet, row, 0, &text, format!("{label} ({share:.2}%)"), None)?;
+        let rows: Vec<String> = data
+            .counted
+            .iter()
+            .zip(&layout.counted)
+            .filter(|(r, _)| r.slice_label() == slice.label)
+            .map(|(_, &sheet_row)| layout.data(sheet_row, layout.total_col))
+            .collect();
+        let text = format!("ROUND({},2)", rows.join("+"));
+        formula(sheet, row, 1, &text, round2(slice.seconds), None)?;
     }
     Ok(row)
 }
 
 /// The bars' rows: day label, then work and credited time off. Returns the last row.
-fn day_rows(sheet: &mut Worksheet, data: &ReportData) -> Result<RowNum, XlsxError> {
+fn day_rows(
+    sheet: &mut Worksheet,
+    data: &ReportData,
+    layout: &Layout,
+) -> Result<RowNum, XlsxError> {
     let lang = data.lang;
     let mut kinds = vec![TimeOffKind::Vacation, TimeOffKind::Sickness];
     let mut legend = vec![
@@ -470,15 +643,62 @@ fn day_rows(sheet: &mut Worksheet, data: &ReportData) -> Result<RowNum, XlsxErro
     for (i, key) in legend.into_iter().enumerate() {
         sheet.write_string(0, col(3 + i), tr(lang, key))?;
     }
+    let work = layout.span(data, false);
     let mut row = 0;
-    for day in &data.days {
+    for (i, day) in data.days.iter().enumerate() {
         row += 1;
+        let column = layout.dates.0 + col(i);
         let label = format!("{}\n{}", weekday_name(day.date, lang), day.date.day());
         sheet.write_string(row, 3, label)?;
-        sheet.write_number(row, 4, round2(day.work))?;
-        for (i, kind) in kinds.iter().enumerate() {
-            sheet.write_number(row, col(5 + i), round2(day.credited.get(*kind)))?;
+        match work {
+            Some((first, last)) => {
+                let text = format!(
+                    "ROUND(SUM(Data!{}),2)",
+                    cell_range(first, column, last, column)
+                );
+                formula(sheet, row, 4, &text, round2(day.work), None)?;
+            }
+            None => {
+                sheet.write_number(row, 4, 0.0)?;
+            }
+        }
+        for (j, kind) in kinds.iter().enumerate() {
+            let value = round2(day.credited.get(*kind));
+            match credited(data, layout, *kind, column) {
+                Some(text) => formula(sheet, row, col(5 + j), &text, value, None)?,
+                None => {
+                    sheet.write_number(row, col(5 + j), value)?;
+                }
+            }
         }
     }
     Ok(row)
+}
+
+/// The hours of `kind` that count on the day in `column`, sickness first, as the model
+/// credits them: what the kinds up to `kind` fill of the target, less what the kinds before
+/// it fill. `None` when the month has no row of `kind`.
+fn credited(
+    data: &ReportData,
+    layout: &Layout,
+    kind: TimeOffKind,
+    column: ColNum,
+) -> Option<String> {
+    layout.time_off_row(data, kind)?;
+    let target = layout.data(layout.target_row, column);
+    let filled = |kinds: &[TimeOffKind]| {
+        let cells: Vec<String> = kinds
+            .iter()
+            .filter_map(|k| layout.time_off_row(data, *k))
+            .map(|row| layout.data(row, column))
+            .collect();
+        // SUM, because MIN skips an empty cell where SUM counts it as 0.
+        (!cells.is_empty()).then(|| format!("MIN(SUM({}),{target})", cells.join(",")))
+    };
+    let position = TimeOffKind::ALL.iter().position(|k| *k == kind)?;
+    let upto = filled(&TimeOffKind::ALL[..=position])?;
+    Some(match filled(&TimeOffKind::ALL[..position]) {
+        Some(before) => format!("ROUND({upto}-{before},2)"),
+        None => format!("ROUND({upto},2)"),
+    })
 }

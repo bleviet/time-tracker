@@ -164,11 +164,22 @@ pub struct Row {
     pub tasks: String,
     pub profile: Option<Profile>,
     pub seconds: Vec<i64>,
+    /// The kind of time off whose credited hours the row holds; `None` for a row of tasks.
+    pub time_off: Option<TimeOffKind>,
 }
 
 impl Row {
     pub fn total(&self) -> i64 {
         self.seconds.iter().sum()
+    }
+
+    /// The doughnut slice a counted row's hours go to.
+    pub fn slice_label(&self) -> SliceLabel {
+        match (self.time_off, &self.profile) {
+            (Some(kind), _) => SliceLabel::TimeOff(kind),
+            (None, Some(profile)) => SliceLabel::Profile(profile.name.clone()),
+            (None, None) => SliceLabel::NoAccounting,
+        }
     }
 }
 
@@ -317,18 +328,28 @@ impl<'a> Builder<'a> {
             .map(|(i, &date)| self.day(i, date, &rules))
             .collect();
         let mut counted = self.rows_by_profile(Bucket::Work);
-        let mut names: BTreeSet<String> = self
-            .tasks
-            .iter()
-            .filter(|t| matches!(self.bucket(t), Bucket::TimeOff(_)) && self.listed(t))
-            .map(|t| t.name.clone())
-            .collect();
-        names.extend(input.options.time_off.iter().map(|t| t.name.clone()));
-        counted.push(Row {
-            tasks: join(names),
-            profile: None,
-            seconds: days.iter().map(|d| d.credited.total()).collect(),
-        });
+        for kind in TimeOffKind::ALL {
+            let mut names: BTreeSet<String> = self
+                .tasks
+                .iter()
+                .filter(|t| self.bucket(t) == Bucket::TimeOff(kind) && self.listed(t))
+                .map(|t| t.name.clone())
+                .collect();
+            names.extend(
+                input
+                    .options
+                    .time_off
+                    .iter()
+                    .filter(|t| t.kind == kind)
+                    .map(|t| t.name.clone()),
+            );
+            counted.push(Row {
+                tasks: join(names),
+                profile: None,
+                seconds: days.iter().map(|d| d.credited.get(kind)).collect(),
+                time_off: Some(kind),
+            });
+        }
         counted.retain(|row| row.total() > 0);
         let mut not_counted = self.rows_by_profile(Bucket::NotCounted);
         not_counted.retain(|row| row.total() > 0);
@@ -412,6 +433,7 @@ impl<'a> Builder<'a> {
                 tasks: join(names),
                 profile: profile.cloned(),
                 seconds,
+                time_off: None,
             })
             .collect()
     }

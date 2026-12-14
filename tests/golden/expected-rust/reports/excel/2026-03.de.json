@@ -11,21 +11,26 @@
     "A10": {
      "bold": true,
      "fill": "FFFFF2CC",
-     "value": "Überstunden"
+     "value": "Tagesziel"
     },
-    "A13": {
+    "A11": {
      "bold": true,
-     "fill": "FF4472C4",
-     "font_color": "FFFFFFFF",
-     "value": "Nicht in Gesamtsumme enthalten (Pausen und ausgeschlossene Aufgaben)"
+     "fill": "FFFFF2CC",
+     "value": "Überstunden"
     },
     "A14": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
-     "value": "Aufgabenname"
+     "value": "Nicht in Gesamtsumme enthalten (Pausen und ausgeschlossene Aufgaben)"
     },
     "A15": {
+     "bold": true,
+     "fill": "FF4472C4",
+     "font_color": "FFFFFFFF",
+     "value": "Aufgabenname"
+    },
+    "A16": {
      "value": "Pause"
     },
     "A2": {
@@ -43,17 +48,15 @@
      "value": "Bildungsurlaub, General Admin, Legacy Support"
     },
     "A6": {
-     "value": "Sickness, Vacation"
+     "value": "Sickness"
     },
-    "A8": {
-     "bold": true,
-     "fill": "FFFFF2CC",
-     "value": "Gesamtarbeit"
+    "A7": {
+     "value": "Vacation"
     },
     "A9": {
      "bold": true,
      "fill": "FFFFF2CC",
-     "value": "Tagesziel"
+     "value": "Gesamtarbeit"
     },
     "AA1": {
      "bold": true,
@@ -66,13 +69,19 @@
      "num_format": "0.0",
      "value": 0.0
     },
-    "AA14": {
+    "AA11": {
+     "fill": "FFE0E0E0",
+     "formula": "AA9-AA10",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "AA15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "So, 22. Mär"
     },
-    "AA15": {
+    "AA16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -97,14 +106,14 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "AA8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
+    "AA7": {
+     "fill": "FFF5F5F5",
      "value": null
     },
     "AA9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(AA3:AA5)+MIN(SUM(AA6:AA7),AA10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 0.0
     },
     "AB1": {
@@ -114,17 +123,23 @@
      "value": "Mo, 23. Mär"
     },
     "AB10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AB11": {
      "fill": "FFFCE4D6",
+     "formula": "AB9-AB10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "AB14": {
+    "AB15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mo, 23. Mär"
     },
-    "AB15": {
+    "AB16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -147,15 +162,14 @@
     "AB6": {
      "value": null
     },
-    "AB8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "AB7": {
+     "value": null
     },
     "AB9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AB3:AB5)+MIN(SUM(AB6:AB7),AB10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "AC1": {
      "bold": true,
@@ -164,17 +178,23 @@
      "value": "Di, 24. Mär"
     },
     "AC10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AC11": {
      "fill": "FFFCE4D6",
+     "formula": "AC9-AC10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "AC14": {
+    "AC15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Di, 24. Mär"
     },
-    "AC15": {
+    "AC16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -197,15 +217,14 @@
     "AC6": {
      "value": null
     },
-    "AC8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "AC7": {
+     "value": null
     },
     "AC9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AC3:AC5)+MIN(SUM(AC6:AC7),AC10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "AD1": {
      "bold": true,
@@ -214,17 +233,23 @@
      "value": "Mi, 25. Mär"
     },
     "AD10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AD11": {
      "fill": "FFFCE4D6",
+     "formula": "AD9-AD10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "AD14": {
+    "AD15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mi, 25. Mär"
     },
-    "AD15": {
+    "AD16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -246,15 +271,14 @@
     "AD6": {
      "value": null
     },
-    "AD8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "AD7": {
+     "value": null
     },
     "AD9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AD3:AD5)+MIN(SUM(AD6:AD7),AD10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "AE1": {
      "bold": true,
@@ -263,17 +287,23 @@
      "value": "Do, 26. Mär"
     },
     "AE10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AE11": {
      "fill": "FFFCE4D6",
+     "formula": "AE9-AE10",
      "num_format": "0.0",
      "value": -0.25
     },
-    "AE14": {
+    "AE15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Do, 26. Mär"
     },
-    "AE15": {
+    "AE16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -295,15 +325,14 @@
     "AE6": {
      "value": null
     },
-    "AE8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 7.25
+    "AE7": {
+     "value": null
     },
     "AE9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AE3:AE5)+MIN(SUM(AE6:AE7),AE10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 7.25
     },
     "AF1": {
      "bold": true,
@@ -312,17 +341,23 @@
      "value": "Fr, 27. Mär"
     },
     "AF10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AF11": {
      "fill": "FFFCE4D6",
+     "formula": "AF9-AF10",
      "num_format": "0.0",
      "value": 0.3333333333333333
     },
-    "AF14": {
+    "AF15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Fr, 27. Mär"
     },
-    "AF15": {
+    "AF16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -345,15 +380,14 @@
     "AF6": {
      "value": null
     },
-    "AF8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 7.833333333333333
+    "AF7": {
+     "value": null
     },
     "AF9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AF3:AF5)+MIN(SUM(AF6:AF7),AF10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 7.833333333333333
     },
     "AG1": {
      "bold": true,
@@ -366,13 +400,19 @@
      "num_format": "0.0",
      "value": 0.0
     },
-    "AG14": {
+    "AG11": {
+     "fill": "FFE0E0E0",
+     "formula": "AG9-AG10",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "AG15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "Sa, 28. Mär"
     },
-    "AG15": {
+    "AG16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -397,14 +437,14 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "AG8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
+    "AG7": {
+     "fill": "FFF5F5F5",
      "value": null
     },
     "AG9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(AG3:AG5)+MIN(SUM(AG6:AG7),AG10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 0.0
     },
     "AH1": {
@@ -416,15 +456,21 @@
     "AH10": {
      "fill": "FFE0E0E0",
      "num_format": "0.0",
+     "value": 0.0
+    },
+    "AH11": {
+     "fill": "FFE0E0E0",
+     "formula": "AH9-AH10",
+     "num_format": "0.0",
      "value": 2.0
     },
-    "AH14": {
+    "AH15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "So, 29. Mär"
     },
-    "AH15": {
+    "AH16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -450,15 +496,15 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "AH8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": 2.0
+    "AH7": {
+     "fill": "FFF5F5F5",
+     "value": null
     },
     "AH9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": 0.0
+     "formula": "SUM(AH3:AH5)+MIN(SUM(AH6:AH7),AH10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 2.0
     },
     "AI1": {
      "bold": true,
@@ -467,17 +513,23 @@
      "value": "Mo, 30. Mär"
     },
     "AI10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AI11": {
      "fill": "FFFCE4D6",
+     "formula": "AI9-AI10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "AI14": {
+    "AI15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mo, 30. Mär"
     },
-    "AI15": {
+    "AI16": {
      "value": null
     },
     "AI2": {
@@ -498,15 +550,14 @@
     "AI6": {
      "value": null
     },
-    "AI8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "AI7": {
+     "value": null
     },
     "AI9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AI3:AI5)+MIN(SUM(AI6:AI7),AI10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "AJ1": {
      "bold": true,
@@ -515,17 +566,23 @@
      "value": "Di, 31. Mär"
     },
     "AJ10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "AJ11": {
      "fill": "FFFCE4D6",
+     "formula": "AJ9-AJ10",
      "num_format": "0.0",
      "value": 8.0
     },
-    "AJ14": {
+    "AJ15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Di, 31. Mär"
     },
-    "AJ15": {
+    "AJ16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -546,18 +603,17 @@
      "value": null
     },
     "AJ6": {
+     "value": null
+    },
+    "AJ7": {
      "num_format": "0.0",
      "value": 7.5
-    },
-    "AJ8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 15.5
     },
     "AJ9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(AJ3:AJ5)+MIN(SUM(AJ6:AJ7),AJ10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 15.5
     },
     "B1": {
      "bold": true,
@@ -566,17 +622,22 @@
      "value": "Kontierung"
     },
     "B10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": null
+    },
+    "B11": {
      "fill": "FFFCE4D6",
      "num_format": "0.0",
      "value": null
     },
-    "B14": {
+    "B15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Kontierung"
     },
-    "B15": {
+    "B16": {
      "value": null
     },
     "B2": {
@@ -596,14 +657,12 @@
     "B6": {
      "value": null
     },
-    "B8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
+    "B7": {
      "value": null
     },
     "B9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
+     "fill": "FFFFF2CC",
+     "num_format": "0.0;-0.0;;@",
      "value": null
     },
     "C1": {
@@ -613,17 +672,22 @@
      "value": "Cost Center"
     },
     "C10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": null
+    },
+    "C11": {
      "fill": "FFFCE4D6",
      "num_format": "0.0",
      "value": null
     },
-    "C14": {
+    "C15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Cost Center"
     },
-    "C15": {
+    "C16": {
      "value": null
     },
     "C2": {
@@ -643,14 +707,12 @@
     "C6": {
      "value": null
     },
-    "C8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
+    "C7": {
      "value": null
     },
     "C9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
+     "fill": "FFFFF2CC",
+     "num_format": "0.0;-0.0;;@",
      "value": null
     },
     "D1": {
@@ -660,17 +722,22 @@
      "value": "Project Code"
     },
     "D10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": null
+    },
+    "D11": {
      "fill": "FFFCE4D6",
      "num_format": "0.0",
      "value": null
     },
-    "D14": {
+    "D15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Project Code"
     },
-    "D15": {
+    "D16": {
      "value": null
     },
     "D2": {
@@ -690,14 +757,12 @@
     "D6": {
      "value": null
     },
-    "D8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
+    "D7": {
      "value": null
     },
     "D9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
+     "fill": "FFFFF2CC",
+     "num_format": "0.0;-0.0;;@",
      "value": null
     },
     "E1": {
@@ -707,17 +772,24 @@
      "value": "Gesamtstunden"
     },
     "E10": {
+     "fill": "FFDDEBF7",
+     "formula": "SUM(F10:AJ10)",
+     "num_format": "0.0",
+     "value": 165.0
+    },
+    "E11": {
      "fill": "FFFCE4D6",
+     "formula": "SUM(F11:AJ11)",
      "num_format": "0.0",
      "value": 29.833333333333332
     },
-    "E14": {
+    "E15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Gesamtstunden"
     },
-    "E15": {
+    "E16": {
      "num_format": "0.0",
      "value": 9.0
     },
@@ -727,30 +799,35 @@
      "value": null
     },
     "E3": {
+     "formula": "SUM(F3:AJ3)",
      "num_format": "0.0",
      "value": 17.0
     },
     "E4": {
+     "formula": "SUM(F4:AJ4)",
      "num_format": "0.0",
      "value": 134.83333333333334
     },
     "E5": {
+     "formula": "SUM(F5:AJ5)",
      "num_format": "0.0",
      "value": 13.0
     },
     "E6": {
+     "formula": "SUM(F6:AJ6)",
      "num_format": "0.0",
-     "value": 30.0
+     "value": 7.5
     },
-    "E8": {
-     "fill": "FFFFF2CC",
+    "E7": {
+     "formula": "SUM(F7:AJ7)",
      "num_format": "0.0",
-     "value": 194.83333333333334
+     "value": 22.5
     },
     "E9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 165.0
+     "fill": "FFFFF2CC",
+     "formula": "SUM(F9:AJ9)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 194.83333333333334
     },
     "F1": {
      "bold": true,
@@ -763,13 +840,19 @@
      "num_format": "0.0",
      "value": 0.0
     },
-    "F14": {
+    "F11": {
+     "fill": "FFE0E0E0",
+     "formula": "F9-F10",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "F15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "So, 01. Mär"
     },
-    "F15": {
+    "F16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -794,14 +877,14 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "F8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
+    "F7": {
+     "fill": "FFF5F5F5",
      "value": null
     },
     "F9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(F3:F5)+MIN(SUM(F6:F7),F10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 0.0
     },
     "G1": {
@@ -811,17 +894,23 @@
      "value": "Mo, 02. Mär"
     },
     "G10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "G11": {
      "fill": "FFFCE4D6",
+     "formula": "G9-G10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "G14": {
+    "G15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mo, 02. Mär"
     },
-    "G15": {
+    "G16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -844,15 +933,14 @@
     "G6": {
      "value": null
     },
-    "G8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "G7": {
+     "value": null
     },
     "G9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(G3:G5)+MIN(SUM(G6:G7),G10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "H1": {
      "bold": true,
@@ -861,17 +949,23 @@
      "value": "Di, 03. Mär"
     },
     "H10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "H11": {
      "fill": "FFFCE4D6",
+     "formula": "H9-H10",
      "num_format": "0.0",
      "value": 3.5
     },
-    "H14": {
+    "H15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Di, 03. Mär"
     },
-    "H15": {
+    "H16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -893,15 +987,14 @@
     "H6": {
      "value": null
     },
-    "H8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 11.0
+    "H7": {
+     "value": null
     },
     "H9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(H3:H5)+MIN(SUM(H6:H7),H10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 11.0
     },
     "I1": {
      "bold": true,
@@ -910,17 +1003,23 @@
      "value": "Mi, 04. Mär"
     },
     "I10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "I11": {
      "fill": "FFFCE4D6",
+     "formula": "I9-I10",
      "num_format": "0.0",
      "value": 1.75
     },
-    "I14": {
+    "I15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mi, 04. Mär"
     },
-    "I15": {
+    "I16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -942,15 +1041,14 @@
     "I6": {
      "value": null
     },
-    "I8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 9.25
+    "I7": {
+     "value": null
     },
     "I9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(I3:I5)+MIN(SUM(I6:I7),I10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 9.25
     },
     "J1": {
      "bold": true,
@@ -959,17 +1057,23 @@
      "value": "Do, 05. Mär"
     },
     "J10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "J11": {
      "fill": "FFFCE4D6",
+     "formula": "J9-J10",
      "num_format": "0.0",
      "value": 2.5
     },
-    "J14": {
+    "J15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Do, 05. Mär"
     },
-    "J15": {
+    "J16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -992,15 +1096,14 @@
     "J6": {
      "value": null
     },
-    "J8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 10.0
+    "J7": {
+     "value": null
     },
     "J9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(J3:J5)+MIN(SUM(J6:J7),J10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 10.0
     },
     "K1": {
      "bold": true,
@@ -1009,17 +1112,23 @@
      "value": "Fr, 06. Mär"
     },
     "K10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "K11": {
      "fill": "FFFCE4D6",
+     "formula": "K9-K10",
      "num_format": "0.0",
      "value": 2.0
     },
-    "K14": {
+    "K15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Fr, 06. Mär"
     },
-    "K15": {
+    "K16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1042,15 +1151,14 @@
     "K6": {
      "value": null
     },
-    "K8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 9.5
+    "K7": {
+     "value": null
     },
     "K9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(K3:K5)+MIN(SUM(K6:K7),K10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 9.5
     },
     "L1": {
      "bold": true,
@@ -1061,15 +1169,21 @@
     "L10": {
      "fill": "FFE0E0E0",
      "num_format": "0.0",
+     "value": 0.0
+    },
+    "L11": {
+     "fill": "FFE0E0E0",
+     "formula": "L9-L10",
+     "num_format": "0.0",
      "value": 3.0
     },
-    "L14": {
+    "L15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "Sa, 07. Mär"
     },
-    "L15": {
+    "L16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -1095,15 +1209,15 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "L8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": 3.0
+    "L7": {
+     "fill": "FFF5F5F5",
+     "value": null
     },
     "L9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": 0.0
+     "formula": "SUM(L3:L5)+MIN(SUM(L6:L7),L10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 3.0
     },
     "M1": {
      "bold": true,
@@ -1114,15 +1228,21 @@
     "M10": {
      "fill": "FFE0E0E0",
      "num_format": "0.0",
+     "value": 0.0
+    },
+    "M11": {
+     "fill": "FFE0E0E0",
+     "formula": "M9-M10",
+     "num_format": "0.0",
      "value": 1.0
     },
-    "M14": {
+    "M15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "So, 08. Mär"
     },
-    "M15": {
+    "M16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -1148,15 +1268,15 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "M8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": 1.0
+    "M7": {
+     "fill": "FFF5F5F5",
+     "value": null
     },
     "M9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": 0.0
+     "formula": "SUM(M3:M5)+MIN(SUM(M6:M7),M10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 1.0
     },
     "N1": {
      "bold": true,
@@ -1165,17 +1285,23 @@
      "value": "Mo, 09. Mär"
     },
     "N10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "N11": {
      "fill": "FFFCE4D6",
+     "formula": "N9-N10",
      "num_format": "0.0",
      "value": 0.0
     },
-    "N14": {
+    "N15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mo, 09. Mär"
     },
-    "N15": {
+    "N16": {
      "value": null
     },
     "N2": {
@@ -1193,17 +1319,16 @@
      "value": null
     },
     "N6": {
-     "num_format": "0.0",
-     "value": 7.5
+     "value": null
     },
-    "N8": {
-     "fill": "FFFFF2CC",
+    "N7": {
      "num_format": "0.0",
      "value": 7.5
     },
     "N9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
+     "fill": "FFFFF2CC",
+     "formula": "SUM(N3:N5)+MIN(SUM(N6:N7),N10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 7.5
     },
     "O1": {
@@ -1213,17 +1338,23 @@
      "value": "Di, 10. Mär"
     },
     "O10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "O11": {
      "fill": "FFFCE4D6",
+     "formula": "O9-O10",
      "num_format": "0.0",
      "value": 0.0
     },
-    "O14": {
+    "O15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Di, 10. Mär"
     },
-    "O15": {
+    "O16": {
      "value": null
     },
     "O2": {
@@ -1241,17 +1372,16 @@
      "value": null
     },
     "O6": {
-     "num_format": "0.0",
-     "value": 7.5
+     "value": null
     },
-    "O8": {
-     "fill": "FFFFF2CC",
+    "O7": {
      "num_format": "0.0",
      "value": 7.5
     },
     "O9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
+     "fill": "FFFFF2CC",
+     "formula": "SUM(O3:O5)+MIN(SUM(O6:O7),O10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 7.5
     },
     "P1": {
@@ -1261,17 +1391,23 @@
      "value": "Mi, 11. Mär"
     },
     "P10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "P11": {
      "fill": "FFFCE4D6",
+     "formula": "P9-P10",
      "num_format": "0.0",
      "value": 0.0
     },
-    "P14": {
+    "P15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mi, 11. Mär"
     },
-    "P15": {
+    "P16": {
      "value": null
     },
     "P2": {
@@ -1292,14 +1428,13 @@
      "num_format": "0.0",
      "value": 7.5
     },
-    "P8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 7.5
+    "P7": {
+     "value": null
     },
     "P9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
+     "fill": "FFFFF2CC",
+     "formula": "SUM(P3:P5)+MIN(SUM(P6:P7),P10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 7.5
     },
     "Q1": {
@@ -1309,17 +1444,23 @@
      "value": "Do, 12. Mär"
     },
     "Q10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "Q11": {
      "fill": "FFFCE4D6",
+     "formula": "Q9-Q10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "Q14": {
+    "Q15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Do, 12. Mär"
     },
-    "Q15": {
+    "Q16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1342,15 +1483,14 @@
     "Q6": {
      "value": null
     },
-    "Q8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "Q7": {
+     "value": null
     },
     "Q9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(Q3:Q5)+MIN(SUM(Q6:Q7),Q10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "R1": {
      "bold": true,
@@ -1359,17 +1499,23 @@
      "value": "Fr, 13. Mär"
     },
     "R10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "R11": {
      "fill": "FFFCE4D6",
+     "formula": "R9-R10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "R14": {
+    "R15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Fr, 13. Mär"
     },
-    "R15": {
+    "R16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1392,15 +1538,14 @@
     "R6": {
      "value": null
     },
-    "R8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "R7": {
+     "value": null
     },
     "R9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(R3:R5)+MIN(SUM(R6:R7),R10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "S1": {
      "bold": true,
@@ -1413,13 +1558,19 @@
      "num_format": "0.0",
      "value": 0.0
     },
-    "S14": {
+    "S11": {
+     "fill": "FFE0E0E0",
+     "formula": "S9-S10",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "S15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "Sa, 14. Mär"
     },
-    "S15": {
+    "S16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -1444,14 +1595,14 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "S8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
+    "S7": {
+     "fill": "FFF5F5F5",
      "value": null
     },
     "S9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(S3:S5)+MIN(SUM(S6:S7),S10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 0.0
     },
     "T1": {
@@ -1465,13 +1616,19 @@
      "num_format": "0.0",
      "value": 0.0
     },
-    "T14": {
+    "T11": {
+     "fill": "FFE0E0E0",
+     "formula": "T9-T10",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "T15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "So, 15. Mär"
     },
-    "T15": {
+    "T16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -1496,14 +1653,14 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "T8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
+    "T7": {
+     "fill": "FFF5F5F5",
      "value": null
     },
     "T9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(T3:T5)+MIN(SUM(T6:T7),T10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 0.0
     },
     "U1": {
@@ -1513,17 +1670,23 @@
      "value": "Mo, 16. Mär"
     },
     "U10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "U11": {
      "fill": "FFFCE4D6",
+     "formula": "U9-U10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "U14": {
+    "U15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mo, 16. Mär"
     },
-    "U15": {
+    "U16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1546,15 +1709,14 @@
     "U6": {
      "value": null
     },
-    "U8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "U7": {
+     "value": null
     },
     "U9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(U3:U5)+MIN(SUM(U6:U7),U10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "V1": {
      "bold": true,
@@ -1563,17 +1725,23 @@
      "value": "Di, 17. Mär"
     },
     "V10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "V11": {
      "fill": "FFFCE4D6",
+     "formula": "V9-V10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "V14": {
+    "V15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Di, 17. Mär"
     },
-    "V15": {
+    "V16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1596,15 +1764,14 @@
     "V6": {
      "value": null
     },
-    "V8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "V7": {
+     "value": null
     },
     "V9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(V3:V5)+MIN(SUM(V6:V7),V10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "W1": {
      "bold": true,
@@ -1613,17 +1780,23 @@
      "value": "Mi, 18. Mär"
     },
     "W10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "W11": {
      "fill": "FFFCE4D6",
+     "formula": "W9-W10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "W14": {
+    "W15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Mi, 18. Mär"
     },
-    "W15": {
+    "W16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1647,15 +1820,14 @@
     "W6": {
      "value": null
     },
-    "W8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "W7": {
+     "value": null
     },
     "W9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(W3:W5)+MIN(SUM(W6:W7),W10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "X1": {
      "bold": true,
@@ -1664,17 +1836,23 @@
      "value": "Do, 19. Mär"
     },
     "X10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "X11": {
      "fill": "FFFCE4D6",
+     "formula": "X9-X10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "X14": {
+    "X15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Do, 19. Mär"
     },
-    "X15": {
+    "X16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1696,15 +1874,14 @@
     "X6": {
      "value": null
     },
-    "X8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "X7": {
+     "value": null
     },
     "X9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(X3:X5)+MIN(SUM(X6:X7),X10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "Y1": {
      "bold": true,
@@ -1713,17 +1890,23 @@
      "value": "Fr, 20. Mär"
     },
     "Y10": {
+     "fill": "FFDDEBF7",
+     "num_format": "0.0",
+     "value": 7.5
+    },
+    "Y11": {
      "fill": "FFFCE4D6",
+     "formula": "Y9-Y10",
      "num_format": "0.0",
      "value": 0.5
     },
-    "Y14": {
+    "Y15": {
      "bold": true,
      "fill": "FF4472C4",
      "font_color": "FFFFFFFF",
      "value": "Fr, 20. Mär"
     },
-    "Y15": {
+    "Y16": {
      "num_format": "0.0",
      "value": 0.5
     },
@@ -1746,15 +1929,14 @@
     "Y6": {
      "value": null
     },
-    "Y8": {
-     "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": 8.0
+    "Y7": {
+     "value": null
     },
     "Y9": {
-     "fill": "FFDDEBF7",
-     "num_format": "0.0",
-     "value": 7.5
+     "fill": "FFFFF2CC",
+     "formula": "SUM(Y3:Y5)+MIN(SUM(Y6:Y7),Y10)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 8.0
     },
     "Z1": {
      "bold": true,
@@ -1767,13 +1949,19 @@
      "num_format": "0.0",
      "value": 0.0
     },
-    "Z14": {
+    "Z11": {
+     "fill": "FFE0E0E0",
+     "formula": "Z9-Z10",
+     "num_format": "0.0",
+     "value": 0.0
+    },
+    "Z15": {
      "bold": true,
      "fill": "FFE0E0E0",
      "font_color": "FF333333",
      "value": "Sa, 21. Mär"
     },
-    "Z15": {
+    "Z16": {
      "fill": "FFF5F5F5",
      "value": null
     },
@@ -1798,14 +1986,14 @@
      "fill": "FFF5F5F5",
      "value": null
     },
-    "Z8": {
-     "fill": "FFE0E0E0",
-     "num_format": "0.0",
+    "Z7": {
+     "fill": "FFF5F5F5",
      "value": null
     },
     "Z9": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(Z3:Z5)+MIN(SUM(Z6:Z7),Z10)",
+     "num_format": "0.0;-0.0;;@",
      "value": 0.0
     }
    },
@@ -1863,6 +2051,7 @@
      "fill": "FFFFFFFF",
      "font_color": "FF203764",
      "font_size": 18.0,
+     "formula": "Data!E9",
      "num_format": "#,##0.0",
      "value": 194.83333333333334
     },
@@ -1913,6 +2102,7 @@
      "fill": "FFFFFFFF",
      "font_color": "FF203764",
      "font_size": 18.0,
+     "formula": "B5/MAX(1,COUNTIF(Data!F9:AJ9,\">0\"))",
      "num_format": "#,##0.0",
      "value": 7.793333333333334
     },
@@ -2063,36 +2253,46 @@
      "value": "Kategorie"
     },
     "A2": {
+     "formula": "\"Project Apollo (\"&FIXED(B2/SUM(B2:B6)*100,2)&\"%)\"",
      "value": "Project Apollo (69.20%)"
     },
     "A3": {
+     "formula": "\"Internal (\"&FIXED(B3/SUM(B2:B6)*100,2)&\"%)\"",
      "value": "Internal (8.73%)"
     },
     "A4": {
+     "formula": "\"Keine Kontierung (\"&FIXED(B4/SUM(B2:B6)*100,2)&\"%)\"",
      "value": "Keine Kontierung (6.67%)"
     },
     "A5": {
+     "formula": "\"Urlaub (\"&FIXED(B5/SUM(B2:B6)*100,2)&\"%)\"",
      "value": "Urlaub (11.55%)"
     },
     "A6": {
+     "formula": "\"Krankheit (\"&FIXED(B6/SUM(B2:B6)*100,2)&\"%)\"",
      "value": "Krankheit (3.85%)"
     },
     "B1": {
      "value": "Stunden"
     },
     "B2": {
+     "formula": "ROUND(Data!E4,2)",
      "value": 134.83
     },
     "B3": {
+     "formula": "ROUND(Data!E3,2)",
      "value": 17.0
     },
     "B4": {
+     "formula": "ROUND(Data!E5,2)",
      "value": 13.0
     },
     "B5": {
+     "formula": "ROUND(Data!E7,2)",
      "value": 22.5
     },
     "B6": {
+     "formula": "ROUND(Data!E6,2)",
      "value": 7.5
     },
     "D1": {
@@ -2195,288 +2395,381 @@
      "value": "Arbeit"
     },
     "E10": {
+     "formula": "ROUND(SUM(Data!N3:N5),2)",
      "value": 0.0
     },
     "E11": {
+     "formula": "ROUND(SUM(Data!O3:O5),2)",
      "value": 0.0
     },
     "E12": {
+     "formula": "ROUND(SUM(Data!P3:P5),2)",
      "value": 0.0
     },
     "E13": {
+     "formula": "ROUND(SUM(Data!Q3:Q5),2)",
      "value": 8.0
     },
     "E14": {
+     "formula": "ROUND(SUM(Data!R3:R5),2)",
      "value": 8.0
     },
     "E15": {
+     "formula": "ROUND(SUM(Data!S3:S5),2)",
      "value": 0.0
     },
     "E16": {
+     "formula": "ROUND(SUM(Data!T3:T5),2)",
      "value": 0.0
     },
     "E17": {
+     "formula": "ROUND(SUM(Data!U3:U5),2)",
      "value": 8.0
     },
     "E18": {
+     "formula": "ROUND(SUM(Data!V3:V5),2)",
      "value": 8.0
     },
     "E19": {
+     "formula": "ROUND(SUM(Data!W3:W5),2)",
      "value": 8.0
     },
     "E2": {
+     "formula": "ROUND(SUM(Data!F3:F5),2)",
      "value": 0.0
     },
     "E20": {
+     "formula": "ROUND(SUM(Data!X3:X5),2)",
      "value": 8.0
     },
     "E21": {
+     "formula": "ROUND(SUM(Data!Y3:Y5),2)",
      "value": 8.0
     },
     "E22": {
+     "formula": "ROUND(SUM(Data!Z3:Z5),2)",
      "value": 0.0
     },
     "E23": {
+     "formula": "ROUND(SUM(Data!AA3:AA5),2)",
      "value": 0.0
     },
     "E24": {
+     "formula": "ROUND(SUM(Data!AB3:AB5),2)",
      "value": 8.0
     },
     "E25": {
+     "formula": "ROUND(SUM(Data!AC3:AC5),2)",
      "value": 8.0
     },
     "E26": {
+     "formula": "ROUND(SUM(Data!AD3:AD5),2)",
      "value": 8.0
     },
     "E27": {
+     "formula": "ROUND(SUM(Data!AE3:AE5),2)",
      "value": 7.25
     },
     "E28": {
+     "formula": "ROUND(SUM(Data!AF3:AF5),2)",
      "value": 7.83
     },
     "E29": {
+     "formula": "ROUND(SUM(Data!AG3:AG5),2)",
      "value": 0.0
     },
     "E3": {
+     "formula": "ROUND(SUM(Data!G3:G5),2)",
      "value": 8.0
     },
     "E30": {
+     "formula": "ROUND(SUM(Data!AH3:AH5),2)",
      "value": 2.0
     },
     "E31": {
+     "formula": "ROUND(SUM(Data!AI3:AI5),2)",
      "value": 8.0
     },
     "E32": {
+     "formula": "ROUND(SUM(Data!AJ3:AJ5),2)",
      "value": 8.0
     },
     "E4": {
+     "formula": "ROUND(SUM(Data!H3:H5),2)",
      "value": 11.0
     },
     "E5": {
+     "formula": "ROUND(SUM(Data!I3:I5),2)",
      "value": 9.25
     },
     "E6": {
+     "formula": "ROUND(SUM(Data!J3:J5),2)",
      "value": 10.0
     },
     "E7": {
+     "formula": "ROUND(SUM(Data!K3:K5),2)",
      "value": 9.5
     },
     "E8": {
+     "formula": "ROUND(SUM(Data!L3:L5),2)",
      "value": 3.0
     },
     "E9": {
+     "formula": "ROUND(SUM(Data!M3:M5),2)",
      "value": 1.0
     },
     "F1": {
      "value": "Urlaub"
     },
     "F10": {
+     "formula": "ROUND(MIN(SUM(Data!N6,Data!N7),Data!N10)-MIN(SUM(Data!N6),Data!N10),2)",
      "value": 7.5
     },
     "F11": {
+     "formula": "ROUND(MIN(SUM(Data!O6,Data!O7),Data!O10)-MIN(SUM(Data!O6),Data!O10),2)",
      "value": 7.5
     },
     "F12": {
+     "formula": "ROUND(MIN(SUM(Data!P6,Data!P7),Data!P10)-MIN(SUM(Data!P6),Data!P10),2)",
      "value": 0.0
     },
     "F13": {
+     "formula": "ROUND(MIN(SUM(Data!Q6,Data!Q7),Data!Q10)-MIN(SUM(Data!Q6),Data!Q10),2)",
      "value": 0.0
     },
     "F14": {
+     "formula": "ROUND(MIN(SUM(Data!R6,Data!R7),Data!R10)-MIN(SUM(Data!R6),Data!R10),2)",
      "value": 0.0
     },
     "F15": {
+     "formula": "ROUND(MIN(SUM(Data!S6,Data!S7),Data!S10)-MIN(SUM(Data!S6),Data!S10),2)",
      "value": 0.0
     },
     "F16": {
+     "formula": "ROUND(MIN(SUM(Data!T6,Data!T7),Data!T10)-MIN(SUM(Data!T6),Data!T10),2)",
      "value": 0.0
     },
     "F17": {
+     "formula": "ROUND(MIN(SUM(Data!U6,Data!U7),Data!U10)-MIN(SUM(Data!U6),Data!U10),2)",
      "value": 0.0
     },
     "F18": {
+     "formula": "ROUND(MIN(SUM(Data!V6,Data!V7),Data!V10)-MIN(SUM(Data!V6),Data!V10),2)",
      "value": 0.0
     },
     "F19": {
+     "formula": "ROUND(MIN(SUM(Data!W6,Data!W7),Data!W10)-MIN(SUM(Data!W6),Data!W10),2)",
      "value": 0.0
     },
     "F2": {
+     "formula": "ROUND(MIN(SUM(Data!F6,Data!F7),Data!F10)-MIN(SUM(Data!F6),Data!F10),2)",
      "value": 0.0
     },
     "F20": {
+     "formula": "ROUND(MIN(SUM(Data!X6,Data!X7),Data!X10)-MIN(SUM(Data!X6),Data!X10),2)",
      "value": 0.0
     },
     "F21": {
+     "formula": "ROUND(MIN(SUM(Data!Y6,Data!Y7),Data!Y10)-MIN(SUM(Data!Y6),Data!Y10),2)",
      "value": 0.0
     },
     "F22": {
+     "formula": "ROUND(MIN(SUM(Data!Z6,Data!Z7),Data!Z10)-MIN(SUM(Data!Z6),Data!Z10),2)",
      "value": 0.0
     },
     "F23": {
+     "formula": "ROUND(MIN(SUM(Data!AA6,Data!AA7),Data!AA10)-MIN(SUM(Data!AA6),Data!AA10),2)",
      "value": 0.0
     },
     "F24": {
+     "formula": "ROUND(MIN(SUM(Data!AB6,Data!AB7),Data!AB10)-MIN(SUM(Data!AB6),Data!AB10),2)",
      "value": 0.0
     },
     "F25": {
+     "formula": "ROUND(MIN(SUM(Data!AC6,Data!AC7),Data!AC10)-MIN(SUM(Data!AC6),Data!AC10),2)",
      "value": 0.0
     },
     "F26": {
+     "formula": "ROUND(MIN(SUM(Data!AD6,Data!AD7),Data!AD10)-MIN(SUM(Data!AD6),Data!AD10),2)",
      "value": 0.0
     },
     "F27": {
+     "formula": "ROUND(MIN(SUM(Data!AE6,Data!AE7),Data!AE10)-MIN(SUM(Data!AE6),Data!AE10),2)",
      "value": 0.0
     },
     "F28": {
+     "formula": "ROUND(MIN(SUM(Data!AF6,Data!AF7),Data!AF10)-MIN(SUM(Data!AF6),Data!AF10),2)",
      "value": 0.0
     },
     "F29": {
+     "formula": "ROUND(MIN(SUM(Data!AG6,Data!AG7),Data!AG10)-MIN(SUM(Data!AG6),Data!AG10),2)",
      "value": 0.0
     },
     "F3": {
+     "formula": "ROUND(MIN(SUM(Data!G6,Data!G7),Data!G10)-MIN(SUM(Data!G6),Data!G10),2)",
      "value": 0.0
     },
     "F30": {
+     "formula": "ROUND(MIN(SUM(Data!AH6,Data!AH7),Data!AH10)-MIN(SUM(Data!AH6),Data!AH10),2)",
      "value": 0.0
     },
     "F31": {
+     "formula": "ROUND(MIN(SUM(Data!AI6,Data!AI7),Data!AI10)-MIN(SUM(Data!AI6),Data!AI10),2)",
      "value": 0.0
     },
     "F32": {
+     "formula": "ROUND(MIN(SUM(Data!AJ6,Data!AJ7),Data!AJ10)-MIN(SUM(Data!AJ6),Data!AJ10),2)",
      "value": 7.5
     },
     "F4": {
+     "formula": "ROUND(MIN(SUM(Data!H6,Data!H7),Data!H10)-MIN(SUM(Data!H6),Data!H10),2)",
      "value": 0.0
     },
     "F5": {
+     "formula": "ROUND(MIN(SUM(Data!I6,Data!I7),Data!I10)-MIN(SUM(Data!I6),Data!I10),2)",
      "value": 0.0
     },
     "F6": {
+     "formula": "ROUND(MIN(SUM(Data!J6,Data!J7),Data!J10)-MIN(SUM(Data!J6),Data!J10),2)",
      "value": 0.0
     },
     "F7": {
+     "formula": "ROUND(MIN(SUM(Data!K6,Data!K7),Data!K10)-MIN(SUM(Data!K6),Data!K10),2)",
      "value": 0.0
     },
     "F8": {
+     "formula": "ROUND(MIN(SUM(Data!L6,Data!L7),Data!L10)-MIN(SUM(Data!L6),Data!L10),2)",
      "value": 0.0
     },
     "F9": {
+     "formula": "ROUND(MIN(SUM(Data!M6,Data!M7),Data!M10)-MIN(SUM(Data!M6),Data!M10),2)",
      "value": 0.0
     },
     "G1": {
      "value": "Krankheit"
     },
     "G10": {
+     "formula": "ROUND(MIN(SUM(Data!N6),Data!N10),2)",
      "value": 0.0
     },
     "G11": {
+     "formula": "ROUND(MIN(SUM(Data!O6),Data!O10),2)",
      "value": 0.0
     },
     "G12": {
+     "formula": "ROUND(MIN(SUM(Data!P6),Data!P10),2)",
      "value": 7.5
     },
     "G13": {
+     "formula": "ROUND(MIN(SUM(Data!Q6),Data!Q10),2)",
      "value": 0.0
     },
     "G14": {
+     "formula": "ROUND(MIN(SUM(Data!R6),Data!R10),2)",
      "value": 0.0
     },
     "G15": {
+     "formula": "ROUND(MIN(SUM(Data!S6),Data!S10),2)",
      "value": 0.0
     },
     "G16": {
+     "formula": "ROUND(MIN(SUM(Data!T6),Data!T10),2)",
      "value": 0.0
     },
     "G17": {
+     "formula": "ROUND(MIN(SUM(Data!U6),Data!U10),2)",
      "value": 0.0
     },
     "G18": {
+     "formula": "ROUND(MIN(SUM(Data!V6),Data!V10),2)",
      "value": 0.0
     },
     "G19": {
+     "formula": "ROUND(MIN(SUM(Data!W6),Data!W10),2)",
      "value": 0.0
     },
     "G2": {
+     "formula": "ROUND(MIN(SUM(Data!F6),Data!F10),2)",
      "value": 0.0
     },
     "G20": {
+     "formula": "ROUND(MIN(SUM(Data!X6),Data!X10),2)",
      "value": 0.0
     },
     "G21": {
+     "formula": "ROUND(MIN(SUM(Data!Y6),Data!Y10),2)",
      "value": 0.0
     },
     "G22": {
+     "formula": "ROUND(MIN(SUM(Data!Z6),Data!Z10),2)",
      "value": 0.0
     },
     "G23": {
+     "formula": "ROUND(MIN(SUM(Data!AA6),Data!AA10),2)",
      "value": 0.0
     },
     "G24": {
+     "formula": "ROUND(MIN(SUM(Data!AB6),Data!AB10),2)",
      "value": 0.0
     },
     "G25": {
+     "formula": "ROUND(MIN(SUM(Data!AC6),Data!AC10),2)",
      "value": 0.0
     },
     "G26": {
+     "formula": "ROUND(MIN(SUM(Data!AD6),Data!AD10),2)",
      "value": 0.0
     },
     "G27": {
+     "formula": "ROUND(MIN(SUM(Data!AE6),Data!AE10),2)",
      "value": 0.0
     },
     "G28": {
+     "formula": "ROUND(MIN(SUM(Data!AF6),Data!AF10),2)",
      "value": 0.0
     },
     "G29": {
+     "formula": "ROUND(MIN(SUM(Data!AG6),Data!AG10),2)",
      "value": 0.0
     },
     "G3": {
+     "formula": "ROUND(MIN(SUM(Data!G6),Data!G10),2)",
      "value": 0.0
     },
     "G30": {
+     "formula": "ROUND(MIN(SUM(Data!AH6),Data!AH10),2)",
      "value": 0.0
     },
     "G31": {
+     "formula": "ROUND(MIN(SUM(Data!AI6),Data!AI10),2)",
      "value": 0.0
     },
     "G32": {
+     "formula": "ROUND(MIN(SUM(Data!AJ6),Data!AJ10),2)",
      "value": 0.0
     },
     "G4": {
+     "formula": "ROUND(MIN(SUM(Data!H6),Data!H10),2)",
      "value": 0.0
     },
     "G5": {
+     "formula": "ROUND(MIN(SUM(Data!I6),Data!I10),2)",
      "value": 0.0
     },
     "G6": {
+     "formula": "ROUND(MIN(SUM(Data!J6),Data!J10),2)",
      "value": 0.0
     },
     "G7": {
+     "formula": "ROUND(MIN(SUM(Data!K6),Data!K10),2)",
      "value": 0.0
     },
     "G8": {
+     "formula": "ROUND(MIN(SUM(Data!L6),Data!L10),2)",
      "value": 0.0
     },
     "G9": {
+     "formula": "ROUND(MIN(SUM(Data!M6),Data!M10),2)",
      "value": 0.0
     }
    },

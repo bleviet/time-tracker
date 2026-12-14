@@ -83,8 +83,9 @@
     },
     "AA7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(AA3:AA5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "AA8": {
      "fill": "FFDDEBF7",
@@ -93,6 +94,7 @@
     },
     "AA9": {
      "fill": "FFFCE4D6",
+     "formula": "AA7-AA8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -130,7 +132,8 @@
     },
     "AB7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(AB3:AB5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 8.0
     },
     "AB8": {
@@ -140,6 +143,7 @@
     },
     "AB9": {
      "fill": "FFFCE4D6",
+     "formula": "AB7-AB8",
      "num_format": "0.0",
      "value": 0.5
     },
@@ -178,8 +182,9 @@
     },
     "AC7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(AC3:AC5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "AC8": {
      "fill": "FFE0E0E0",
@@ -188,6 +193,7 @@
     },
     "AC9": {
      "fill": "FFE0E0E0",
+     "formula": "AC7-AC8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -227,7 +233,8 @@
     },
     "AD7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
+     "formula": "SUM(AD3:AD5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 1.25
     },
     "AD8": {
@@ -237,6 +244,7 @@
     },
     "AD9": {
      "fill": "FFE0E0E0",
+     "formula": "AD7-AD8",
      "num_format": "0.0",
      "value": 1.25
     },
@@ -274,7 +282,8 @@
     },
     "AE7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(AE3:AE5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 8.0
     },
     "AE8": {
@@ -284,6 +293,7 @@
     },
     "AE9": {
      "fill": "FFFCE4D6",
+     "formula": "AE7-AE8",
      "num_format": "0.0",
      "value": 0.5
     },
@@ -321,7 +331,8 @@
     },
     "AF7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(AF3:AF5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 8.0
     },
     "AF8": {
@@ -331,6 +342,7 @@
     },
     "AF9": {
      "fill": "FFFCE4D6",
+     "formula": "AF7-AF8",
      "num_format": "0.0",
      "value": 0.5
     },
@@ -368,7 +380,8 @@
     },
     "AG7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(AG3:AG5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 8.0
     },
     "AG8": {
@@ -378,6 +391,7 @@
     },
     "AG9": {
      "fill": "FFFCE4D6",
+     "formula": "AG7-AG8",
      "num_format": "0.0",
      "value": 0.5
     },
@@ -415,7 +429,8 @@
     },
     "AH7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(AH3:AH5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 8.0
     },
     "AH8": {
@@ -425,6 +440,7 @@
     },
     "AH9": {
      "fill": "FFFCE4D6",
+     "formula": "AH7-AH8",
      "num_format": "0.0",
      "value": 0.5
     },
@@ -462,7 +478,8 @@
     },
     "AI7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(AI3:AI5)",
+     "num_format": "0.0;-0.0;;@",
      "value": 8.0
     },
     "AI8": {
@@ -472,6 +489,7 @@
     },
     "AI9": {
      "fill": "FFFCE4D6",
+     "formula": "AI7-AI8",
      "num_format": "0.0",
      "value": 0.5
     },
@@ -510,8 +528,9 @@
     },
     "AJ7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(AJ3:AJ5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "AJ8": {
      "fill": "FFE0E0E0",
@@ -520,6 +539,7 @@
     },
     "AJ9": {
      "fill": "FFE0E0E0",
+     "formula": "AJ7-AJ8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -554,7 +574,7 @@
     },
     "B7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "num_format": "0.0;-0.0;;@",
      "value": null
     },
     "B8": {
@@ -598,7 +618,7 @@
     },
     "C7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "num_format": "0.0;-0.0;;@",
      "value": null
     },
     "C8": {
@@ -642,7 +662,7 @@
     },
     "D7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "num_format": "0.0;-0.0;;@",
      "value": null
     },
     "D8": {
@@ -677,29 +697,35 @@
      "value": null
     },
     "E3": {
+     "formula": "SUM(F3:AJ3)",
      "num_format": "0.0",
      "value": 9.0
     },
     "E4": {
+     "formula": "SUM(F4:AJ4)",
      "num_format": "0.0",
      "value": 39.0
     },
     "E5": {
+     "formula": "SUM(F5:AJ5)",
      "num_format": "0.0",
      "value": 1.25
     },
     "E7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
+     "formula": "SUM(F7:AJ7)",
+     "num_format": "0.0;-0.0;;@",
      "value": 49.25
     },
     "E8": {
      "fill": "FFDDEBF7",
+     "formula": "SUM(F8:AJ8)",
      "num_format": "0.0",
      "value": 165.0
     },
     "E9": {
      "fill": "FFFCE4D6",
+     "formula": "SUM(F9:AJ9)",
      "num_format": "0.0",
      "value": -115.75
     },
@@ -734,8 +760,9 @@
     },
     "F7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(F3:F5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "F8": {
      "fill": "FFDDEBF7",
@@ -744,6 +771,7 @@
     },
     "F9": {
      "fill": "FFFCE4D6",
+     "formula": "F7-F8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -778,8 +806,9 @@
     },
     "G7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(G3:G5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "G8": {
      "fill": "FFDDEBF7",
@@ -788,6 +817,7 @@
     },
     "G9": {
      "fill": "FFFCE4D6",
+     "formula": "G7-G8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -826,8 +856,9 @@
     },
     "H7": {
      "fill": "FFBBDEFB",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(H3:H5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "H8": {
      "fill": "FFBBDEFB",
@@ -836,6 +867,7 @@
     },
     "H9": {
      "fill": "FFBBDEFB",
+     "formula": "H7-H8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -874,8 +906,9 @@
     },
     "I7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(I3:I5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "I8": {
      "fill": "FFE0E0E0",
@@ -884,6 +917,7 @@
     },
     "I9": {
      "fill": "FFE0E0E0",
+     "formula": "I7-I8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -918,8 +952,9 @@
     },
     "J7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(J3:J5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "J8": {
      "fill": "FFDDEBF7",
@@ -928,6 +963,7 @@
     },
     "J9": {
      "fill": "FFFCE4D6",
+     "formula": "J7-J8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -962,8 +998,9 @@
     },
     "K7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(K3:K5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "K8": {
      "fill": "FFDDEBF7",
@@ -972,6 +1009,7 @@
     },
     "K9": {
      "fill": "FFFCE4D6",
+     "formula": "K7-K8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1006,8 +1044,9 @@
     },
     "L7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(L3:L5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "L8": {
      "fill": "FFDDEBF7",
@@ -1016,6 +1055,7 @@
     },
     "L9": {
      "fill": "FFFCE4D6",
+     "formula": "L7-L8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1050,8 +1090,9 @@
     },
     "M7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(M3:M5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "M8": {
      "fill": "FFDDEBF7",
@@ -1060,6 +1101,7 @@
     },
     "M9": {
      "fill": "FFFCE4D6",
+     "formula": "M7-M8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1094,8 +1136,9 @@
     },
     "N7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(N3:N5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "N8": {
      "fill": "FFDDEBF7",
@@ -1104,6 +1147,7 @@
     },
     "N9": {
      "fill": "FFFCE4D6",
+     "formula": "N7-N8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1142,8 +1186,9 @@
     },
     "O7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(O3:O5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "O8": {
      "fill": "FFE0E0E0",
@@ -1152,6 +1197,7 @@
     },
     "O9": {
      "fill": "FFE0E0E0",
+     "formula": "O7-O8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -1190,8 +1236,9 @@
     },
     "P7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(P3:P5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "P8": {
      "fill": "FFE0E0E0",
@@ -1200,6 +1247,7 @@
     },
     "P9": {
      "fill": "FFE0E0E0",
+     "formula": "P7-P8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -1234,8 +1282,9 @@
     },
     "Q7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(Q3:Q5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "Q8": {
      "fill": "FFDDEBF7",
@@ -1244,6 +1293,7 @@
     },
     "Q9": {
      "fill": "FFFCE4D6",
+     "formula": "Q7-Q8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1278,8 +1328,9 @@
     },
     "R7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(R3:R5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "R8": {
      "fill": "FFDDEBF7",
@@ -1288,6 +1339,7 @@
     },
     "R9": {
      "fill": "FFFCE4D6",
+     "formula": "R7-R8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1322,8 +1374,9 @@
     },
     "S7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(S3:S5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "S8": {
      "fill": "FFDDEBF7",
@@ -1332,6 +1385,7 @@
     },
     "S9": {
      "fill": "FFFCE4D6",
+     "formula": "S7-S8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1366,8 +1420,9 @@
     },
     "T7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(T3:T5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "T8": {
      "fill": "FFDDEBF7",
@@ -1376,6 +1431,7 @@
     },
     "T9": {
      "fill": "FFFCE4D6",
+     "formula": "T7-T8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1410,8 +1466,9 @@
     },
     "U7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(U3:U5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "U8": {
      "fill": "FFDDEBF7",
@@ -1420,6 +1477,7 @@
     },
     "U9": {
      "fill": "FFFCE4D6",
+     "formula": "U7-U8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1458,8 +1516,9 @@
     },
     "V7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(V3:V5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "V8": {
      "fill": "FFE0E0E0",
@@ -1468,6 +1527,7 @@
     },
     "V9": {
      "fill": "FFE0E0E0",
+     "formula": "V7-V8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -1506,8 +1566,9 @@
     },
     "W7": {
      "fill": "FFE0E0E0",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(W3:W5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "W8": {
      "fill": "FFE0E0E0",
@@ -1516,6 +1577,7 @@
     },
     "W9": {
      "fill": "FFE0E0E0",
+     "formula": "W7-W8",
      "num_format": "0.0",
      "value": 0.0
     },
@@ -1550,8 +1612,9 @@
     },
     "X7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(X3:X5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "X8": {
      "fill": "FFDDEBF7",
@@ -1560,6 +1623,7 @@
     },
     "X9": {
      "fill": "FFFCE4D6",
+     "formula": "X7-X8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1594,8 +1658,9 @@
     },
     "Y7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(Y3:Y5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "Y8": {
      "fill": "FFDDEBF7",
@@ -1604,6 +1669,7 @@
     },
     "Y9": {
      "fill": "FFFCE4D6",
+     "formula": "Y7-Y8",
      "num_format": "0.0",
      "value": -7.5
     },
@@ -1638,8 +1704,9 @@
     },
     "Z7": {
      "fill": "FFFFF2CC",
-     "num_format": "0.0",
-     "value": null
+     "formula": "SUM(Z3:Z5)",
+     "num_format": "0.0;-0.0;;@",
+     "value": 0.0
     },
     "Z8": {
      "fill": "FFDDEBF7",
@@ -1648,6 +1715,7 @@
     },
     "Z9": {
      "fill": "FFFCE4D6",
+     "formula": "Z7-Z8",
      "num_format": "0.0",
      "value": -7.5
     }
@@ -1706,6 +1774,7 @@
      "fill": "FFFFFFFF",
      "font_color": "FF203764",
      "font_size": 18.0,
+     "formula": "Data!E7",
      "num_format": "#,##0.0",
      "value": 49.25
     },
@@ -1756,6 +1825,7 @@
      "fill": "FFFFFFFF",
      "font_color": "FF203764",
      "font_size": 18.0,
+     "formula": "B5/MAX(1,COUNTIF(Data!F7:AJ7,\">0\"))",
      "num_format": "#,##0.0",
      "value": 7.035714285714286
     },
@@ -1903,24 +1973,30 @@
      "value": "Kategorie"
     },
     "A2": {
+     "formula": "\"Project Apollo (\"&FIXED(B2/SUM(B2:B4)*100,2)&\"%)\"",
      "value": "Project Apollo (79.19%)"
     },
     "A3": {
+     "formula": "\"Internal (\"&FIXED(B3/SUM(B2:B4)*100,2)&\"%)\"",
      "value": "Internal (18.27%)"
     },
     "A4": {
+     "formula": "\"Keine Kontierung (\"&FIXED(B4/SUM(B2:B4)*100,2)&\"%)\"",
      "value": "Keine Kontierung (2.54%)"
     },
     "B1": {
      "value": "Stunden"
     },
     "B2": {
+     "formula": "ROUND(Data!E4,2)",
      "value": 39.0
     },
     "B3": {
+     "formula": "ROUND(Data!E3,2)",
      "value": 9.0
     },
     "B4": {
+     "formula": "ROUND(Data!E5,2)",
      "value": 1.25
     },
     "D1": {
@@ -2023,96 +2099,127 @@
      "value": "Arbeit"
     },
     "E10": {
+     "formula": "ROUND(SUM(Data!N3:N5),2)",
      "value": 0.0
     },
     "E11": {
+     "formula": "ROUND(SUM(Data!O3:O5),2)",
      "value": 0.0
     },
     "E12": {
+     "formula": "ROUND(SUM(Data!P3:P5),2)",
      "value": 0.0
     },
     "E13": {
+     "formula": "ROUND(SUM(Data!Q3:Q5),2)",
      "value": 0.0
     },
     "E14": {
+     "formula": "ROUND(SUM(Data!R3:R5),2)",
      "value": 0.0
     },
     "E15": {
+     "formula": "ROUND(SUM(Data!S3:S5),2)",
      "value": 0.0
     },
     "E16": {
+     "formula": "ROUND(SUM(Data!T3:T5),2)",
      "value": 0.0
     },
     "E17": {
+     "formula": "ROUND(SUM(Data!U3:U5),2)",
      "value": 0.0
     },
     "E18": {
+     "formula": "ROUND(SUM(Data!V3:V5),2)",
      "value": 0.0
     },
     "E19": {
+     "formula": "ROUND(SUM(Data!W3:W5),2)",
      "value": 0.0
     },
     "E2": {
+     "formula": "ROUND(SUM(Data!F3:F5),2)",
      "value": 0.0
     },
     "E20": {
+     "formula": "ROUND(SUM(Data!X3:X5),2)",
      "value": 0.0
     },
     "E21": {
+     "formula": "ROUND(SUM(Data!Y3:Y5),2)",
      "value": 0.0
     },
     "E22": {
+     "formula": "ROUND(SUM(Data!Z3:Z5),2)",
      "value": 0.0
     },
     "E23": {
+     "formula": "ROUND(SUM(Data!AA3:AA5),2)",
      "value": 0.0
     },
     "E24": {
+     "formula": "ROUND(SUM(Data!AB3:AB5),2)",
      "value": 8.0
     },
     "E25": {
+     "formula": "ROUND(SUM(Data!AC3:AC5),2)",
      "value": 0.0
     },
     "E26": {
+     "formula": "ROUND(SUM(Data!AD3:AD5),2)",
      "value": 1.25
     },
     "E27": {
+     "formula": "ROUND(SUM(Data!AE3:AE5),2)",
      "value": 8.0
     },
     "E28": {
+     "formula": "ROUND(SUM(Data!AF3:AF5),2)",
      "value": 8.0
     },
     "E29": {
+     "formula": "ROUND(SUM(Data!AG3:AG5),2)",
      "value": 8.0
     },
     "E3": {
+     "formula": "ROUND(SUM(Data!G3:G5),2)",
      "value": 0.0
     },
     "E30": {
+     "formula": "ROUND(SUM(Data!AH3:AH5),2)",
      "value": 8.0
     },
     "E31": {
+     "formula": "ROUND(SUM(Data!AI3:AI5),2)",
      "value": 8.0
     },
     "E32": {
+     "formula": "ROUND(SUM(Data!AJ3:AJ5),2)",
      "value": 0.0
     },
     "E4": {
+     "formula": "ROUND(SUM(Data!H3:H5),2)",
      "value": 0.0
     },
     "E5": {
+     "formula": "ROUND(SUM(Data!I3:I5),2)",
      "value": 0.0
     },
     "E6": {
+     "formula": "ROUND(SUM(Data!J3:J5),2)",
      "value": 0.0
     },
     "E7": {
+     "formula": "ROUND(SUM(Data!K3:K5),2)",
      "value": 0.0
     },
     "E8": {
+     "formula": "ROUND(SUM(Data!L3:L5),2)",
      "value": 0.0
     },
     "E9": {
+     "formula": "ROUND(SUM(Data!M3:M5),2)",
      "value": 0.0
     },
     "F1": {

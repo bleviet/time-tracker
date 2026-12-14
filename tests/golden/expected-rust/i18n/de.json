@@ -217,6 +217,7 @@
  "report.dashboard.total_hours": "Gesamtstunden",
  "report.dashboard.work_distribution": "Arbeitsverteilung",
  "report.done": "Fertig!",
+ "report.excel_note": "Die Summen in der Excel-Datei sind Formeln: Korrigieren Sie dort Stunden, rechnen sie neu. Korrekturen in der Datei gelangen nicht in die App; ändern Sie dafür die Einträge im Verlauf.",
  "report.excluded_hint": "Im Bericht aufgeführt, in keiner Summe gezählt.",
  "report.excluded_tasks": "Ausgeschlossene Aufgaben",
  "report.failed": "Berichtserstellung fehlgeschlagen:\n{error}",

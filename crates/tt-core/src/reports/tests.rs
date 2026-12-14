@@ -179,9 +179,18 @@ fn time_off_credits_the_target_sickness_first() {
     let tuesday = day(&data, "2026-06-02");
     assert_eq!((tuesday.total(), tuesday.overtime()), (9 * H, H));
     assert_eq!(tuesday.info(Lang::De), "Urlaub");
-    let off = data.counted.last().unwrap();
-    assert_eq!(off.tasks, "Krank, Urlaub");
-    assert_eq!(off.total(), 12 * H);
+    let off: Vec<_> = data
+        .counted
+        .iter()
+        .filter_map(|row| Some((row.time_off?, row.tasks.as_str(), row.total())))
+        .collect();
+    assert_eq!(
+        off,
+        [
+            (TimeOffKind::Sickness, "Krank", 6 * H),
+            (TimeOffKind::Vacation, "Urlaub", 6 * H),
+        ]
+    );
 }
 
 #[test]
