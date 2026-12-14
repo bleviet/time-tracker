@@ -1,0 +1,4 @@
+# Rust's bundled LLD links Windows builds about twice as fast as the MSVC linker: a one-file
+# change rebuilds tt-app in about 7 s instead of 13 to 27 s.
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
