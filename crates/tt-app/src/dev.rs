@@ -15,6 +15,7 @@
 //! | `quit` | the quit command |
 //! | `history ...` | the history window: see `history::dev::run` |
 //! | `state` | nothing: only writes the state file |
+//! | `move <x> <y>` | puts the timer window at physical `x y` (off every monitor simulates an unplugged one) |
 //! | `open <reports\|tasks\|accounting\|settings>` | opens the window |
 //! | `settings state <CODE>` / `settings autostart <on\|off>` | sets the field in the settings dialog and saves |
 //! | `report <matrix\|detailed\|excel> <YYYY-MM> <file>` | the report window's Generate, with `<file>` as the save dialog's answer |
@@ -97,6 +98,7 @@ pub fn run(app: &mut App, line: &str) {
         "confirm" => app.handle(Msg::Confirm(rest == "yes")),
         "message" => app.handle(Msg::MessageClosed),
         "history" => crate::history::dev::run(app, rest),
+        "move" => app.dev_move(rest),
         "state" => {}
         _ => eprintln!("dev: unknown command {line:?}"),
     }

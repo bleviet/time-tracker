@@ -326,6 +326,17 @@ impl App {
             Msg::DismissSuggestions => self.show_suggestions(Vec::new()),
             Msg::Tick => {
                 self.timer_event(Event::Tick, now);
+                if self.window_visible {
+                    // Monitors come and go while the window is open, too.
+                    let height = self.window.get_bar_height()
+                        + self.window.get_row_height() * self.suggestion_model.row_count() as f32;
+                    ui::keep_reachable(
+                        self.window.window(),
+                        self.window.get_bar_width(),
+                        height,
+                        Place::BottomRight,
+                    );
+                }
                 #[cfg(feature = "dev-hooks")]
                 self.run_dev_commands();
             }
@@ -615,6 +626,14 @@ impl App {
                     Place::BottomRight,
                 );
             }
+            // A position kept from a monitor that is gone since (an unplugged dock) would show
+            // the window where nobody can see it: it has no frame and no taskbar button.
+            ui::keep_reachable(
+                window,
+                self.window.get_bar_width(),
+                height,
+                Place::BottomRight,
+            );
             if let Err(e) = self.window.show() {
                 eprintln!("timer window: {e}");
                 return;
@@ -772,6 +791,19 @@ impl App {
         self.dev.report(&state);
     }
 
+    /// Puts the timer window at physical `x y`, as a monitor that is unplugged later leaves it.
+    #[cfg(feature = "dev-hooks")]
+    pub(crate) fn dev_move(&mut self, rest: &str) {
+        let mut parts = rest.split_whitespace().map(str::parse::<i32>);
+        match (parts.next(), parts.next()) {
+            (Some(Ok(x)), Some(Ok(y))) => self
+                .window
+                .window()
+                .set_position(slint::PhysicalPosition::new(x, y)),
+            _ => eprintln!("dev: move needs <x> <y>"),
+        }
+    }
+
     #[cfg(feature = "dev-hooks")]
     pub(crate) fn dev_state(&self) -> String {
         let state = match self.timer.state() {
@@ -788,7 +820,10 @@ impl App {
             .map(|(name, _)| name)
             .collect();
         format!(
-            "state={state} away_dialog={} restore_dialog={} message_dialog={} suggestions={} offset_s={} forms={} {}",
+            "state={state} timer_visible={} timer_pos={},{} away_dialog={} restore_dialog={} message_dialog={} suggestions={} offset_s={} forms={} {}",
+            self.window_visible,
+            self.window.window().position().x,
+            self.window.window().position().y,
             open(self.away.as_ref().map(|d| d.window())),
             open(self.question.as_ref().map(|d| d.window())),
             open(self.messages.as_ref().map(|d| d.window())),

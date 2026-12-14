@@ -63,6 +63,78 @@ pub fn place(window: &slint::Window, width: f32, height: f32, place: Place) {
     )));
 }
 
+/// A rectangle in physical pixels: left, top, width, height.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rect {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// How much of a window must lie on one monitor for the user to grab it with the mouse.
+const GRAB_WIDTH: u32 = 60;
+const GRAB_HEIGHT: u32 = 20;
+
+/// Whether the user can still see and grab `window` on one of `monitors`.
+///
+/// The timer window has no frame and no taskbar button, so a window left on a monitor that
+/// was unplugged (a USB-C dock, say) cannot be found or dragged back. Unknown geometry (no
+/// monitors reported) counts as reachable, so the app never moves a window on a guess.
+pub fn reachable(window: Rect, monitors: &[Rect]) -> bool {
+    if monitors.is_empty() {
+        return true;
+    }
+    let need_w = GRAB_WIDTH.min(window.width).max(1);
+    let need_h = GRAB_HEIGHT.min(window.height).max(1);
+    monitors.iter().any(|m| {
+        let left = i64::from(window.x).max(i64::from(m.x));
+        let top = i64::from(window.y).max(i64::from(m.y));
+        let right = (i64::from(window.x) + i64::from(window.width))
+            .min(i64::from(m.x) + i64::from(m.width));
+        let bottom = (i64::from(window.y) + i64::from(window.height))
+            .min(i64::from(m.y) + i64::from(m.height));
+        right - left >= i64::from(need_w) && bottom - top >= i64::from(need_h)
+    })
+}
+
+/// Moves `window` to `place` on the primary screen when no connected monitor shows enough of
+/// it. Returns whether it moved. Where the OS does not report window positions (Wayland),
+/// nothing moves.
+pub fn keep_reachable(window: &slint::Window, width: f32, height: f32, place: Place) -> bool {
+    let geometry = window
+        .with_winit_window(|w| {
+            let position = w.outer_position().ok()?;
+            let size = w.outer_size();
+            let monitors: Vec<Rect> = w
+                .available_monitors()
+                .map(|m| Rect {
+                    x: m.position().x,
+                    y: m.position().y,
+                    width: m.size().width,
+                    height: m.size().height,
+                })
+                .collect();
+            Some((
+                Rect {
+                    x: position.x,
+                    y: position.y,
+                    width: size.width,
+                    height: size.height,
+                },
+                monitors,
+            ))
+        })
+        .flatten();
+    match geometry {
+        Some((rect, monitors)) if !reachable(rect, &monitors) => {
+            self::place(window, width, height, place);
+            true
+        }
+        _ => false,
+    }
+}
+
 /// Whether the window's middle lies in the lower half of the work area.
 pub fn in_lower_half(window: &slint::Window) -> bool {
     let Some((_, top, _, bottom)) = platform::work_area() else {
@@ -92,4 +164,68 @@ pub fn raise(window: &slint::Window) {
 /// Minimizes the window: the way to put it away when there is no tray to bring it back.
 pub fn minimize(window: &slint::Window) {
     window.with_winit_window(|w| w.set_minimized(true));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Rect, reachable};
+
+    const LAPTOP: Rect = Rect {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+    };
+    /// An external monitor left of the laptop, as Windows arranges a docked screen.
+    const EXTERNAL: Rect = Rect {
+        x: -2560,
+        y: -360,
+        width: 2560,
+        height: 1440,
+    };
+
+    fn timer_at(x: i32, y: i32) -> Rect {
+        Rect {
+            x,
+            y,
+            width: 560,
+            height: 56,
+        }
+    }
+
+    #[test]
+    fn a_window_left_on_an_unplugged_monitor_is_unreachable() {
+        let on_external = timer_at(-700, 900);
+        assert!(reachable(on_external, &[LAPTOP, EXTERNAL]));
+        // The dock is unplugged: only the laptop screen is left.
+        assert!(!reachable(on_external, &[LAPTOP]));
+    }
+
+    #[test]
+    fn a_window_on_a_connected_monitor_stays_put() {
+        assert!(reachable(timer_at(1340, 1004), &[LAPTOP]));
+        assert!(reachable(timer_at(-700, 900), &[LAPTOP, EXTERNAL]));
+    }
+
+    #[test]
+    fn a_sliver_too_small_to_grab_is_unreachable() {
+        // 10 px of the window peek in at the right edge of the laptop screen.
+        assert!(!reachable(timer_at(-550, 500), &[LAPTOP]));
+        // 60 px wide is enough to grab it.
+        assert!(reachable(timer_at(-500, 500), &[LAPTOP]));
+        // Only 5 px tall at the bottom edge: not enough.
+        assert!(!reachable(timer_at(100, 1075), &[LAPTOP]));
+    }
+
+    #[test]
+    fn a_window_spanning_two_monitors_needs_a_grab_area_on_one() {
+        let across = timer_at(-300, 1060);
+        // 20 px tall on the laptop, enough on the external screen too.
+        assert!(reachable(across, &[LAPTOP, EXTERNAL]));
+    }
+
+    #[test]
+    fn without_monitor_information_nothing_moves() {
+        assert!(reachable(timer_at(-99_999, -99_999), &[]));
+    }
 }
