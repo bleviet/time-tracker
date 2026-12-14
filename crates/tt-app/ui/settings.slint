@@ -79,7 +79,7 @@ export component SettingsWindow inherits Window {
     in property <string> error;
     in-out property <int> tab;
     out property <length> natural-width: self.width;
-    out property <length> natural-height: 36rem;
+    out property <length> natural-height: self.height;
 
     callback look-changed();
     callback hours-changed();
@@ -97,9 +97,10 @@ export component SettingsWindow inherits Window {
     icon: @image-url("../assets/icon-64.png");
     default-font-size: Style.font-size;
     background: Palette.background;
-    // German labels are longer, so the window grows to fit them.
+    // The window grows to fit its content: German labels are longer, and the std widgets'
+    // heights do not follow the font scale.
     width: max(38rem, content.min-width);
-    height: 36rem;
+    height: max(36rem, content.min-height);
 
     AppKeys {
         show-timer => { root.show-timer(); }

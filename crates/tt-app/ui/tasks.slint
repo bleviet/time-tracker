@@ -37,13 +37,14 @@ export component TasksWindow inherits Window {
     icon: @image-url("../assets/icon-64.png");
     default-font-size: Style.font-size;
     background: Palette.background;
-    width: 52rem;
-    height: 30rem;
+    // The window grows to fit its content at any font scale.
+    width: max(52rem, content.min-width);
+    height: max(30rem, content.min-height);
 
     AppKeys {
         show-timer => { root.show-timer(); }
 
-        VerticalLayout {
+        content := VerticalLayout {
             padding: 1rem;
             spacing: 0.6rem;
 
