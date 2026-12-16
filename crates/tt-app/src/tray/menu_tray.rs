@@ -104,6 +104,21 @@ impl Native {
     pub fn set_menu(&self, entries: &[MenuEntry]) {
         self.icon.set_menu(Some(Box::new(menu(entries))));
     }
+
+    /// Opens a menu of `entries` at the mouse. Its choices arrive like the icon's.
+    #[cfg(windows)]
+    pub fn open_menu(&self, entries: &[MenuEntry]) {
+        use tray_icon::menu::ContextMenu;
+
+        let menu = menu(entries);
+        let hwnd = self.icon.window_handle() as isize;
+        // After this message: the call returns only once the menu closes, and the app takes no
+        // other message until then.
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            // SAFETY: the window is the tray icon's, which lives as long as the event loop.
+            unsafe { menu.show_context_menu_for_hwnd(hwnd, None) };
+        });
+    }
 }
 
 #[cfg(windows)]

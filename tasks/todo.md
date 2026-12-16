@@ -42,8 +42,8 @@ and `cargo test --workspace`.
   - Do it in two commits, the menu first, then the removal, to keep each under five files.
 
 ### Checkpoint 2
-- [ ] Whole flow on a Windows build at 110 %: set, replace work, clear, undo
-- [ ] Review before the optional tasks
+- [x] Whole flow on a Windows build at 110 %: set, replace work, clear, undo
+- [x] Review before the optional tasks
 
 ## Phase 2: the same rule elsewhere (needs your answers)
 
@@ -62,12 +62,14 @@ and `cargo test --workspace`.
   - Verify: form tests in `crates/tt-app/src/reports/tests.rs`, then real clicks
 
 ### Checkpoint 3
-- [ ] All accepted tasks done, docs updated, ready to commit
+- [x] All accepted tasks done, docs updated, ready to commit
 
 ## Found on the way
 
-- [x] The timer window's right-click menu never opened, as its TouchArea grabbed the click. Fixed
-      where menus are native (Windows, macOS). Linux draws menus inside the window, which is too
-      low for one; the tray menu has the same entries.
+- [x] The timer window's right-click menu never opened, as its TouchArea grabbed the click. On
+      Windows it now shows the tray menu. Elsewhere use the tray icon: Slint would draw the menu
+      inside the window, which is too low for one.
+- [x] Choices in Slint's native menus did nothing on Windows, as the tray icon holds the one menu
+      handler of the process. Slint now draws its menus itself.
 - [x] The arrow keys and Ctrl+Z stopped working after a click on an empty spot of the history
       window, as the outer AppKeys took the focus.

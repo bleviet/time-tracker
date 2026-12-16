@@ -1,6 +1,6 @@
 //! What the user can ask for from a menu, and the menus built from it.
 //!
-//! The tray menu and the timer window's context menu are lists of [`MenuEntry`] built here
+//! The tray menu, which the timer window's right-click shows too, is a list of [`MenuEntry`] built here
 //! from the timer state, so both show the same commands. A window that lands in a later PR
 //! (history in PR 11; reports, tasks, accounting and settings in PR 12) turns its command on
 //! in [`Command::available`] and handles it in `App::run_command`.
@@ -128,15 +128,6 @@ pub fn tray_menu(s: &Snapshot) -> Vec<MenuEntry> {
     menu.push(MenuEntry::Separator);
     menu.push(MenuEntry::item(tr(lang, "tray.quit"), Command::Quit));
     menu
-}
-
-/// The timer window's right-click menu: the tray menu without separators, since that menu
-/// comes from a flat model.
-pub fn context_menu(s: &Snapshot) -> Vec<MenuEntry> {
-    tray_menu(s)
-        .into_iter()
-        .filter(|e| !matches!(e, MenuEntry::Separator))
-        .collect()
 }
 
 /// "Stop <task>" while a task is tracked, then the recent tasks. The tracked one is checked,

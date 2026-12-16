@@ -32,7 +32,7 @@ pub enum TrayEvent {
 pub type Sink = Arc<dyn Fn(TrayEvent) + Send + Sync>;
 
 /// The app's tray icon, or none when the desktop has no tray (a Linux desktop without a
-/// StatusNotifierItem host). Without one, the timer window's context menu has every command.
+/// StatusNotifierItem host).
 pub struct Tray {
     native: Option<native::Native>,
     shown: Option<TrayView>,
@@ -71,6 +71,14 @@ impl Tray {
             native.set_menu(&view.menu);
         }
         self.shown = Some(view);
+    }
+
+    /// Opens the tray menu at the mouse. Windows only: elsewhere the menu belongs to the icon.
+    pub fn open_menu(&self) {
+        #[cfg(windows)]
+        if let (Some(native), Some(view)) = (&self.native, &self.shown) {
+            native.open_menu(&view.menu);
+        }
     }
 
     /// Shows `notice` as an OS notification. Returns false when this desktop cannot.

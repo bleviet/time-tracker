@@ -4,7 +4,7 @@ use tt_core::model::{NewTask, Task, TaskId};
 use tt_core::timer::{Effect, OpenEntry, State, TickText, TrayMessage};
 
 use super::*;
-use crate::commands::{Command, MenuEntry, context_menu, tray_menu};
+use crate::commands::{Command, MenuEntry, tray_menu};
 
 fn at(text: &str) -> DateTime<Utc> {
     text.parse().unwrap()
@@ -245,19 +245,6 @@ fn paused_menu_still_offers_stop() {
     let f = Fixture::new();
     let menu = tray_menu(&f.snapshot(Lang::En, paused(2)));
     assert_eq!(command(&menu, "Stop Meetings"), Command::Stop);
-}
-
-#[test]
-fn context_menu_is_the_tray_menu_without_separators() {
-    let f = Fixture::new();
-    let snapshot = f.snapshot(Lang::En, running(2));
-    let flat = context_menu(&snapshot);
-    assert!(!flat.contains(&MenuEntry::Separator));
-    let tray: Vec<MenuEntry> = tray_menu(&snapshot)
-        .into_iter()
-        .filter(|e| *e != MenuEntry::Separator)
-        .collect();
-    assert_eq!(flat, tray);
 }
 
 #[test]

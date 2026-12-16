@@ -12,13 +12,6 @@ export global Style {
     out property <color> paused: #f59e0b;
 }
 
-// One entry of a context menu, as the Rust command registry builds it.
-export struct MenuRow {
-    id: string,
-    label: string,
-    checked: bool,
-}
-
 // Wraps a window's content and handles the app's keyboard shortcuts while that window has
 // focus. Ctrl+Shift+T shows the timer window, as the Python app's application shortcut did.
 export component AppKeys inherits FocusScope {

@@ -51,6 +51,7 @@ use crate::tray::{Tray, TrayView};
 pub fn run(options: Options) -> ExitCode {
     let mut marks = Marks::default();
     marks.mark("main");
+    draw_menus_in_windows();
     let paths = match options.paths() {
         Ok(paths) => paths,
         Err(e) => return fail(Lang::En, &e.to_string()),
@@ -187,6 +188,14 @@ pub fn select_backend() -> Result<(), slint::PlatformError> {
         .renderer_name("software".into())
         .with_winit_window_attributes_hook(ui::window_attributes)
         .select()
+}
+
+/// Makes Slint draw its context menus itself on every system. Its native ones do nothing when
+/// an entry is chosen: the `muda` library they use sends choices to one handler per process,
+/// and the tray icon has it.
+fn draw_menus_in_windows() {
+    // SAFETY: `run` calls this first, before the app starts a thread.
+    unsafe { std::env::set_var("SLINT_NO_MUDA", "1") };
 }
 
 fn start_tray(initial: TrayView, lang: Lang, sink: tray::Sink) -> Tray {

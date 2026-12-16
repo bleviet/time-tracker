@@ -1,5 +1,5 @@
 import { Palette } from "std-widgets.slint";
-import { Style, MenuRow, AppKeys, IconButton } from "style.slint";
+import { Style, AppKeys, IconButton } from "style.slint";
 
 component SuggestionList inherits Rectangle {
     in property <[string]> entries;
@@ -54,7 +54,6 @@ export component TimerWindow inherits Window {
     in property <bool> paused;
     in property <[string]> suggestions;
     in property <bool> suggestions-above: true;
-    in property <[MenuRow]> menu;
     in-out property <int> highlighted: -1;
     out property <length> row-height: 2.1rem;
     out property <length> bar-height: 3.6rem;
@@ -69,6 +68,7 @@ export component TimerWindow inherits Window {
     callback drag-window();
     callback command(string);
     callback show-timer();
+    callback open-menu();
 
     public function set-task(name: string) {
         input.text = name;
@@ -85,8 +85,6 @@ export component TimerWindow inherits Window {
     // except on Windows: there the software renderer's pixels lose their alpha, so the
     // window manager rounds them (`ui::window_attributes`).
     property <bool> transparent-corners: Platform.os != OperatingSystemType.windows;
-    // Elsewhere Slint draws the menu inside this window, which is too low to show it.
-    property <bool> native-menus: Platform.os == OperatingSystemType.windows || Platform.os == OperatingSystemType.macos;
     property <color> panel: Style.dark ? #2d2d2d : #ffffff;
     property <color> line: Style.dark ? #ffffff26 : #0000001f;
     property <color> ink: Style.dark ? #e0e0e0 : #2c3e50;
@@ -107,204 +105,192 @@ export component TimerWindow inherits Window {
     AppKeys {
         show-timer => { root.show-timer(); }
 
-        menu-area := ContextMenuArea {
-            Menu {
-                for entry in root.menu: MenuItem {
-                    title: entry.label;
-                    checkable: entry.checked;
-                    checked: entry.checked;
-                    activated => { root.command(entry.id); }
+        Rectangle {
+            background: root.panel;
+            border-radius: root.transparent-corners ? 15px : 0;
+            border-width: 1px;
+            border-color: root.line;
+            clip: true;
+
+            TouchArea {
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                        root.drag-window();
+                    }
+                    if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
+                        root.open-menu();
+                    }
                 }
             }
 
-            Rectangle {
-                background: root.panel;
-                border-radius: root.transparent-corners ? 15px : 0;
-                border-width: 1px;
-                border-color: root.line;
-                clip: true;
+            VerticalLayout {
+                if root.suggestions-above: list-above := SuggestionList {
+                    entries: root.suggestions;
+                    highlighted: root.highlighted;
+                    row-height: root.row-height;
+                    inset: root.inset;
+                    pick(name) => { root.pick(name); }
+                }
+                HorizontalLayout {
+                    height: root.bar-height;
+                    padding-left: root.inset;
+                    padding-right: 0.7rem;
+                    spacing: 0.5rem;
+                    alignment: stretch;
 
-                TouchArea {
-                    pointer-event(event) => {
-                        if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
-                            root.drag-window();
+                    keys := FocusScope {
+                        horizontal-stretch: 1;
+                        min-width: 10rem;
+                        capture-key-pressed(event) => {
+                            if root.suggestions.length > 0 {
+                                if event.text == Key.DownArrow {
+                                    root.highlighted = Math.min(root.highlighted + 1, root.suggestions.length - 1);
+                                    return accept;
+                                }
+                                if event.text == Key.UpArrow {
+                                    root.highlighted = Math.max(root.highlighted - 1, -1);
+                                    return accept;
+                                }
+                                if event.text == Key.Return && root.highlighted >= 0 {
+                                    root.pick(root.suggestions[root.highlighted]);
+                                    return accept;
+                                }
+                                if event.text == Key.Escape {
+                                    root.dismiss-suggestions();
+                                    return accept;
+                                }
+                            }
+                            if event.text == Key.Escape {
+                                root.hide-window();
+                                return accept;
+                            }
+                            reject
                         }
-                        // The TouchArea keeps the click from the area around it.
-                        if event.kind == PointerEventKind.down && event.button == PointerEventButton.right && root.native-menus {
-                            menu-area.show({ x: self.mouse-x, y: self.mouse-y });
+
+                        input := TextInput {
+                            width: parent.width;
+                            height: parent.height;
+                            single-line: true;
+                            vertical-alignment: center;
+                            font-size: 1.05rem;
+                            color: self.has-focus ? Style.accent : root.ink;
+                            selection-background-color: Palette.selection-background;
+                            selection-foreground-color: Palette.selection-foreground;
+                            accessible-role: text-input;
+                            accessible-label: root.placeholder;
+                            edited => { root.edited(self.text); }
+                            accepted => { root.submit(self.text); }
+                        }
+
+                        Text {
+                            visible: input.text == "";
+                            x: 0;
+                            width: parent.width;
+                            height: parent.height;
+                            vertical-alignment: center;
+                            font-size: input.font-size;
+                            text: root.placeholder;
+                            color: Style.muted;
+                            overflow: elide;
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton {
+                            accessible-label: root.tracking ? root.stop-label : root.start-label;
+                            tint: root.tracking ? root.pause : root.play;
+                            glyph: root.tracking ? "M 2.5 1.5 L 5 1.5 L 5 10.5 L 2.5 10.5 Z M 7 1.5 L 9.5 1.5 L 9.5 10.5 L 7 10.5 Z" : "M 2.5 1 L 11 6 L 2.5 11 Z";
+                            clicked => { root.toggle(input.text); }
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 0.5rem;
+                            height: 2.1rem;
+                            border-radius: self.width / 2;
+                            border-width: 1px;
+                            border-color: root.line;
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            height: 2.1rem;
+                            min-width: 6.6rem;
+                            border-radius: self.height / 2;
+                            border-width: 1px;
+                            border-color: root.line;
+                            HorizontalLayout {
+                                padding-left: 0.7rem;
+                                padding-right: 0.7rem;
+                                Text {
+                                    text: root.time;
+                                    font-size: 1.05rem;
+                                    font-weight: 700;
+                                    color: root.paused ? Style.paused : Style.accent;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                    accessible-role: text;
+                                }
+                            }
+                        }
+                    }
+
+                    // The day's total, which the target and limit notices count.
+                    Text {
+                        horizontal-stretch: 0;
+                        text: root.today-caption + " " + root.today;
+                        font-size: 0.85rem;
+                        color: Style.muted;
+                        vertical-alignment: center;
+                        accessible-role: text;
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        HorizontalLayout {
+                            IconButton {
+                                accessible-label: root.history-label;
+                                tint: Style.muted;
+                                glyph: "M 1.5 11 L 1.5 6.5 L 4 6.5 L 4 11 Z M 4.75 11 L 4.75 1.5 L 7.25 1.5 L 7.25 11 Z M 8 11 L 8 4 L 10.5 4 L 10.5 11 Z";
+                                clicked => { root.command("history"); }
+                            }
+                            IconButton {
+                                accessible-label: root.settings-label;
+                                tint: Style.muted;
+                                // A gear around (6, 6): 8 teeth from radius 4.3 to 5.6, a third of the
+                                // pitch wide at the root and a fifth at the tip, and a hole of radius
+                                // 1.9 wound the other way so it stays unfilled.
+                                glyph: "M 10.16 4.90 L 11.54 5.16 L 11.54 6.84 L 10.16 7.10 L 9.72 8.16 L 10.51 9.32 L 9.32 10.51 L 8.16 9.72 L 7.10 10.16 L 6.84 11.54 L 5.16 11.54 L 4.90 10.16 L 3.84 9.72 L 2.68 10.51 L 1.49 9.32 L 2.28 8.16 L 1.84 7.10 L 0.46 6.84 L 0.46 5.16 L 1.84 4.90 L 2.28 3.84 L 1.49 2.68 L 2.68 1.49 L 3.84 2.28 L 4.90 1.84 L 5.16 0.46 L 6.84 0.46 L 7.10 1.84 L 8.16 2.28 L 9.32 1.49 L 10.51 2.68 L 9.72 3.84 Z M 7.9 6 A 1.9 1.9 0 1 0 4.1 6 A 1.9 1.9 0 1 0 7.9 6 Z";
+                                clicked => { root.command("settings"); }
+                            }
+                            IconButton {
+                                accessible-label: root.tutorial-label;
+                                tint: Style.muted;
+                                glyph: "M 3.5 4.25 C 3.5 1.5 8.5 1.5 8.5 4.25 C 8.5 6 6 6 6 8 M 6 9.75 L 6 11";
+                                stroke: true;
+                                clicked => { root.command("tutorial"); }
+                            }
+                            IconButton {
+                                accessible-label: root.hide-label;
+                                tint: Style.muted;
+                                glyph: "M 1.5 3 L 10.5 3 L 6 10 Z";
+                                clicked => { root.hide-window(); }
+                            }
                         }
                     }
                 }
-
-                VerticalLayout {
-                    if root.suggestions-above: list-above := SuggestionList {
-                        entries: root.suggestions;
-                        highlighted: root.highlighted;
-                        row-height: root.row-height;
-                        inset: root.inset;
-                        pick(name) => { root.pick(name); }
-                    }
-                    HorizontalLayout {
-                        height: root.bar-height;
-                        padding-left: root.inset;
-                        padding-right: 0.7rem;
-                        spacing: 0.5rem;
-                        alignment: stretch;
-
-                        keys := FocusScope {
-                            horizontal-stretch: 1;
-                            min-width: 10rem;
-                            capture-key-pressed(event) => {
-                                if root.suggestions.length > 0 {
-                                    if event.text == Key.DownArrow {
-                                        root.highlighted = Math.min(root.highlighted + 1, root.suggestions.length - 1);
-                                        return accept;
-                                    }
-                                    if event.text == Key.UpArrow {
-                                        root.highlighted = Math.max(root.highlighted - 1, -1);
-                                        return accept;
-                                    }
-                                    if event.text == Key.Return && root.highlighted >= 0 {
-                                        root.pick(root.suggestions[root.highlighted]);
-                                        return accept;
-                                    }
-                                    if event.text == Key.Escape {
-                                        root.dismiss-suggestions();
-                                        return accept;
-                                    }
-                                }
-                                if event.text == Key.Escape {
-                                    root.hide-window();
-                                    return accept;
-                                }
-                                reject
-                            }
-
-                            input := TextInput {
-                                width: parent.width;
-                                height: parent.height;
-                                single-line: true;
-                                vertical-alignment: center;
-                                font-size: 1.05rem;
-                                color: self.has-focus ? Style.accent : root.ink;
-                                selection-background-color: Palette.selection-background;
-                                selection-foreground-color: Palette.selection-foreground;
-                                accessible-role: text-input;
-                                accessible-label: root.placeholder;
-                                edited => { root.edited(self.text); }
-                                accepted => { root.submit(self.text); }
-                            }
-
-                            Text {
-                                visible: input.text == "";
-                                x: 0;
-                                width: parent.width;
-                                height: parent.height;
-                                vertical-alignment: center;
-                                font-size: input.font-size;
-                                text: root.placeholder;
-                                color: Style.muted;
-                                overflow: elide;
-                            }
-                        }
-
-                        VerticalLayout {
-                            alignment: center;
-                            IconButton {
-                                accessible-label: root.tracking ? root.stop-label : root.start-label;
-                                tint: root.tracking ? root.pause : root.play;
-                                glyph: root.tracking ? "M 2.5 1.5 L 5 1.5 L 5 10.5 L 2.5 10.5 Z M 7 1.5 L 9.5 1.5 L 9.5 10.5 L 7 10.5 Z" : "M 2.5 1 L 11 6 L 2.5 11 Z";
-                                clicked => { root.toggle(input.text); }
-                            }
-                        }
-
-                        VerticalLayout {
-                            alignment: center;
-                            Rectangle {
-                                width: 0.5rem;
-                                height: 2.1rem;
-                                border-radius: self.width / 2;
-                                border-width: 1px;
-                                border-color: root.line;
-                            }
-                        }
-
-                        VerticalLayout {
-                            alignment: center;
-                            Rectangle {
-                                height: 2.1rem;
-                                min-width: 6.6rem;
-                                border-radius: self.height / 2;
-                                border-width: 1px;
-                                border-color: root.line;
-                                HorizontalLayout {
-                                    padding-left: 0.7rem;
-                                    padding-right: 0.7rem;
-                                    Text {
-                                        text: root.time;
-                                        font-size: 1.05rem;
-                                        font-weight: 700;
-                                        color: root.paused ? Style.paused : Style.accent;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                        accessible-role: text;
-                                    }
-                                }
-                            }
-                        }
-
-                        // The day's total, which the target and limit notices count.
-                        Text {
-                            horizontal-stretch: 0;
-                            text: root.today-caption + " " + root.today;
-                            font-size: 0.85rem;
-                            color: Style.muted;
-                            vertical-alignment: center;
-                            accessible-role: text;
-                        }
-
-                        VerticalLayout {
-                            alignment: center;
-                            horizontal-stretch: 0;
-                            HorizontalLayout {
-                                IconButton {
-                                    accessible-label: root.history-label;
-                                    tint: Style.muted;
-                                    glyph: "M 1.5 11 L 1.5 6.5 L 4 6.5 L 4 11 Z M 4.75 11 L 4.75 1.5 L 7.25 1.5 L 7.25 11 Z M 8 11 L 8 4 L 10.5 4 L 10.5 11 Z";
-                                    clicked => { root.command("history"); }
-                                }
-                                IconButton {
-                                    accessible-label: root.settings-label;
-                                    tint: Style.muted;
-                                    // A gear around (6, 6): 8 teeth from radius 4.3 to 5.6, a third of the
-                                    // pitch wide at the root and a fifth at the tip, and a hole of radius
-                                    // 1.9 wound the other way so it stays unfilled.
-                                    glyph: "M 10.16 4.90 L 11.54 5.16 L 11.54 6.84 L 10.16 7.10 L 9.72 8.16 L 10.51 9.32 L 9.32 10.51 L 8.16 9.72 L 7.10 10.16 L 6.84 11.54 L 5.16 11.54 L 4.90 10.16 L 3.84 9.72 L 2.68 10.51 L 1.49 9.32 L 2.28 8.16 L 1.84 7.10 L 0.46 6.84 L 0.46 5.16 L 1.84 4.90 L 2.28 3.84 L 1.49 2.68 L 2.68 1.49 L 3.84 2.28 L 4.90 1.84 L 5.16 0.46 L 6.84 0.46 L 7.10 1.84 L 8.16 2.28 L 9.32 1.49 L 10.51 2.68 L 9.72 3.84 Z M 7.9 6 A 1.9 1.9 0 1 0 4.1 6 A 1.9 1.9 0 1 0 7.9 6 Z";
-                                    clicked => { root.command("settings"); }
-                                }
-                                IconButton {
-                                    accessible-label: root.tutorial-label;
-                                    tint: Style.muted;
-                                    glyph: "M 3.5 4.25 C 3.5 1.5 8.5 1.5 8.5 4.25 C 8.5 6 6 6 6 8 M 6 9.75 L 6 11";
-                                    stroke: true;
-                                    clicked => { root.command("tutorial"); }
-                                }
-                                IconButton {
-                                    accessible-label: root.hide-label;
-                                    tint: Style.muted;
-                                    glyph: "M 1.5 3 L 10.5 3 L 6 10 Z";
-                                    clicked => { root.hide-window(); }
-                                }
-                            }
-                        }
-                    }
-                    if !root.suggestions-above: list-below := SuggestionList {
-                        entries: root.suggestions;
-                        highlighted: root.highlighted;
-                        row-height: root.row-height;
-                        inset: root.inset;
-                        pick(name) => { root.pick(name); }
-                    }
+                if !root.suggestions-above: list-below := SuggestionList {
+                    entries: root.suggestions;
+                    highlighted: root.highlighted;
+                    row-height: root.row-height;
+                    inset: root.inset;
+                    pick(name) => { root.pick(name); }
                 }
             }
         }

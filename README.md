@@ -66,7 +66,7 @@ The restore list in Settings > Backup also shows the Python app's backups, marke
 ## Using the app
 
 - **Start a task**: type its name in the timer window and press Enter, or pick a suggestion, or choose a recent task in the tray menu. A new name creates the task; an archived one asks to restore it. Starting another task stops the current one.
-- **Stop**: the stop button, the tray menu, or the timer window's context menu (right-click, on Windows and macOS).
+- **Stop**: the stop button, the tray menu, or the timer window's context menu (right-click, on Windows).
 - **Show or hide the window**: click the tray icon, or use Show/Hide in the tray menu. Escape and the Hide button hide it; Ctrl+Shift+T brings the timer window up from any window of the app.
 - **History**: tray menu > History. Click a day, then Vacation, Sickness, Time Off or Work day under its date (a right-click on the day offers the same). Select an entry, then Edit or Delete below the table (or right-click it). Undo, or Ctrl+Z, takes back the last change. Manage Tasks, Manage Accounting and Generate Report open from there too.
 - **Reports**: tray menu > Generate Report. Choose vacation, sickness or time off, then click the days to mark. Tick tasks to exclude them, pick the report type and language, and save.

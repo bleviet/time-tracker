@@ -20,7 +20,7 @@ use tt_core::timer::{Away, Effect, Event, State, Timer};
 use tt_os::DataPaths;
 use tt_store::Store;
 
-use crate::commands::{self, Command, MenuEntry};
+use crate::commands::{self, Command};
 use crate::config::Look;
 use crate::day::Day;
 use crate::first_run::{Imported, KindQuestion};
@@ -30,7 +30,7 @@ use crate::suggest::suggestions;
 use crate::tray::{Tray, TrayEvent, TrayView};
 use crate::ui::{self, Place};
 use crate::view::{self, Notice, Reaction, Snapshot};
-use crate::{InterruptionDialog, MenuRow, MessageDialog, TimerWindow, apply_look};
+use crate::{InterruptionDialog, MessageDialog, TimerWindow, apply_look};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Msg {
@@ -55,6 +55,8 @@ pub enum Msg {
     Restore(bool),
     MessageClosed,
     TrayActivated,
+    /// A right-click on the timer window.
+    TimerMenu,
     /// The timer window's close button.
     TimerClosed,
     Reports(crate::reports::Msg),
@@ -190,7 +192,6 @@ pub struct App {
     tray: Tray,
     pub(crate) window: TimerWindow,
     window_visible: bool,
-    context_menu: Vec<MenuEntry>,
     suggestion_model: Rc<VecModel<SharedString>>,
     away: Option<InterruptionDialog>,
     question: Option<MessageDialog>,
@@ -242,7 +243,6 @@ impl App {
             tray,
             window,
             window_visible: false,
-            context_menu: Vec::new(),
             suggestion_model,
             away: None,
             question: None,
@@ -381,6 +381,7 @@ impl App {
                 self.ask_next_kind();
             }
             Msg::TrayActivated => self.show_timer(),
+            Msg::TimerMenu => self.tray.open_menu(),
             Msg::TimerClosed if self.prefs.minimize_to_tray => self.hide_timer(),
             Msg::TimerClosed => self.quit(now),
             Msg::Reports(msg) => self.reports_msg(msg, now),
@@ -570,12 +571,6 @@ impl App {
         self.window.set_today(shown.today.into());
         self.window.set_tracking(shown.tracking);
         self.window.set_paused(shown.paused);
-        let menu = commands::context_menu(&snapshot);
-        if menu != self.context_menu {
-            let rows: Vec<MenuRow> = menu.iter().filter_map(menu_row).collect();
-            self.window.set_menu(ModelRc::new(VecModel::from(rows)));
-            self.context_menu = menu;
-        }
     }
 
     /// Shows `names` under or over the bar. The bar keeps its place on screen: when the list
@@ -877,6 +872,7 @@ fn setup_timer_window(
     window.on_dismiss_suggestions(|| post(Msg::DismissSuggestions));
     window.on_hide_window(|| post(Msg::Command(Command::HideTimer)));
     window.on_show_timer(|| post(Msg::Command(Command::ShowTimer)));
+    window.on_open_menu(|| post(Msg::TimerMenu));
     window.on_command(|id| {
         if let Some(command) = Command::parse(&id) {
             post(Msg::Command(command));
@@ -899,20 +895,5 @@ fn show_dialog(window: &slint::Window, width: f32, height: f32) {
     window.set_size(slint::LogicalSize::new(width, height));
     if !window.is_visible() {
         ui::place(window, width, height, Place::Center);
-    }
-}
-
-fn menu_row(entry: &MenuEntry) -> Option<MenuRow> {
-    match entry {
-        MenuEntry::Item {
-            label,
-            command,
-            checked,
-        } => Some(MenuRow {
-            id: command.id().into(),
-            label: label.into(),
-            checked: checked.unwrap_or(false),
-        }),
-        MenuEntry::Separator => None,
     }
 }
