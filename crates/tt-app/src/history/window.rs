@@ -6,7 +6,7 @@ use slint::{CloseRequestResponse, ComponentHandle, ModelRc, SharedString, VecMod
 use tt_core::history::{DayStatus, HistoryContext, Prompt, refuse_work_on};
 use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::model::{EntryId, Preferences};
-use tt_core::reports::YearMonth;
+use tt_core::reports::{TimeOffKind, YearMonth};
 use tt_store::{Result, Store};
 
 use super::{
@@ -35,6 +35,8 @@ pub enum Msg {
     Select(NaiveDate),
     /// The arrow keys: move the selection by days.
     Move(i64),
+    /// A status button: the selected day becomes an absence, or a work day for `None`.
+    SetStatus(Option<TimeOffKind>),
     Cycle(NaiveDate),
     Add,
     Edit(EntryId),
@@ -216,6 +218,7 @@ impl History {
             Msg::Month(_)
             | Msg::Select(_)
             | Msg::Move(_)
+            | Msg::SetStatus(_)
             | Msg::Cycle(_)
             | Msg::Delete(_)
             | Msg::Undo
@@ -237,6 +240,9 @@ impl History {
                         let date = model.selected() + chrono::TimeDelta::days(days);
                         model.select(date, store, ctx)?;
                         Reply::Nothing
+                    }
+                    Msg::SetStatus(absence) => {
+                        model.change(Change::SetStatus(model.selected(), absence), store, ctx)?
                     }
                     Msg::Cycle(date) => model.change(Change::Cycle(date), store, ctx)?,
                     Msg::Delete(id) => model.change(Change::Delete(id), store, ctx)?,
@@ -384,6 +390,8 @@ impl History {
             w.set_current_row(-1);
         }
         w.set_date_title(panel.title.into());
+        w.set_status(kind(panel.status));
+        w.set_day_off(panel.day_off.unwrap_or_default().into());
         w.set_rows(rows(panel.rows.into_iter().map(|row| EntryRow {
             id: i32::try_from(row.entry.0).unwrap_or(i32::MAX),
             task: row.task.into(),
@@ -474,6 +482,16 @@ impl Ui {
             }
         });
         window.on_move(|days| send(Msg::Move(i64::from(days))));
+        window.on_set_status(|status| {
+            let absence = match status {
+                DayKind::Work => None,
+                DayKind::Vacation => Some(TimeOffKind::Vacation),
+                DayKind::Sickness => Some(TimeOffKind::Sickness),
+                DayKind::TimeOff => Some(TimeOffKind::Other),
+                DayKind::Holiday => return,
+            };
+            send(Msg::SetStatus(absence));
+        });
         window.on_cycle(|date| {
             if let Ok(date) = date.parse() {
                 send(Msg::Cycle(date));
@@ -603,6 +621,7 @@ pub(super) fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
         holiday: t("status.holiday"),
         time_off: t("status.time_off"),
         hint: t("history.legend_hint"),
+        work_day: t("history.work_day"),
         regulations: t("regulations.title"),
         target: t("regulations.daily_target"),
         hours: t("time.hours_short"),

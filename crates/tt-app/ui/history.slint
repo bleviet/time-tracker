@@ -37,6 +37,7 @@ export struct HistoryLabels {
     holiday: string,
     time-off: string,
     hint: string,
+    work-day: string,
     regulations: string,
     target: string,
     hours: string,
@@ -218,6 +219,64 @@ component Chip inherits Rectangle {
     }
 }
 
+// Sets the selected day to `kind`. The button of the day's own status is filled with its
+// calendar color.
+component StatusButton inherits Rectangle {
+    in property <string> text;
+    in property <DayKind> kind;
+    in property <bool> current;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    property <bool> filled: root.current && root.kind != DayKind.work;
+
+    function press() {
+        if root.enabled && !root.current {
+            root.clicked();
+        }
+    }
+
+    height: 2.2rem;
+    min-width: label.min-width + 1.6rem;
+    border-radius: 4px;
+    border-width: root.current || focus.has-focus ? 2px : 1px;
+    border-color: root.current || focus.has-focus ? DayColors.selected : touch.has-hover && root.enabled ? DayColors.hover : Palette.border;
+    background: root.filled ? DayColors.chip(root.kind) : touch.has-hover && root.enabled ? Palette.alternate-background : Palette.control-background;
+    opacity: root.enabled || root.current ? 1 : 0.5;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.current;
+    accessible-action-default => { root.press(); }
+
+    label := Text {
+        text: root.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        font-weight: root.current ? 700 : 400;
+        color: root.filled ? DayColors.chip-text(root.kind) : Palette.foreground;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        // A click leaves the keys with the calendar; Tab still reaches the button.
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.press();
+                return accept;
+            }
+            reject
+        }
+
+        touch := TouchArea {
+            mouse-cursor: root.enabled && !root.current ? pointer : default;
+            clicked => { root.press(); }
+        }
+    }
+}
+
 // The cells of a table row or header: task and notes stretch, times keep their width.
 component Columns inherits HorizontalLayout {
     in property <[string]> texts;
@@ -257,6 +316,9 @@ export component HistoryWindow inherits Window {
     in property <bool> check-rest;
     in property <string> warnings;
     in property <string> date-title;
+    // The selected day's status, and why it takes no absence, or "".
+    in property <DayKind> status;
+    in property <string> day-off;
     in property <[EntryRow]> rows;
     in property <[SummaryRow]> summary;
     in property <string> total;
@@ -272,6 +334,7 @@ export component HistoryWindow inherits Window {
     callback month(int);
     callback select(string);
     callback move(int);
+    callback set-status(DayKind);
     callback cycle(string);
     callback add-entry();
     callback edit-entry(int);
@@ -542,6 +605,53 @@ export component HistoryWindow inherits Window {
                         font-size: 1.3rem;
                         font-weight: 700;
                         color: Palette.foreground;
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 0;
+                        spacing: 0.4rem;
+                        alignment: start;
+
+                        // Not a `for`: a new model would drop the focused button, and the keys with it.
+                        StatusButton {
+                            text: root.labels.work-day;
+                            kind: DayKind.work;
+                            current: root.status == self.kind;
+                            enabled: root.day-off == "";
+                            clicked => { root.set-status(self.kind); }
+                        }
+
+                        StatusButton {
+                            text: root.labels.vacation;
+                            kind: DayKind.vacation;
+                            current: root.status == self.kind;
+                            enabled: root.day-off == "";
+                            clicked => { root.set-status(self.kind); }
+                        }
+
+                        StatusButton {
+                            text: root.labels.sickness;
+                            kind: DayKind.sickness;
+                            current: root.status == self.kind;
+                            enabled: root.day-off == "";
+                            clicked => { root.set-status(self.kind); }
+                        }
+
+                        StatusButton {
+                            text: root.labels.time-off;
+                            kind: DayKind.time-off;
+                            current: root.status == self.kind;
+                            enabled: root.day-off == "";
+                            clicked => { root.set-status(self.kind); }
+                        }
+                    }
+
+                    if root.day-off != "": Text {
+                        vertical-stretch: 0;
+                        text: root.day-off;
+                        font-size: 0.85rem;
+                        color: Style.muted;
+                        wrap: word-wrap;
                     }
 
                     Rectangle {

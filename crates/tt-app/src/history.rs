@@ -16,15 +16,17 @@ pub use window::{Env, History, Msg, Out};
 
 use chrono::{Datelike, Days, Months, NaiveDate, NaiveTime, Weekday};
 use chrono_tz::Tz;
+use tt_core::calendar::is_weekend;
 use tt_core::days::day_bounds;
 use tt_core::history::{
     DayStatus, DayView, HistoryContext, ManualEntry, Outcome, Prompt, PromptKind, Question,
     UndoRecord, cycle_day_status, day_views, delete_entry, duration_text, fetch_range, month_range,
-    overtime_text, undo,
+    overtime_text, set_day_status, undo,
 };
 use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::model::{EntryId, Preferences, Task, TimeEntry};
 use tt_core::regulations::WorkRules;
+use tt_core::reports::TimeOffKind;
 use tt_store::{Result, Store};
 
 /// Six weeks, Monday first: every month fits.
@@ -98,6 +100,9 @@ pub struct Row {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DayPanel {
     pub title: String,
+    pub status: DayStatus,
+    /// Why the day takes no absence: a holiday or a weekend.
+    pub day_off: Option<String>,
     pub rows: Vec<Row>,
     /// Task and duration, longest first.
     pub summary: Vec<(String, String)>,
@@ -112,6 +117,11 @@ pub fn day_panel(view: &DayView, lang: Lang) -> DayPanel {
     let clock = |t: NaiveTime| t.format("%H:%M").to_string();
     DayPanel {
         title: long_date(view.date, lang),
+        status: view.status,
+        day_off: match &view.holiday {
+            Some(name) => Some(tr_args(lang, "history.day_off_holiday", &[("name", name)])),
+            None => is_weekend(view.date).then(|| tr(lang, "history.day_off_weekend").to_owned()),
+        },
         rows: view
             .rows
             .iter()
@@ -297,6 +307,8 @@ pub enum Change {
     Add(ManualEntry),
     Edit(EntryId, ManualEntry),
     Delete(EntryId),
+    /// An absence on the day, or a work day for `None`.
+    SetStatus(NaiveDate, Option<TimeOffKind>),
     Cycle(NaiveDate),
 }
 
@@ -527,6 +539,10 @@ impl Model {
                 };
                 (delete_entry(&entry, ctx, confirmed), Some(entry))
             }
+            Change::SetStatus(date, absence) => (
+                set_day_status(*date, *absence, ctx, &tasks, &on(*date)?, confirmed),
+                None,
+            ),
             Change::Cycle(date) => (
                 cycle_day_status(*date, ctx, &tasks, &on(*date)?, confirmed),
                 None,
@@ -553,7 +569,7 @@ impl Model {
                 self.undo.push(plan.undo_record(&created));
                 let shown = match &pending.change {
                     Change::Add(form) | Change::Edit(_, form) => form.date,
-                    Change::Delete(_) | Change::Cycle(_) => self.selected,
+                    Change::Delete(_) | Change::SetStatus(..) | Change::Cycle(_) => self.selected,
                 };
                 self.select(shown, store, ctx)?;
                 self.reload(store, ctx)?;

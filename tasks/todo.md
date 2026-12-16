@@ -1,6 +1,7 @@
 # Tasks: set a day's status without right-click cycling
 
-Plan: `tasks/plan.md`. Tasks 4 to 6 wait for the open questions there.
+Plan: `tasks/plan.md`. All three open questions there were answered as recommended; Task 6
+waits until Tasks 1 to 3 have been in use.
 
 Every task also passes `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`
 and `cargo test --workspace`.
@@ -17,18 +18,18 @@ and `cargo test --workspace`.
   - Files: `crates/tt-core/src/history/{commands,mod,tests}.rs`
   - `cycle_day_status` stays for now and calls `set_day_status`.
 
-- [ ] **Task 2: status buttons under the date** (M, depends on: 1)
+- [x] **Task 2: status buttons under the date** (M, depends on: 1)
   - Acceptance:
-    - [ ] One click sets the selected day; the calendar color and the highlight follow
-    - [ ] On weekends and holidays the buttons are disabled and the reason is shown
-    - [ ] Tab and Space reach and press the buttons; a screen reader gets name and state
+    - [x] One click sets the selected day; the calendar color and the highlight follow
+    - [x] On weekends and holidays the buttons are disabled and the reason is shown
+    - [x] Tab and Space reach and press the buttons; a screen reader gets name and state
   - Verify: run the dev-hooks build with real clicks on seed data, in English and German, at
     100, 110, 150 and 200 %. Compare the database rows after each click.
   - Files: `crates/tt-app/ui/history.slint`, `crates/tt-app/src/history.rs`,
     `crates/tt-app/src/history/{window,tests}.rs`, the two i18n files
 
 ### Checkpoint 1
-- [ ] Vacation and sickness can be set without right-click
+- [x] Vacation and sickness can be set without right-click
 - [ ] You try it and confirm the wording and position before the old way goes
 
 - [ ] **Task 3: right-click opens a menu; cycle and hint are removed** (M, depends on: 2)
@@ -45,8 +46,8 @@ and `cargo test --workspace`.
 
 ## Phase 2: the same rule elsewhere (needs your answers)
 
-- [ ] **Task 4: "Time off" as a fourth choice** (S, depends on: 2, question 1)
-  - Acceptance: [ ] it writes an entry on a time-off task; [ ] the day gets the time-off color; [ ] undo works
+- [x] **Task 4: "Time off" as a fourth choice** (S, depends on: 2, question 1)
+  - Acceptance: [x] it writes an entry on a time-off task; [x] the day gets the time-off color; [x] undo works
   - Verify: a core test, then a click in the app and the report's Time Off row
 
 - [ ] **Task 5: Edit, Delete and Undo buttons by the entry table** (S, depends on: none, question 2)

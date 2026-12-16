@@ -11,6 +11,7 @@ use serde_json::{Map, Value, json};
 use tt_core::history::{DayStatus, HistoryContext, PromptKind};
 use tt_core::i18n::Lang;
 use tt_core::model::{EntryId, NewTask, Preferences, TaskId, local_to_utc};
+use tt_core::reports::TimeOffKind;
 use tt_core::timer::{Event, TimerRules};
 use tt_golden::Golden;
 use tt_store::{LEGACY_ZONE, Store, prefs};
@@ -591,8 +592,56 @@ fn every_label_of_the_window_has_a_text_in_both_languages() {
             window::form_labels(lang)
         );
         let texts: Vec<&str> = shown.split('"').skip(1).step_by(2).collect();
-        assert_eq!(texts.len(), 38, "{shown}");
+        assert_eq!(texts.len(), 39, "{shown}");
         let missing: Vec<&&str> = texts.iter().filter(|t| is_key(t)).collect();
         assert!(missing.is_empty(), "{lang:?}: {missing:?}");
     }
+}
+
+#[test]
+fn a_status_button_sets_the_selected_day_and_undo_reverses_it() {
+    let mut seed = seed(Lang::En);
+    let day = date("2026-03-27");
+    let mut model = Model::open(day, &seed.store, &seed.ctx).unwrap();
+    let before = rows(&seed.path);
+    let old = model.selected_view().unwrap().status;
+    for (kind, status) in [
+        (TimeOffKind::Sickness, DayStatus::Sickness),
+        (TimeOffKind::Other, DayStatus::TimeOff),
+        (TimeOffKind::Vacation, DayStatus::Vacation),
+    ] {
+        let reply = model
+            .change(
+                Change::SetStatus(day, Some(kind)),
+                &mut seed.store,
+                &seed.ctx,
+            )
+            .unwrap();
+        settle(&mut model, &mut seed, reply, true);
+        assert_eq!(model.selected_view().unwrap().status, status);
+    }
+    while model.can_undo() {
+        model.undo(&mut seed.store, &seed.ctx).unwrap();
+    }
+    assert_eq!(model.selected_view().unwrap().status, old);
+    let entries = |rows: &serde_json::Value| rows["time_entries"].clone();
+    assert_eq!(entries(&rows(&seed.path)), entries(&before));
+}
+
+#[test]
+fn the_panel_says_why_a_day_takes_no_absence() {
+    let seed = seed(Lang::En);
+    let reason = |day: &str| {
+        let model = Model::open(date(day), &seed.store, &seed.ctx).unwrap();
+        day_panel(model.selected_view().unwrap(), Lang::En).day_off
+    };
+    assert_eq!(reason("2026-03-12"), None);
+    assert_eq!(
+        reason("2026-03-07").as_deref(),
+        Some("No absence needed: weekend.")
+    );
+    assert_eq!(
+        reason("2026-04-06").as_deref(),
+        Some("No absence needed: Easter Monday.")
+    );
 }
