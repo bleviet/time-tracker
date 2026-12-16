@@ -1,0 +1,158 @@
+// What a day is, with its colors and controls: the same in the history and report windows.
+import { Palette } from "std-widgets.slint";
+import { Style } from "style.slint";
+
+export enum DayKind { work, holiday, time-off, vacation, sickness }
+
+// The day colors of the Python window, light and dark. Time off is new.
+export global DayColors {
+    out property <color> selected: #1976d2;
+    out property <color> hover: #90caf9;
+    out property <color> warning: Style.dark ? #ff8a80 : #d32f2f;
+    out property <color> total: Style.accent;
+    out property <color> overtime: #f57c00;
+
+    public pure function fill(kind: DayKind) -> color {
+        if kind == DayKind.vacation {
+            return Style.dark ? #388e3c : #81c784;
+        }
+        if kind == DayKind.sickness {
+            return Style.dark ? #c62828 : #ef9a9a;
+        }
+        if kind == DayKind.holiday {
+            return Style.dark ? #1565c0 : #64b5f6;
+        }
+        if kind == DayKind.time-off {
+            return Style.dark ? #7b1fa2 : #ce93d8;
+        }
+        return transparent;
+    }
+
+    public pure function chip(kind: DayKind) -> color {
+        if kind == DayKind.vacation {
+            return Style.dark ? #1b5e20 : #81c784;
+        }
+        if kind == DayKind.sickness {
+            return Style.dark ? #b71c1c : #ef9a9a;
+        }
+        if kind == DayKind.holiday {
+            return Style.dark ? #1565c0 : #64b5f6;
+        }
+        return Style.dark ? #6a1b9a : #ce93d8;
+    }
+
+    public pure function chip-text(kind: DayKind) -> color {
+        if Style.dark {
+            return white;
+        }
+        if kind == DayKind.vacation {
+            return #1b5e20;
+        }
+        if kind == DayKind.sickness {
+            return #b71c1c;
+        }
+        if kind == DayKind.holiday {
+            return #0d47a1;
+        }
+        return #4a148c;
+    }
+}
+
+// A small flag: the day is an official holiday.
+export component Flag inherits Path {
+    width: 0.7rem;
+    height: self.width;
+    viewbox-width: 12;
+    viewbox-height: 12;
+    commands: "M 2 1 L 2 11 M 2 1.5 L 10 1.5 L 8 4 L 10 6.5 L 2 6.5 Z";
+    stroke-width: 1.2px;
+}
+
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <DayKind> kind;
+    in property <bool> flag;
+
+    background: DayColors.chip(root.kind);
+    border-radius: 4px;
+    min-width: layout.min-width;
+    height: 1.6rem;
+
+    layout := HorizontalLayout {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        spacing: 0.25rem;
+        alignment: center;
+
+        if root.flag: VerticalLayout {
+            alignment: center;
+            Flag {
+                stroke: DayColors.chip-text(root.kind);
+                fill: DayColors.chip-text(root.kind);
+            }
+        }
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            font-size: 0.85rem;
+            color: DayColors.chip-text(root.kind);
+        }
+    }
+}
+
+// One choice of a day's kind. The current one is filled with its calendar color.
+export component StatusButton inherits Rectangle {
+    in property <string> text;
+    in property <DayKind> kind;
+    in property <bool> current;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    property <bool> filled: root.current && root.kind != DayKind.work;
+
+    function press() {
+        if root.enabled && !root.current {
+            root.clicked();
+        }
+    }
+
+    height: 2.2rem;
+    min-width: label.min-width + 1.6rem;
+    border-radius: 4px;
+    border-width: root.current || focus.has-focus ? 2px : 1px;
+    border-color: root.current || focus.has-focus ? DayColors.selected : touch.has-hover && root.enabled ? DayColors.hover : Palette.border;
+    background: root.filled ? DayColors.chip(root.kind) : touch.has-hover && root.enabled ? Palette.alternate-background : Palette.control-background;
+    opacity: root.enabled || root.current ? 1 : 0.5;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.current;
+    accessible-action-default => { root.press(); }
+
+    label := Text {
+        text: root.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        font-weight: root.current ? 700 : 400;
+        color: root.filled ? DayColors.chip-text(root.kind) : Palette.foreground;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        // A click leaves the keys with the calendar; Tab still reaches the button.
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.press();
+                return accept;
+            }
+            reject
+        }
+
+        touch := TouchArea {
+            mouse-cursor: root.enabled && !root.current ? pointer : default;
+            clicked => { root.press(); }
+        }
+    }
+}

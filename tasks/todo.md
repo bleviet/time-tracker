@@ -56,9 +56,9 @@ and `cargo test --workspace`.
     [x] Undo is disabled when there is nothing to undo, and `history.undo_hint` goes; [x] menu, double-click and Ctrl+Z still work
   - Verify: real clicks on seed data
 
-- [ ] **Task 6: pick a kind, then click days in the report calendar** (M, depends on: none, question 3)
-  - Acceptance: [ ] the legend entries are selectable, vacation first; [ ] a click marks a day
-    with the chosen kind, a second click clears it; [ ] saved marks still load
+- [x] **Task 6: pick a kind, then click days in the report calendar** (M, depends on: none, question 3)
+  - Acceptance: [x] the legend entries are selectable, vacation first; [x] a click marks a day
+    with the chosen kind, a second click clears it; [x] saved marks still load
   - Verify: form tests in `crates/tt-app/src/reports/tests.rs`, then real clicks
 
 ### Checkpoint 3

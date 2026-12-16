@@ -16,6 +16,7 @@ use tt_app::view::TrayIcon;
 use tt_app::{accounting, backup, reports, tasks};
 use tt_core::i18n::Lang;
 use tt_core::model::{FontScale, Preferences, TaskId, TaskKind, Theme};
+use tt_core::reports::TimeOffKind;
 use tt_core::timer::{Away, TimerRules};
 use tt_store::Store;
 
@@ -221,10 +222,12 @@ fn plan(
             shell::dispatch(Msg::Confirm(false));
             shell::dispatch(Msg::Command(Command::Reports));
             // Vacation on two days, sickness on one, and the first task excluded.
-            for (day, clicks) in [(12, 1), (13, 1), (19, 2)] {
-                for _ in 0..clicks {
-                    shell::dispatch(Msg::Reports(reports::Msg::ToggleDay(day)));
-                }
+            for (day, kind) in [
+                (12, TimeOffKind::Vacation),
+                (13, TimeOffKind::Vacation),
+                (19, TimeOffKind::Sickness),
+            ] {
+                shell::dispatch(Msg::Reports(reports::Msg::ToggleDay(day, kind)));
             }
             shell::dispatch(Msg::Reports(reports::Msg::ToggleTask(0, true)));
         }));

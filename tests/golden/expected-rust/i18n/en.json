@@ -251,7 +251,7 @@
  "report.success": "Success",
  "report.template": "Template:",
  "report.time_off_days": "Time off",
- "report.time_off_hint": "Click a working day to mark it as vacation, sickness or other time off. A marked day counts as the daily target.",
+ "report.time_off_hint": "Choose a kind, then click the working days. A second click clears a day. A marked day counts as the daily target.",
  "report.time_off_not_counted": "{status} not counted",
  "report.title": "Generate Monthly Report",
  "report.type": "Report Type",

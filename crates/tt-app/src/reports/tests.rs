@@ -70,23 +70,20 @@ fn the_calendar_lays_out_weeks_from_monday() {
 }
 
 #[test]
-fn a_click_cycles_vacation_sickness_time_off_and_nothing() {
+fn a_click_marks_a_day_with_the_chosen_kind_and_a_second_click_clears_it() {
     let mut form = form(january());
     let monday = day("2027-01-04");
-    let mut seen = Vec::new();
-    for _ in 0..4 {
-        form.toggle_day(monday);
-        seen.push(form.time_off.get(&monday).copied());
+    let mut click = |kind| {
+        form.toggle_day(monday, kind);
+        form.time_off.get(&monday).copied()
+    };
+    for kind in TimeOffKind::ALL {
+        assert_eq!(click(kind), Some(kind));
+        assert_eq!(click(kind), None);
     }
-    assert_eq!(
-        seen,
-        [
-            Some(TimeOffKind::Vacation),
-            Some(TimeOffKind::Sickness),
-            Some(TimeOffKind::Other),
-            None
-        ]
-    );
+    // Another kind replaces the mark: correcting a day takes one click, not two.
+    assert_eq!(click(TimeOffKind::Vacation), Some(TimeOffKind::Vacation));
+    assert_eq!(click(TimeOffKind::Sickness), Some(TimeOffKind::Sickness));
 }
 
 #[test]

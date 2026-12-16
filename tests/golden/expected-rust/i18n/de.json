@@ -251,7 +251,7 @@
  "report.success": "Erfolg",
  "report.template": "Vorlage:",
  "report.time_off_days": "Abwesenheit",
- "report.time_off_hint": "Klicken Sie auf einen Arbeitstag, um ihn als Urlaub, Krankheit oder Freistellung zu markieren. Ein markierter Tag zählt als Tagessoll.",
+ "report.time_off_hint": "Wählen Sie eine Art und klicken Sie dann auf die Arbeitstage. Ein zweiter Klick entfernt die Markierung. Ein markierter Tag zählt als Tagessoll.",
  "report.time_off_not_counted": "{status} nicht angerechnet",
  "report.title": "Monatsbericht erstellen",
  "report.type": "Berichtstyp",

@@ -1,6 +1,7 @@
 import { Button, CheckBox, ComboBox, ScrollView, Palette } from "std-widgets.slint";
 import { Style, AppKeys } from "style.slint";
 import { Tr, SectionTitle, Hint } from "widgets.slint";
+import { DayKind, DayColors, Chip, StatusButton } from "day-kind.slint";
 
 // One day of the report month in the time-off calendar.
 export struct ReportDay {
@@ -12,8 +13,8 @@ export struct ReportDay {
     working: bool,
     // The holiday's name, or "".
     holiday: string,
-    // 0 none, 1 vacation, 2 sickness, 3 other time off.
-    mark: int,
+    // What the day is marked as, or `work`.
+    mark: DayKind,
 }
 
 // A task in the list of excluded tasks.
@@ -28,11 +29,11 @@ component DayCell inherits Rectangle {
     in property <ReportDay> day;
     callback clicked();
 
-    property <color> mark-color: day.mark == 1 ? #43a047 : day.mark == 2 ? #e53935 : day.mark == 3 ? #1e88e5 : transparent;
+    property <bool> marked: day.mark != DayKind.work;
     border-radius: 4px;
     border-width: 1px;
     border-color: touch.has-hover && day.working ? Style.accent : Palette.border;
-    background: day.mark > 0 ? mark-color : day.holiday != "" ? (Style.dark ? #5d4037 : #ffe0b2) : day.working ? Palette.control-background : Palette.alternate-background;
+    background: marked ? DayColors.chip(day.mark) : day.holiday != "" ? DayColors.chip(DayKind.holiday) : day.working ? Palette.control-background : Palette.alternate-background;
     accessible-role: button;
     accessible-label: day.holiday != "" ? day.label + " " + day.holiday : day.label;
     accessible-action-default => { root.clicked(); }
@@ -41,35 +42,14 @@ component DayCell inherits Rectangle {
         text: day.label;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: day.mark > 0 ? #ffffff : day.working ? Palette.foreground : Style.muted;
-        font-weight: day.mark > 0 ? 700 : 400;
+        color: marked ? DayColors.chip-text(day.mark) : day.holiday != "" ? DayColors.chip-text(DayKind.holiday) : day.working ? Palette.foreground : Style.muted;
+        font-weight: marked ? 700 : 400;
     }
 
     touch := TouchArea {
         enabled: day.working;
         mouse-cursor: day.working ? pointer : default;
         clicked => { root.clicked(); }
-    }
-}
-
-component Swatch inherits HorizontalLayout {
-    in property <color> color;
-    in property <string> text;
-    spacing: 0.3rem;
-
-    VerticalLayout {
-        alignment: center;
-        Rectangle {
-            width: 0.8rem;
-            height: self.width;
-            border-radius: 2px;
-            background: root.color;
-        }
-    }
-
-    Hint {
-        text: root.text;
-        vertical-alignment: center;
     }
 }
 
@@ -84,6 +64,8 @@ export component ReportWindow inherits Window {
     in property <int> excluded-count;
     // Every listed task is excluded.
     in-out property <bool> all-excluded;
+    // What a click on a day marks it as.
+    in-out property <DayKind> mark-kind: DayKind.vacation;
     in-out property <int> kind-index;
     in-out property <int> language-index;
     in property <string> status;
@@ -93,7 +75,7 @@ export component ReportWindow inherits Window {
 
     callback previous-month();
     callback next-month();
-    callback toggle-day(int);
+    callback toggle-day(int, DayKind);
     callback toggle-task(int, bool);
     callback toggle-all-tasks(bool);
     callback generate();
@@ -246,6 +228,32 @@ export component ReportWindow inherits Window {
                     Hint { text: Tr.t("report.time_off_hint"); }
 
                     HorizontalLayout {
+                        spacing: 0.4rem;
+                        alignment: start;
+
+                        StatusButton {
+                            text: Tr.t("status.vacation");
+                            kind: DayKind.vacation;
+                            current: root.mark-kind == self.kind;
+                            clicked => { root.mark-kind = self.kind; }
+                        }
+
+                        StatusButton {
+                            text: Tr.t("status.sickness");
+                            kind: DayKind.sickness;
+                            current: root.mark-kind == self.kind;
+                            clicked => { root.mark-kind = self.kind; }
+                        }
+
+                        StatusButton {
+                            text: Tr.t("status.time_off");
+                            kind: DayKind.time-off;
+                            current: root.mark-kind == self.kind;
+                            clicked => { root.mark-kind = self.kind; }
+                        }
+                    }
+
+                    HorizontalLayout {
                         for key in ["weekday.short.mon", "weekday.short.tue", "weekday.short.wed", "weekday.short.thu", "weekday.short.fri", "weekday.short.sat", "weekday.short.sun"]: Text {
                             width: root.cell;
                             text: Tr.t(key);
@@ -264,36 +272,24 @@ export component ReportWindow inherits Window {
                             width: root.cell - 4px;
                             height: root.cell * 0.75 - 4px;
                             day: day;
-                            clicked => { root.toggle-day(i); }
+                            clicked => { root.toggle-day(i, root.mark-kind); }
                         }
                     }
 
                     HorizontalLayout {
-                        spacing: 0.9rem;
+                        spacing: 0.6rem;
                         alignment: start;
 
-                        Swatch {
-                            color: #43a047;
-                            text: Tr.t("status.vacation");
-                        }
-
-                        Swatch {
-                            color: #e53935;
-                            text: Tr.t("status.sickness");
-                        }
-
-                        Swatch {
-                            color: #1e88e5;
-                            text: Tr.t("status.time_off");
-                        }
-
-                        Swatch {
-                            color: Style.dark ? #5d4037 : #ffe0b2;
+                        Chip {
                             text: Tr.t("status.holiday");
+                            kind: DayKind.holiday;
+                        }
+
+                        Hint {
+                            text: root.holidays-of;
+                            vertical-alignment: center;
                         }
                     }
-
-                    Hint { text: root.holidays-of; }
                 }
             }
 

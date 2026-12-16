@@ -26,7 +26,7 @@ use tt_store::{ReportRows, Store, prefs};
 use crate::commands::Command;
 use crate::forms::{self, Question};
 use crate::shell::{App, post};
-use crate::{ReportDay, ReportTask, ReportWindow, apply_lang, apply_look};
+use crate::{DayKind, ReportDay, ReportTask, ReportWindow, apply_lang, apply_look};
 
 /// The kinds in the order of the window's list.
 pub const KINDS: [ReportKind; 3] = [ReportKind::Matrix, ReportKind::Detailed, ReportKind::Excel];
@@ -36,8 +36,8 @@ const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 pub enum Msg {
     PreviousMonth,
     NextMonth,
-    /// A day of the calendar was clicked.
-    ToggleDay(usize),
+    /// A day of the calendar was clicked while this kind was chosen.
+    ToggleDay(usize, TimeOffKind),
     /// A task's box in the excluded list.
     ToggleTask(usize, bool),
     /// The box above the excluded list: excludes or includes every listed task.
@@ -157,12 +157,11 @@ impl ReportForm {
         }
     }
 
-    /// Marks a day vacation, then sickness, then other time off, then nothing.
-    pub fn toggle_day(&mut self, day: NaiveDate) {
-        match next_mark(self.time_off.get(&day).copied()) {
-            Some(kind) => self.time_off.insert(day, kind),
-            None => self.time_off.remove(&day),
-        };
+    /// Marks a day as `kind`, or clears it when it is marked as that already.
+    pub fn toggle_day(&mut self, day: NaiveDate, kind: TimeOffKind) {
+        if self.time_off.insert(day, kind) == Some(kind) {
+            self.time_off.remove(&day);
+        }
     }
 
     /// Excludes or includes every task named `name`.
@@ -208,16 +207,6 @@ impl ReportForm {
             })
             .collect();
         ReportOptions { excluded, time_off }
-    }
-}
-
-/// The next mark of a clicked day.
-pub fn next_mark(mark: Option<TimeOffKind>) -> Option<TimeOffKind> {
-    match mark {
-        None => Some(TimeOffKind::Vacation),
-        Some(TimeOffKind::Vacation) => Some(TimeOffKind::Sickness),
-        Some(TimeOffKind::Sickness) => Some(TimeOffKind::Other),
-        Some(TimeOffKind::Other) => None,
     }
 }
 
@@ -464,9 +453,9 @@ impl App {
                 }
                 self.load_report_month();
             }
-            Msg::ToggleDay(index) => {
+            Msg::ToggleDay(index, kind) => {
                 if let Some(day) = reports.form.period.days().nth(index) {
-                    reports.form.toggle_day(day);
+                    reports.form.toggle_day(day, kind);
                 }
                 self.show_report_days();
             }
@@ -659,10 +648,10 @@ impl App {
                 working: day.working,
                 holiday: day.holiday.unwrap_or_default().into(),
                 mark: match day.mark {
-                    None => 0,
-                    Some(TimeOffKind::Vacation) => 1,
-                    Some(TimeOffKind::Sickness) => 2,
-                    Some(TimeOffKind::Other) => 3,
+                    None => DayKind::Work,
+                    Some(TimeOffKind::Vacation) => DayKind::Vacation,
+                    Some(TimeOffKind::Sickness) => DayKind::Sickness,
+                    Some(TimeOffKind::Other) => DayKind::TimeOff,
                 },
             })
             .collect();
@@ -699,7 +688,15 @@ fn wire(window: &ReportWindow) {
     use crate::shell::Msg as AppMsg;
     window.on_previous_month(|| post(AppMsg::Reports(Msg::PreviousMonth)));
     window.on_next_month(|| post(AppMsg::Reports(Msg::NextMonth)));
-    window.on_toggle_day(|i| post(AppMsg::Reports(Msg::ToggleDay(i as usize))));
+    window.on_toggle_day(|i, kind| {
+        let kind = match kind {
+            DayKind::Vacation => TimeOffKind::Vacation,
+            DayKind::Sickness => TimeOffKind::Sickness,
+            DayKind::TimeOff => TimeOffKind::Other,
+            DayKind::Work | DayKind::Holiday => return,
+        };
+        post(AppMsg::Reports(Msg::ToggleDay(i as usize, kind)));
+    });
     window.on_toggle_task(|i, on| post(AppMsg::Reports(Msg::ToggleTask(i as usize, on))));
     window.on_toggle_all_tasks(|on| post(AppMsg::Reports(Msg::ToggleAllTasks(on))));
     window.on_generate(|| post(AppMsg::Reports(Msg::Generate)));
