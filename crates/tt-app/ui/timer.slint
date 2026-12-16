@@ -85,6 +85,8 @@ export component TimerWindow inherits Window {
     // except on Windows: there the software renderer's pixels lose their alpha, so the
     // window manager rounds them (`ui::window_attributes`).
     property <bool> transparent-corners: Platform.os != OperatingSystemType.windows;
+    // Elsewhere Slint draws the menu inside this window, which is too low to show it.
+    property <bool> native-menus: Platform.os == OperatingSystemType.windows || Platform.os == OperatingSystemType.macos;
     property <color> panel: Style.dark ? #2d2d2d : #ffffff;
     property <color> line: Style.dark ? #ffffff26 : #0000001f;
     property <color> ink: Style.dark ? #e0e0e0 : #2c3e50;
@@ -105,7 +107,7 @@ export component TimerWindow inherits Window {
     AppKeys {
         show-timer => { root.show-timer(); }
 
-        ContextMenuArea {
+        menu-area := ContextMenuArea {
             Menu {
                 for entry in root.menu: MenuItem {
                     title: entry.label;
@@ -126,6 +128,10 @@ export component TimerWindow inherits Window {
                     pointer-event(event) => {
                         if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
                             root.drag-window();
+                        }
+                        // The TouchArea keeps the click from the area around it.
+                        if event.kind == PointerEventKind.down && event.button == PointerEventButton.right && root.native-menus {
+                            menu-area.show({ x: self.mouse-x, y: self.mouse-y });
                         }
                     }
                 }

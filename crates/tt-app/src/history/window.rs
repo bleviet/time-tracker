@@ -177,7 +177,14 @@ impl History {
                 // The menu reads its ticks when it opens, so the day is selected first.
                 let out = self.handle(Msg::Select(date), env)?;
                 if let Some(ui) = &self.ui {
-                    ui.window.invoke_open_day_menu(x, y);
+                    // After this message: a native menu returns only once it closes, and the
+                    // app takes no other message until then.
+                    let window = ui.window.as_weak();
+                    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                        if let Some(window) = window.upgrade() {
+                            window.invoke_open_day_menu(x, y);
+                        }
+                    });
                 }
                 return Ok(out);
             }

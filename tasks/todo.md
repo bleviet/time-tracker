@@ -66,8 +66,8 @@ and `cargo test --workspace`.
 
 ## Found on the way
 
-- [ ] The timer window's right-click menu never opens, as its TouchArea grabs the click.
-      Opening it from the TouchArea shows it cut off by the small window (seen on Linux).
-      README.md tells users to use it.
+- [x] The timer window's right-click menu never opened, as its TouchArea grabbed the click. Fixed
+      where menus are native (Windows, macOS). Linux draws menus inside the window, which is too
+      low for one; the tray menu has the same entries.
 - [x] The arrow keys and Ctrl+Z stopped working after a click on an empty spot of the history
       window, as the outer AppKeys took the focus.
