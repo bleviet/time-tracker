@@ -69,5 +69,5 @@ and `cargo test --workspace`.
 - [ ] The timer window's right-click menu never opens, as its TouchArea grabs the click.
       Opening it from the TouchArea shows it cut off by the small window (seen on Linux).
       README.md tells users to use it.
-- [ ] Keys stop working after a click on the history window while a question is open, then on a
-      checkbox or status button. A click on a day brings them back.
+- [x] The arrow keys and Ctrl+Z stopped working after a click on an empty spot of the history
+      window, as the outer AppKeys took the focus.

@@ -370,6 +370,9 @@ export component HistoryWindow inherits Window {
     forward-focus: keys;
 
     AppKeys {
+        // Else a click on an empty spot takes the focus from `keys`, and the arrows and Ctrl+Z
+        // stop working.
+        focus-on-click: false;
         show-timer => { root.show-timer(); }
 
         keys := FocusScope {
