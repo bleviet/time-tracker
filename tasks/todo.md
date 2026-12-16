@@ -1,0 +1,63 @@
+# Tasks: set a day's status without right-click cycling
+
+Plan: `tasks/plan.md`. Tasks 4 to 6 wait for the open questions there.
+
+Every task also passes `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`
+and `cargo test --workspace`.
+
+## Phase 1: the visible choice
+
+- [ ] **Task 1: set a day to a given status in `tt_core::history`** (S, depends on: none)
+  - Acceptance:
+    - [ ] `set_day_status` sets work, vacation or sickness directly from any status, with undo
+    - [ ] Choosing the current status changes nothing and asks nothing
+    - [ ] "Work" deletes only absence entries; work entries on the day stay
+  - Verify: new tests first, in `crates/tt-core/src/history/tests.rs`: work to sickness, a day
+    with work and sickness back to work, undo. `history/day_status.json` passes unchanged.
+  - Files: `crates/tt-core/src/history/{commands,mod,tests}.rs`
+  - `cycle_day_status` stays for now and calls `set_day_status`.
+
+- [ ] **Task 2: status buttons under the date** (M, depends on: 1)
+  - Acceptance:
+    - [ ] One click sets the selected day; the calendar color and the highlight follow
+    - [ ] On weekends and holidays the buttons are disabled and the reason is shown
+    - [ ] Tab and Space reach and press the buttons; a screen reader gets name and state
+  - Verify: run the dev-hooks build with real clicks on seed data, in English and German, at
+    100, 110, 150 and 200 %. Compare the database rows after each click.
+  - Files: `crates/tt-app/ui/history.slint`, `crates/tt-app/src/history.rs`,
+    `crates/tt-app/src/history/{window,tests}.rs`, the two i18n files
+
+### Checkpoint 1
+- [ ] Vacation and sickness can be set without right-click
+- [ ] You try it and confirm the wording and position before the old way goes
+
+- [ ] **Task 3: right-click opens a menu; cycle and hint are removed** (M, depends on: 2)
+  - Acceptance:
+    - [ ] Right-click selects the day and offers the same choices as the buttons
+    - [ ] No cycle code and no `history.legend_hint` is left; the fixtures are unchanged
+    - [ ] `README.md`, `tests/golden/DEVIATIONS.md` and `docs/tutorial/script.md` describe it
+  - Verify: real right-clicks in the app; `grep -rn "cycle_day_status\|legend_hint" crates` is empty
+  - Do it in two commits, the menu first, then the removal, to keep each under five files.
+
+### Checkpoint 2
+- [ ] Whole flow on a Windows build at 110 %: set, replace work, clear, undo
+- [ ] Review before the optional tasks
+
+## Phase 2: the same rule elsewhere (needs your answers)
+
+- [ ] **Task 4: "Time off" as a fourth choice** (S, depends on: 2, question 1)
+  - Acceptance: [ ] it writes an entry on a time-off task; [ ] the day gets the time-off color; [ ] undo works
+  - Verify: a core test, then a click in the app and the report's Time Off row
+
+- [ ] **Task 5: Edit, Delete and Undo buttons by the entry table** (S, depends on: none, question 2)
+  - Acceptance: [ ] Edit and Delete act on the selected row and are disabled without one;
+    [ ] Undo is disabled when there is nothing to undo; [ ] menu, double-click and Ctrl+Z still work
+  - Verify: real clicks on seed data
+
+- [ ] **Task 6: pick a kind, then click days in the report calendar** (M, depends on: none, question 3)
+  - Acceptance: [ ] the legend entries are selectable, vacation first; [ ] a click marks a day
+    with the chosen kind, a second click clears it; [ ] saved marks still load
+  - Verify: form tests in `crates/tt-app/src/reports/tests.rs`, then real clicks
+
+### Checkpoint 3
+- [ ] All accepted tasks done, docs updated, ready to commit
