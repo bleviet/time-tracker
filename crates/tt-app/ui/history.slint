@@ -674,7 +674,7 @@ export component HistoryWindow inherits Window {
                                     height: root.row-height;
                                     background: i == root.current-row ? Palette.selection-background : Math.mod(i, 2) == 1 ? Palette.alternate-background : transparent;
 
-                                    ContextMenuArea {
+                                    row-menu := ContextMenuArea {
                                         Menu {
                                             MenuItem {
                                                 title: root.labels.edit;
@@ -690,6 +690,10 @@ export component HistoryWindow inherits Window {
                                             pointer-event(event) => {
                                                 if event.kind == PointerEventKind.down {
                                                     root.current-row = i;
+                                                    // The TouchArea keeps the click from the area around it.
+                                                    if event.button == PointerEventButton.right {
+                                                        row-menu.show({ x: self.mouse-x, y: self.mouse-y });
+                                                    }
                                                 }
                                             }
                                             double-clicked => { root.edit-entry(row.id); }
