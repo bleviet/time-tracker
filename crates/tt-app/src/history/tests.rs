@@ -648,3 +648,12 @@ fn the_panel_says_why_a_day_takes_no_absence() {
         Some("No absence needed: Easter Monday.")
     );
 }
+
+#[test]
+fn the_selected_row_follows_its_entry_and_never_moves_to_another() {
+    // Entry 7 moves down, then goes: Edit and Delete must not act on its neighbor.
+    assert_eq!(window::kept_row(Some(7), &[7, 8]), 0);
+    assert_eq!(window::kept_row(Some(7), &[5, 6, 7, 8]), 2);
+    assert_eq!(window::kept_row(Some(7), &[8]), -1);
+    assert_eq!(window::kept_row(None, &[7, 8]), -1);
+}

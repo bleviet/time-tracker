@@ -2,7 +2,7 @@
 //! the history's message boxes from the [`Model`], and turns their callbacks into [`Msg`]s.
 
 use chrono::{Datelike, NaiveDate};
-use slint::{CloseRequestResponse, ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{CloseRequestResponse, ComponentHandle, Model as _, ModelRc, SharedString, VecModel};
 use tt_core::history::{DayStatus, HistoryContext, Prompt, refuse_work_on};
 use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::model::{EntryId, Preferences};
@@ -400,14 +400,19 @@ impl History {
         let Some(panel) = panel else {
             return;
         };
-        if w.get_date_title().as_str() != panel.title {
-            w.set_current_row(-1);
-        }
         w.set_date_title(panel.title.into());
         w.set_status(kind(panel.status));
         w.set_day_off(panel.day_off.unwrap_or_default().into());
+        let id = |entry: EntryId| i32::try_from(entry.0).unwrap_or(i32::MAX);
+        let current = usize::try_from(w.get_current_row())
+            .ok()
+            .and_then(|row| w.get_rows().row_data(row))
+            .map(|row| row.id);
+        let ids: Vec<i32> = panel.rows.iter().map(|row| id(row.entry)).collect();
+        w.set_current_row(kept_row(current, &ids));
+        w.set_can_undo(model.can_undo());
         w.set_rows(rows(panel.rows.into_iter().map(|row| EntryRow {
-            id: i32::try_from(row.entry.0).unwrap_or(i32::MAX),
+            id: id(row.entry),
             task: row.task.into(),
             start: row.start.into(),
             end: row.end.into(),
@@ -624,6 +629,13 @@ fn read_form(dialog: &ManualEntryDialog) -> Form {
     }
 }
 
+/// The row of the entry `current` among `ids`, or -1 when none is selected or it is gone.
+pub(super) fn kept_row(current: Option<i32>, ids: &[i32]) -> i32 {
+    current
+        .and_then(|current| ids.iter().position(|id| *id == current))
+        .map_or(-1, |row| row as i32)
+}
+
 pub(super) fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
     let t = |key: &str| SharedString::from(tr(lang, key));
     HistoryLabels {
@@ -634,7 +646,7 @@ pub(super) fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
         sickness: t("status.sickness"),
         holiday: t("status.holiday"),
         time_off: t("status.time_off"),
-        hint: t("history.undo_hint"),
+        undo: t("action.undo"),
         work_day: t("history.work_day"),
         regulations: t("regulations.title"),
         target: t("regulations.daily_target"),

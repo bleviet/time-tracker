@@ -51,9 +51,9 @@ and `cargo test --workspace`.
   - Acceptance: [x] it writes an entry on a time-off task; [x] the day gets the time-off color; [x] undo works
   - Verify: a core test, then a click in the app and the report's Time Off row
 
-- [ ] **Task 5: Edit, Delete and Undo buttons by the entry table** (S, depends on: none, question 2)
-  - Acceptance: [ ] Edit and Delete act on the selected row and are disabled without one;
-    [ ] Undo is disabled when there is nothing to undo, and `history.undo_hint` goes; [ ] menu, double-click and Ctrl+Z still work
+- [x] **Task 5: Edit, Delete and Undo buttons by the entry table** (S, depends on: none, question 2)
+  - Acceptance: [x] Edit and Delete act on the selected row and are disabled without one;
+    [x] Undo is disabled when there is nothing to undo, and `history.undo_hint` goes; [x] menu, double-click and Ctrl+Z still work
   - Verify: real clicks on seed data
 
 - [ ] **Task 6: pick a kind, then click days in the report calendar** (M, depends on: none, question 3)

@@ -36,7 +36,7 @@ export struct HistoryLabels {
     sickness: string,
     holiday: string,
     time-off: string,
-    hint: string,
+    undo: string,
     work-day: string,
     regulations: string,
     target: string,
@@ -326,6 +326,8 @@ export component HistoryWindow inherits Window {
     in property <bool> over-limit;
     in property <string> overtime;
     in-out property <int> current-row: -1;
+    in property <bool> can-undo;
+    property <bool> has-row: root.current-row >= 0 && root.current-row < root.rows.length;
     out property <length> natural-width: 70rem;
     out property <length> natural-height: 46rem;
     property <int> hovered: -1;
@@ -564,14 +566,6 @@ export component HistoryWindow inherits Window {
                         }
                     }
 
-                    Text {
-                        text: root.labels.hint;
-                        font-size: 0.8rem;
-                        font-italic: true;
-                        color: Style.muted;
-                        wrap: word-wrap;
-                    }
-
                     Rectangle {
                         border-width: 1px;
                         border-color: Palette.border;
@@ -761,11 +755,28 @@ export component HistoryWindow inherits Window {
 
                     HorizontalLayout {
                         vertical-stretch: 0;
+                        spacing: 0.6rem;
                         Button {
                             text: "+ " + root.labels.add;
                             primary: true;
                             min-height: 2.6rem;
+                            horizontal-stretch: 1;
                             clicked => { root.add-entry(); }
+                        }
+                        Button {
+                            text: root.labels.edit;
+                            enabled: root.has-row;
+                            clicked => { root.edit-entry(root.rows[root.current-row].id); }
+                        }
+                        Button {
+                            text: root.labels.delete;
+                            enabled: root.has-row;
+                            clicked => { root.delete-entry(root.rows[root.current-row].id); }
+                        }
+                        Button {
+                            text: root.labels.undo;
+                            enabled: root.can-undo;
+                            clicked => { root.undo(); }
                         }
                     }
 
