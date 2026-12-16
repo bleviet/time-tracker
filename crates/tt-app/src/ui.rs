@@ -44,6 +44,44 @@ pub fn window_attributes(attributes: WindowAttributes) -> WindowAttributes {
     attributes
 }
 
+/// Cuts the corners of `window` to `radius` logical pixels, as soon as its native window
+/// exists. The software renderer's pixels reach the screen without alpha on macOS, where
+/// transparent corners would be black. Hiding keeps the native window, so once is enough.
+#[cfg(target_os = "macos")]
+pub fn round_corners<T: slint::ComponentHandle + 'static>(window: &T, radius: f32) {
+    use slint::winit_030::winit::raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
+
+    let weak = window.as_weak();
+    let rounding = slint::spawn_local(async move {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let Ok(native) = window.window().winit_window().await else {
+            return;
+        };
+        let Ok(handle) = native.window_handle() else {
+            return;
+        };
+        let RawWindowHandle::AppKit(handle) = handle.as_raw() else {
+            return;
+        };
+        // SAFETY: winit hands out its live NSView, `native` keeps it alive, and Slint runs
+        // this future on the main thread.
+        let view: &objc2_app_kit::NSView = unsafe { handle.ns_view.cast().as_ref() };
+        if let Some(layer) = view.layer() {
+            layer.setCornerRadius(radius.into());
+            layer.setMasksToBounds(true);
+        }
+        // The shadow follows the window's shape, which just changed.
+        if let Some(window) = view.window() {
+            window.invalidateShadow();
+        }
+    });
+    if let Err(e) = rounding {
+        eprintln!("timer window corners: {e}");
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
     BottomRight,
@@ -233,5 +271,42 @@ mod tests {
     #[test]
     fn without_monitor_information_nothing_moves() {
         assert!(reachable(timer_at(-99_999, -99_999), &[]));
+    }
+
+    /// Windows and macOS show the software renderer's pixels without their alpha, so a
+    /// transparent pixel comes out black there.
+    #[cfg(any(windows, target_os = "macos"))]
+    #[test]
+    fn the_timer_window_has_no_transparent_pixels_where_the_system_drops_alpha() {
+        use std::rc::Rc;
+
+        use slint::platform::software_renderer::{
+            MinimalSoftwareWindow, PremultipliedRgbaColor, RepaintBufferType,
+        };
+        use slint::platform::{Platform, WindowAdapter};
+        use slint::{ComponentHandle as _, PhysicalSize, PlatformError};
+
+        struct Offscreen(Rc<MinimalSoftwareWindow>);
+        impl Platform for Offscreen {
+            fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
+                Ok(self.0.clone())
+            }
+        }
+
+        let adapter = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        slint::platform::set_platform(Box::new(Offscreen(adapter.clone()))).unwrap();
+        let window = crate::TimerWindow::new().unwrap();
+        window.show().unwrap();
+        let width = window.get_bar_width() as u32;
+        let height = window.get_bar_height() as u32;
+        adapter.set_size(PhysicalSize::new(width, height));
+
+        let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
+        assert!(adapter.draw_if_needed(|renderer| {
+            renderer.render(&mut pixels, width as usize);
+        }));
+
+        let see_through = pixels.iter().filter(|p| p.alpha != 255).count();
+        assert_eq!(see_through, 0);
     }
 }

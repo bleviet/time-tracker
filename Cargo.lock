@@ -4749,6 +4749,8 @@ dependencies = [
  "embed-manifest",
  "iana-time-zone",
  "ksni",
+ "objc2-app-kit 0.3.2",
+ "objc2-quartz-core 0.3.2",
  "png",
  "pollster",
  "rfd",

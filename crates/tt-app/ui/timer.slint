@@ -81,10 +81,12 @@ export component TimerWindow inherits Window {
     }
 
     // The Python window's look: a rounded bar with a borderless task input, the timer in a
-    // capsule and flat round buttons. The corners are drawn over a transparent window,
-    // except on Windows: there the software renderer's pixels lose their alpha, so the
-    // window manager rounds them (`ui::window_attributes`).
-    property <bool> transparent-corners: Platform.os != OperatingSystemType.windows;
+    // capsule and flat round buttons. The corners are drawn over a transparent window where
+    // the software renderer's pixels keep their alpha. On Windows and macOS they lose it, so
+    // the system cuts the corners off an opaque window (`ui::window_attributes` and
+    // `ui::round_corners`).
+    property <bool> transparent-corners: Platform.os != OperatingSystemType.windows && Platform.os != OperatingSystemType.macos;
+    out property <length> corner-radius: Platform.os == OperatingSystemType.windows ? 0 : 15px;
     property <color> panel: Style.dark ? #2d2d2d : #ffffff;
     property <color> line: Style.dark ? #ffffff26 : #0000001f;
     property <color> ink: Style.dark ? #e0e0e0 : #2c3e50;
@@ -107,7 +109,7 @@ export component TimerWindow inherits Window {
 
         Rectangle {
             background: root.panel;
-            border-radius: root.transparent-corners ? 15px : 0;
+            border-radius: root.corner-radius;
             border-width: 1px;
             border-color: root.line;
             clip: true;

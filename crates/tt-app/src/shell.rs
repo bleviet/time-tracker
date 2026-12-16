@@ -227,6 +227,8 @@ impl App {
         let window = ui::tool_window(TimerWindow::new)?;
         let suggestion_model = Rc::new(VecModel::default());
         setup_timer_window(&window, lang, look, &suggestion_model);
+        #[cfg(target_os = "macos")]
+        ui::round_corners(&window, window.get_corner_radius());
         let ticker = slint::Timer::default();
         ticker.start(slint::TimerMode::Repeated, Duration::from_secs(1), || {
             dispatch(Msg::Tick)
