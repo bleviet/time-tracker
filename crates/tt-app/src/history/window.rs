@@ -37,6 +37,8 @@ pub enum Msg {
     Move(i64),
     /// A status button: the selected day becomes an absence, or a work day for `None`.
     SetStatus(Option<TimeOffKind>),
+    /// A right-click on a day, at a place in the grid.
+    DayMenu(NaiveDate, f32, f32),
     Cycle(NaiveDate),
     Add,
     Edit(EntryId),
@@ -171,6 +173,14 @@ impl History {
                     self.open_form(FormFor::Edit(id), form, lang);
                 }
                 return Ok(Out::Nothing);
+            }
+            Msg::DayMenu(date, x, y) => {
+                // The menu reads its ticks when it opens, so the day is selected first.
+                let out = self.handle(Msg::Select(date), env)?;
+                if let Some(ui) = &self.ui {
+                    ui.window.invoke_open_day_menu(x, y);
+                }
+                return Ok(out);
             }
             Msg::Rule(edit) => return Ok(Out::Prefs(edit_rules(env.prefs, edit))),
             Msg::Report => {
@@ -491,6 +501,11 @@ impl Ui {
                 DayKind::Holiday => return,
             };
             send(Msg::SetStatus(absence));
+        });
+        window.on_day_menu(|date, x, y| {
+            if let Ok(date) = date.parse() {
+                send(Msg::DayMenu(date, x, y));
+            }
         });
         window.on_cycle(|date| {
             if let Ok(date) = date.parse() {

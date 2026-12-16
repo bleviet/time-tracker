@@ -141,7 +141,8 @@ component DayCell inherits Rectangle {
     in property <bool> selected;
     out property <bool> hovered: touch.has-hover;
     callback select();
-    callback cycle();
+    // A right-click, at this position in the cell.
+    callback menu(Point);
 
     background: root.cell.in-month ? DayColors.fill(root.cell.kind) : transparent;
     border-width: 0.5px;
@@ -180,7 +181,7 @@ component DayCell inherits Rectangle {
         mouse-cursor: pointer;
         pointer-event(event) => {
             if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
-                root.cycle();
+                root.menu({ x: self.mouse-x, y: self.mouse-y });
             }
         }
         clicked => { root.select(); }
@@ -335,6 +336,8 @@ export component HistoryWindow inherits Window {
     callback select(string);
     callback move(int);
     callback set-status(DayKind);
+    // A right-click on a day, at this position in the grid: select it, then open-day-menu.
+    callback day-menu(string, length, length);
     callback cycle(string);
     callback add-entry();
     callback edit-entry(int);
@@ -348,6 +351,10 @@ export component HistoryWindow inherits Window {
     /// Generate Report: the report window on the selected month.
     callback report();
     callback show-timer();
+
+    public function open-day-menu(x: length, y: length) {
+        days.show({ x: x, y: y });
+    }
 
     public function focus-keys() {
         keys.focus();
@@ -449,23 +456,64 @@ export component HistoryWindow inherits Window {
                             color: i >= 5 ? Style.stop : Style.muted;
                         }
 
-                        for cell[i] in root.cells: DayCell {
-                            x: Math.mod(i, 7) * grid.cell-width;
-                            y: root.row-height * 0.9 + Math.floor(i / 7) * root.cell-height;
-                            width: grid.cell-width;
-                            height: root.cell-height;
-                            cell: cell;
-                            selected: i == root.selected;
-                            select => {
-                                root.select(cell.date);
-                                keys.focus();
+                        // One menu for all days, not one per cell: a right-click selects the day,
+                        // which rebuilds the cells. It sets the selected day, as the buttons do.
+                        days := ContextMenuArea {
+                            y: root.row-height * 0.9;
+                            height: root.cell-height * 6;
+
+                            Menu {
+                                MenuItem {
+                                    title: root.labels.work-day;
+                                    enabled: root.day-off == "";
+                                    checkable: true;
+                                    checked: root.status == DayKind.work;
+                                    activated => { root.set-status(DayKind.work); }
+                                }
+                                MenuItem {
+                                    title: root.labels.vacation;
+                                    enabled: root.day-off == "";
+                                    checkable: true;
+                                    checked: root.status == DayKind.vacation;
+                                    activated => { root.set-status(DayKind.vacation); }
+                                }
+                                MenuItem {
+                                    title: root.labels.sickness;
+                                    enabled: root.day-off == "";
+                                    checkable: true;
+                                    checked: root.status == DayKind.sickness;
+                                    activated => { root.set-status(DayKind.sickness); }
+                                }
+                                MenuItem {
+                                    title: root.labels.time-off;
+                                    enabled: root.day-off == "";
+                                    checkable: true;
+                                    checked: root.status == DayKind.time-off;
+                                    activated => { root.set-status(DayKind.time-off); }
+                                }
                             }
-                            cycle => { root.cycle(cell.date); }
-                            changed hovered => {
-                                if self.hovered {
-                                    root.hovered = i;
-                                } else if root.hovered == i {
-                                    root.hovered = -1;
+
+                            for cell[i] in root.cells: DayCell {
+                                x: Math.mod(i, 7) * grid.cell-width;
+                                y: Math.floor(i / 7) * root.cell-height;
+                                width: grid.cell-width;
+                                height: root.cell-height;
+                                cell: cell;
+                                selected: i == root.selected;
+                                select => {
+                                    root.select(cell.date);
+                                    keys.focus();
+                                }
+                                menu(at) => {
+                                    keys.focus();
+                                    root.day-menu(cell.date, self.x + at.x, self.y + at.y);
+                                }
+                                changed hovered => {
+                                    if self.hovered {
+                                        root.hovered = i;
+                                    } else if root.hovered == i {
+                                        root.hovered = -1;
+                                    }
                                 }
                             }
                         }
