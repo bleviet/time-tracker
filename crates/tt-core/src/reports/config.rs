@@ -32,6 +32,15 @@ impl TimeOffKind {
         }
     }
 
+    /// The kind of task this time off is booked on.
+    pub fn task_kind(self) -> TaskKind {
+        match self {
+            TimeOffKind::Sickness => TaskKind::Sickness,
+            TimeOffKind::Vacation => TaskKind::Vacation,
+            TimeOffKind::Other => TaskKind::TimeOff,
+        }
+    }
+
     pub fn status_key(self) -> &'static str {
         match self {
             TimeOffKind::Sickness => "status.sickness",

@@ -7,11 +7,11 @@ and `cargo test --workspace`.
 
 ## Phase 1: the visible choice
 
-- [ ] **Task 1: set a day to a given status in `tt_core::history`** (S, depends on: none)
+- [x] **Task 1: set a day to a given status in `tt_core::history`** (S, depends on: none)
   - Acceptance:
-    - [ ] `set_day_status` sets work, vacation or sickness directly from any status, with undo
-    - [ ] Choosing the current status changes nothing and asks nothing
-    - [ ] "Work" deletes only absence entries; work entries on the day stay
+    - [x] `set_day_status` sets work, vacation or sickness directly from any status, with undo
+    - [x] Choosing the current status changes nothing and asks nothing
+    - [x] "Work" deletes only absence entries; work entries on the day stay
   - Verify: new tests first, in `crates/tt-core/src/history/tests.rs`: work to sickness, a day
     with work and sickness back to work, undo. `history/day_status.json` passes unchanged.
   - Files: `crates/tt-core/src/history/{commands,mod,tests}.rs`

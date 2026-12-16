@@ -10,10 +10,13 @@ use crate::model::{
     ChangeSet, EntryDraft, EntryEdit, EntryId, NewTask, Task, TaskChoice, TaskId, TaskKind,
     TimeEntry, local_to_utc, names_match,
 };
+use crate::reports::TimeOffKind;
 
 /// What a history command decided.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
+    /// The data already is as asked. Show nothing.
+    Unchanged,
     /// Nothing changes. Show the reason.
     Refused(Refusal),
     /// Ask the user. On yes, run the command again with the question in `confirmed`. On no,
@@ -413,9 +416,31 @@ fn entries_within(date: NaiveDate, ctx: &HistoryContext, entries: &[TimeEntry]) 
 }
 
 /// The right-click on a calendar day: work, then vacation, then sickness, then work again.
-/// `entries` must hold every entry that touches `date`, and `tasks` every task.
+/// Arguments as for [`set_day_status`].
 pub fn cycle_day_status(
     date: NaiveDate,
+    ctx: &HistoryContext,
+    tasks: &[Task],
+    entries: &[TimeEntry],
+    confirmed: &[Question],
+) -> Outcome {
+    let parts = segments(entries, tasks, ctx.zone, ctx.now);
+    let next = match day_status(date, &parts, &ctx.rules.calendar) {
+        DayStatus::Work | DayStatus::Holiday => Some(TimeOffKind::Vacation),
+        DayStatus::Vacation => Some(TimeOffKind::Sickness),
+        DayStatus::Sickness | DayStatus::TimeOff => None,
+    };
+    set_day_status(date, next, ctx, tasks, entries, confirmed)
+}
+
+/// Makes `date` a day of `absence`, or a work day for `None`. `entries` must hold every entry
+/// that touches `date`, and `tasks` every task.
+///
+/// An absence replaces the day's entries, and asks first when work is among them. Going back
+/// to a work day deletes the absence, after asking, and keeps the work.
+pub fn set_day_status(
+    date: NaiveDate,
+    absence: Option<TimeOffKind>,
     ctx: &HistoryContext,
     tasks: &[Task],
     entries: &[TimeEntry],
@@ -428,39 +453,39 @@ pub fn cycle_day_status(
         });
     }
     let current = day_status(date, &segments(entries, tasks, ctx.zone, ctx.now), calendar);
-    let next = match current {
-        DayStatus::Work | DayStatus::Holiday => DayStatus::Vacation,
-        DayStatus::Vacation => DayStatus::Sickness,
-        DayStatus::Sickness | DayStatus::TimeOff => DayStatus::Work,
-    };
-    let within = entries_within(date, ctx, entries);
+    let next = DayStatus::from(absence);
+    if next == current {
+        return Outcome::Unchanged;
+    }
     let kinds: HashMap<TaskId, TaskKind> = tasks.iter().map(|t| (t.id, t.kind)).collect();
-    let is_work = |e: &TimeEntry| {
-        !matches!(
-            kinds.get(&e.task_id),
-            Some(TaskKind::Vacation | TaskKind::Sickness)
-        )
+    let is_absence = |e: &TimeEntry| {
+        kinds
+            .get(&e.task_id)
+            .is_some_and(|kind| TimeOffKind::of(*kind).is_some())
     };
-    let question = match next {
-        DayStatus::Work if !within.is_empty() => Some(Question::ClearStatus {
-            date,
-            status: current,
-        }),
-        DayStatus::Vacation | DayStatus::Sickness if within.iter().any(is_work) => {
+    let mut replaced = entries_within(date, ctx, entries);
+    let question = match absence {
+        None => {
+            replaced.retain(is_absence);
+            if replaced.is_empty() {
+                return Outcome::Unchanged;
+            }
+            Some(Question::ClearStatus {
+                date,
+                status: current,
+            })
+        }
+        Some(_) if !replaced.iter().all(is_absence) => {
             Some(Question::ReplaceWork { date, status: next })
         }
-        _ => None,
+        Some(_) => None,
     };
     if let Some(question) = question.filter(|q| !confirmed.contains(q)) {
         return Outcome::Ask(question);
     }
-    let kind = match next {
-        DayStatus::Vacation => Some(TaskKind::Vacation),
-        DayStatus::Sickness => Some(TaskKind::Sickness),
-        _ => None,
-    };
-    let create_entries = kind
-        .map(|kind| {
+    let create_entries = absence
+        .map(|absence| {
+            let kind = absence.task_kind();
             let task = match find_task(tasks, |t| t.kind == kind) {
                 Found::Active(id) => TaskChoice::Existing(id),
                 Found::Archived(task) => TaskChoice::Restore(task.id),
@@ -491,11 +516,11 @@ pub fn cycle_day_status(
         .collect();
     Outcome::Apply(Plan {
         changes: ChangeSet {
-            delete_entries: within.iter().map(|e| e.id).collect(),
+            delete_entries: replaced.iter().map(|e| e.id).collect(),
             create_entries,
             ..ChangeSet::default()
         },
-        undo: UndoRecord::of(date, within),
+        undo: UndoRecord::of(date, replaced),
     })
 }
 

@@ -9,7 +9,7 @@ mod view;
 
 pub use commands::{
     ManualEntry, Outcome, Plan, Prompt, PromptKind, Question, Refusal, UndoRecord,
-    cycle_day_status, delete_entry, refuse_work_on, undo,
+    cycle_day_status, delete_entry, refuse_work_on, set_day_status, undo,
 };
 pub use view::{
     DayStatus, DayView, EntryRow, HistoryContext, TaskTotal, day_status, day_views, duration_text,

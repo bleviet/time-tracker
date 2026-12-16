@@ -128,6 +128,7 @@ fn run(
         let tasks = seed.store.tasks().all().unwrap();
         let entries = entries_on(&seed.store, day, &seed.context);
         match decide(&seed.context, &entries, &tasks, &confirmed) {
+            Outcome::Unchanged => return (messages, None),
             Outcome::Refused(refusal) => {
                 messages.push(message(&refusal.prompt(seed.context.lang), &seed.context));
                 return (messages, None);

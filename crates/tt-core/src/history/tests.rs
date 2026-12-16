@@ -12,6 +12,7 @@ use crate::model::{
     local_to_utc,
 };
 use crate::regulations::WorkRules;
+use crate::reports::TimeOffKind;
 
 fn at(text: &str) -> DateTime<Utc> {
     local_to_utc(
@@ -445,4 +446,84 @@ fn prompts_read_in_german() {
             .text
             .starts_with("Dieser Tag ist ein Feiertag (Karfreitag).")
     );
+}
+
+const DAY: &str = "2026-03-12";
+
+/// A task of each kind: 1 work, 7 time off, 8 vacation, 9 sickness.
+fn one_task_per_kind() -> [Task; 4] {
+    [
+        task(1, "Dev", TaskKind::Work, false),
+        task(7, "Gleitzeit", TaskKind::TimeOff, false),
+        task(8, "Vacation", TaskKind::Vacation, false),
+        task(9, "Sickness", TaskKind::Sickness, false),
+    ]
+}
+
+fn set(entries: &[TimeEntry], absence: Option<TimeOffKind>, confirmed: &[Question]) -> Outcome {
+    set_day_status(
+        date(DAY),
+        absence,
+        &ctx(Lang::En),
+        &one_task_per_kind(),
+        entries,
+        confirmed,
+    )
+}
+
+#[test]
+fn a_free_day_takes_each_absence_in_one_step() {
+    for (kind, task) in [
+        (TimeOffKind::Vacation, 8),
+        (TimeOffKind::Sickness, 9),
+        (TimeOffKind::Other, 7),
+    ] {
+        let planned = changes(set(&[], Some(kind), &[]));
+        assert!(planned.delete_entries.is_empty());
+        assert_eq!(planned.create_entries.len(), 1);
+        let draft = &planned.create_entries[0];
+        assert_eq!(draft.task, TaskChoice::Existing(TaskId(task)));
+        assert_eq!(draft.duration_seconds, 27_000);
+    }
+}
+
+#[test]
+fn one_absence_replaces_another_without_a_question() {
+    let time_off = entry(1, 7, "2026-03-12 09:00", Some("2026-03-12 16:30"));
+    let planned = changes(set(&[time_off], Some(TimeOffKind::Sickness), &[]));
+    assert_eq!(planned.delete_entries, [EntryId(1)]);
+    assert_eq!(
+        planned.create_entries[0].task,
+        TaskChoice::Existing(TaskId(9))
+    );
+}
+
+#[test]
+fn the_status_a_day_already_has_changes_nothing() {
+    let work = entry(1, 1, "2026-03-12 08:00", Some("2026-03-12 12:00"));
+    let vacation = entry(2, 8, "2026-03-12 09:00", Some("2026-03-12 16:30"));
+    assert_eq!(set(&[], None, &[]), Outcome::Unchanged);
+    assert_eq!(set(&[work], None, &[]), Outcome::Unchanged);
+    assert_eq!(
+        set(&[vacation], Some(TimeOffKind::Vacation), &[]),
+        Outcome::Unchanged
+    );
+}
+
+#[test]
+fn clearing_an_absence_keeps_the_work_of_the_day() {
+    let work = entry(1, 1, "2026-03-12 08:00", Some("2026-03-12 12:00"));
+    let sick = entry(2, 9, "2026-03-12 12:00", Some("2026-03-12 16:30"));
+    let entries = [work, sick.clone()];
+    let question = Question::ClearStatus {
+        date: date(DAY),
+        status: DayStatus::Sickness,
+    };
+    assert_eq!(set(&entries, None, &[]), Outcome::Ask(question.clone()));
+    let Outcome::Apply(plan) = set(&entries, None, &[question]) else {
+        panic!("expected a plan");
+    };
+    assert_eq!(plan.changes.delete_entries, [EntryId(2)]);
+    assert!(plan.changes.create_entries.is_empty());
+    assert_eq!(plan.undo_record(&[]).before, [sick]);
 }

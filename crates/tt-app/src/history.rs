@@ -533,6 +533,7 @@ impl Model {
             ),
         };
         match outcome {
+            Outcome::Unchanged => Ok(Reply::Nothing),
             Outcome::Refused(refusal) => Ok(Reply::Message(refusal.prompt(ctx.lang))),
             Outcome::Ask(question) => {
                 let prompt = question.prompt(ctx.lang);

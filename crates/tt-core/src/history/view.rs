@@ -8,6 +8,7 @@ use crate::days::{DaySegment, day_bounds, segments};
 use crate::i18n::{Lang, tr};
 use crate::model::{EntryId, Task, TaskId, TaskKind, TimeEntry};
 use crate::regulations::{DayCheck, WorkRules, check_day};
+use crate::reports::TimeOffKind;
 
 /// What the history window works with besides the data: zone, clock, rules, language.
 #[derive(Clone, Copy, Debug)]
@@ -48,6 +49,18 @@ impl DayStatus {
             DayStatus::Sickness => "status.sickness",
         };
         tr(lang, key)
+    }
+}
+
+/// The status of a day of this absence, or of a work day.
+impl From<Option<TimeOffKind>> for DayStatus {
+    fn from(absence: Option<TimeOffKind>) -> DayStatus {
+        match absence {
+            None => DayStatus::Work,
+            Some(TimeOffKind::Vacation) => DayStatus::Vacation,
+            Some(TimeOffKind::Sickness) => DayStatus::Sickness,
+            Some(TimeOffKind::Other) => DayStatus::TimeOff,
+        }
     }
 }
 
