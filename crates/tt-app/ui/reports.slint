@@ -100,7 +100,7 @@ export component ReportWindow inherits Window {
     icon: @image-url("../assets/icon-64.png");
     default-font-size: Style.font-size;
     background: Palette.background;
-    width: 7 * root.cell + 3rem;
+    width: content.min-width;
 
     AppKeys {
         show-timer => { root.show-timer(); }
@@ -109,134 +109,152 @@ export component ReportWindow inherits Window {
             padding: 1.2rem;
             spacing: 0.6rem;
 
-            SectionTitle { text: Tr.t("report.period"); }
-
+            // Side by side, so the window fits the height of a laptop screen.
             HorizontalLayout {
-                spacing: 0.5rem;
-
-                Button {
-                    text: "<";
-                    accessible-label: Tr.t("report.previous_month");
-                    clicked => { root.previous-month(); }
-                }
-
-                Text {
-                    text: root.period-label;
-                    horizontal-stretch: 1;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                    font-size: 1.15rem;
-                    font-weight: 700;
-                    color: Palette.foreground;
-                }
-
-                Button {
-                    text: ">";
-                    accessible-label: Tr.t("report.next_month");
-                    clicked => { root.next-month(); }
-                }
-            }
-
-            GridLayout {
-                spacing: 0.5rem;
-
-                Row {
-                    Text {
-                        text: Tr.t("report.type");
-                        vertical-alignment: center;
-                        color: Palette.foreground;
-                    }
-
-                    ComboBox {
-                        model: [Tr.t("report.kind_matrix"), Tr.t("report.kind_detailed"), Tr.t("report.kind_excel")];
-                        current-index <=> root.kind-index;
-                    }
-                }
-
-                Row {
-                    Text {
-                        text: Tr.t("settings.language");
-                        vertical-alignment: center;
-                        color: Palette.foreground;
-                    }
-
-                    ComboBox {
-                        model: [Tr.t("settings.language_en"), Tr.t("settings.language_de")];
-                        current-index <=> root.language-index;
-                    }
-                }
-            }
-
-            // The Excel totals are formulas; say what a correction in the file does not do.
-            if root.kind-index == 2: Hint { text: Tr.t("report.excel_note"); }
-
-            SectionTitle { text: Tr.t("report.time_off_days"); }
-
-            Hint { text: Tr.t("report.time_off_hint"); }
-
-            HorizontalLayout {
-                for key in ["weekday.short.mon", "weekday.short.tue", "weekday.short.wed", "weekday.short.thu", "weekday.short.fri", "weekday.short.sat", "weekday.short.sun"]: Text {
-                    width: root.cell;
-                    text: Tr.t(key);
-                    horizontal-alignment: center;
-                    color: Style.muted;
-                    font-size: 0.85rem;
-                }
-            }
-
-            Rectangle {
-                height: 6 * root.cell * 0.75;
-
-                for day[i] in root.days: DayCell {
-                    x: day.column * root.cell + 2px;
-                    y: day.row * root.cell * 0.75 + 2px;
-                    width: root.cell - 4px;
-                    height: root.cell * 0.75 - 4px;
-                    day: day;
-                    clicked => { root.toggle-day(i); }
-                }
-            }
-
-            HorizontalLayout {
-                spacing: 0.9rem;
-                alignment: start;
-
-                Swatch {
-                    color: #43a047;
-                    text: Tr.t("status.vacation");
-                }
-
-                Swatch {
-                    color: #e53935;
-                    text: Tr.t("status.sickness");
-                }
-
-                Swatch {
-                    color: #1e88e5;
-                    text: Tr.t("status.time_off");
-                }
-
-                Swatch {
-                    color: Style.dark ? #5d4037 : #ffe0b2;
-                    text: Tr.t("status.holiday");
-                }
-            }
-
-            Hint { text: root.holidays-of; }
-
-            SectionTitle { text: Tr.t("report.excluded_tasks"); }
-
-            Hint { text: Tr.t("report.excluded_hint"); }
-
-            ScrollView {
-                height: 8rem;
+                spacing: 1.8rem;
 
                 VerticalLayout {
-                    for task[i] in root.tasks: CheckBox {
-                        text: task.name;
-                        checked: task.excluded;
-                        toggled => { root.toggle-task(i, self.checked); }
+                    // The combo boxes' minimum width does not follow the font scale.
+                    width: max(22rem, fields.min-width);
+                    spacing: 0.6rem;
+
+                    SectionTitle { text: Tr.t("report.period"); }
+
+                    HorizontalLayout {
+                        spacing: 0.5rem;
+
+                        Button {
+                            text: "<";
+                            accessible-label: Tr.t("report.previous_month");
+                            clicked => { root.previous-month(); }
+                        }
+
+                        Text {
+                            text: root.period-label;
+                            horizontal-stretch: 1;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            font-size: 1.15rem;
+                            font-weight: 700;
+                            color: Palette.foreground;
+                        }
+
+                        Button {
+                            text: ">";
+                            accessible-label: Tr.t("report.next_month");
+                            clicked => { root.next-month(); }
+                        }
                     }
+
+                    fields := GridLayout {
+                        spacing: 0.5rem;
+
+                        Row {
+                            Text {
+                                text: Tr.t("report.type");
+                                vertical-alignment: center;
+                                color: Palette.foreground;
+                            }
+
+                            ComboBox {
+                                model: [Tr.t("report.kind_matrix"), Tr.t("report.kind_detailed"), Tr.t("report.kind_excel")];
+                                current-index <=> root.kind-index;
+                            }
+                        }
+
+                        Row {
+                            Text {
+                                text: Tr.t("settings.language");
+                                vertical-alignment: center;
+                                color: Palette.foreground;
+                            }
+
+                            ComboBox {
+                                model: [Tr.t("settings.language_en"), Tr.t("settings.language_de")];
+                                current-index <=> root.language-index;
+                            }
+                        }
+                    }
+
+                    // The Excel totals are formulas; say what a correction in the file does not do.
+                    if root.kind-index == 2: Hint { text: Tr.t("report.excel_note"); }
+
+                    SectionTitle { text: Tr.t("report.excluded_tasks"); }
+
+                    Hint { text: Tr.t("report.excluded_hint"); }
+
+                    ScrollView {
+                        min-height: 8rem;
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            for task[i] in root.tasks: CheckBox {
+                                text: task.name;
+                                checked: task.excluded;
+                                toggled => { root.toggle-task(i, self.checked); }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    width: 7 * root.cell;
+                    spacing: 0.6rem;
+                    alignment: start;
+
+                    SectionTitle { text: Tr.t("report.time_off_days"); }
+
+                    Hint { text: Tr.t("report.time_off_hint"); }
+
+                    HorizontalLayout {
+                        for key in ["weekday.short.mon", "weekday.short.tue", "weekday.short.wed", "weekday.short.thu", "weekday.short.fri", "weekday.short.sat", "weekday.short.sun"]: Text {
+                            width: root.cell;
+                            text: Tr.t(key);
+                            horizontal-alignment: center;
+                            color: Style.muted;
+                            font-size: 0.85rem;
+                        }
+                    }
+
+                    Rectangle {
+                        height: 6 * root.cell * 0.75;
+
+                        for day[i] in root.days: DayCell {
+                            x: day.column * root.cell + 2px;
+                            y: day.row * root.cell * 0.75 + 2px;
+                            width: root.cell - 4px;
+                            height: root.cell * 0.75 - 4px;
+                            day: day;
+                            clicked => { root.toggle-day(i); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 0.9rem;
+                        alignment: start;
+
+                        Swatch {
+                            color: #43a047;
+                            text: Tr.t("status.vacation");
+                        }
+
+                        Swatch {
+                            color: #e53935;
+                            text: Tr.t("status.sickness");
+                        }
+
+                        Swatch {
+                            color: #1e88e5;
+                            text: Tr.t("status.time_off");
+                        }
+
+                        Swatch {
+                            color: Style.dark ? #5d4037 : #ffe0b2;
+                            text: Tr.t("status.holiday");
+                        }
+                    }
+
+                    Hint { text: root.holidays-of; }
                 }
             }
 
