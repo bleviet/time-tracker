@@ -11,7 +11,7 @@ mod check;
 mod compare;
 mod db;
 mod fixture;
-mod history;
+pub mod history;
 mod i18n;
 mod regulations;
 mod reports;

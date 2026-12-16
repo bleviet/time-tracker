@@ -1,4 +1,4 @@
-//! `history/`: the manual entry dialog and the day status cycle with undo, run as the Rust
+//! `history/`: the manual entry dialog and the day status steps with undo, run as the Rust
 //! commands on a copy of the seed database, answering prompts as each fixture case says.
 
 use std::path::Path;
@@ -8,9 +8,11 @@ use rusqlite::{Connection, OpenFlags};
 use serde_json::{Value, json};
 use tt_core::days::{day_bounds, segments};
 use tt_core::history::{
-    HistoryContext, ManualEntry, Outcome, Prompt, UndoRecord, cycle_day_status, day_status, undo,
+    DayStatus, HistoryContext, ManualEntry, Outcome, Prompt, UndoRecord, day_status,
+    set_day_status, undo,
 };
 use tt_core::model::TimeEntry;
+use tt_core::reports::TimeOffKind;
 use tt_store::Store;
 
 use crate::Check;
@@ -63,6 +65,16 @@ fn manual_entries(check: &mut Check) {
     check.value(rel, &Value::Array(results));
 }
 
+/// What the Python window's right-click made of a day: work, then vacation, then sickness,
+/// then work again. The fixtures recorded those steps; the app sets a status directly.
+pub fn next_absence(status: DayStatus) -> Option<TimeOffKind> {
+    match status {
+        DayStatus::Work | DayStatus::Holiday => Some(TimeOffKind::Vacation),
+        DayStatus::Vacation => Some(TimeOffKind::Sickness),
+        DayStatus::Sickness | DayStatus::TimeOff => None,
+    }
+}
+
 fn day_status_steps(check: &mut Check) {
     let rel = "history/day_status.json";
     let scratch = Scratch::new("history-status");
@@ -79,7 +91,9 @@ fn day_status_steps(check: &mut Check) {
                     let answer = step["answer"].as_str() != Some("no");
                     let (messages, undo) =
                         run(&mut seed, day, answer, |ctx, entries, tasks, confirmed| {
-                            cycle_day_status(day, ctx, tasks, entries, confirmed)
+                            let parts = segments(entries, tasks, ctx.zone, ctx.now);
+                            let next = next_absence(day_status(day, &parts, &ctx.rules.calendar));
+                            set_day_status(day, next, ctx, tasks, entries, confirmed)
                         });
                     undo_stack.extend(undo);
                     (messages, day)

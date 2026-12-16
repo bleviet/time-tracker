@@ -14,6 +14,7 @@ use tt_core::model::{EntryId, NewTask, Preferences, TaskId, local_to_utc};
 use tt_core::reports::TimeOffKind;
 use tt_core::timer::{Event, TimerRules};
 use tt_golden::Golden;
+use tt_golden::history::next_absence;
 use tt_store::{LEGACY_ZONE, Store, prefs};
 
 use super::*;
@@ -212,8 +213,10 @@ fn day_status_steps_ask_write_and_color_what_the_history_fixture_says() {
             "cycle" => {
                 let day = date(step["date"].as_str().unwrap());
                 let yes = step["answer"].as_str() != Some("no");
+                model.select(day, &seed.store, &seed.ctx).unwrap();
+                let next = next_absence(model.selected_view().unwrap().status);
                 let reply = model
-                    .change(Change::Cycle(day), &mut seed.store, &seed.ctx)
+                    .change(Change::SetStatus(day, next), &mut seed.store, &seed.ctx)
                     .unwrap();
                 (settle(&mut model, &mut seed, reply, yes).0, day)
             }
@@ -418,7 +421,7 @@ fn while_a_question_waits_other_changes_and_undo_wait_too() {
     assert!(model.can_undo());
     let asked = model
         .change(
-            Change::Cycle(date("2026-03-12")),
+            Change::SetStatus(date("2026-03-12"), Some(TimeOffKind::Vacation)),
             &mut seed.store,
             &seed.ctx,
         )
@@ -429,7 +432,7 @@ fn while_a_question_waits_other_changes_and_undo_wait_too() {
     assert_eq!(
         model
             .change(
-                Change::Cycle(date("2026-03-13")),
+                Change::SetStatus(date("2026-03-13"), Some(TimeOffKind::Vacation)),
                 &mut seed.store,
                 &seed.ctx
             )

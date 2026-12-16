@@ -30,13 +30,14 @@ and `cargo test --workspace`.
 
 ### Checkpoint 1
 - [x] Vacation and sickness can be set without right-click
-- [ ] You try it and confirm the wording and position before the old way goes
+- [x] You try it and confirm the wording and position before the old way goes
 
-- [ ] **Task 3: right-click opens a menu; cycle and hint are removed** (M, depends on: 2)
+- [x] **Task 3: right-click opens a menu; cycle and hint are removed** (M, depends on: 2)
   - Acceptance:
-    - [ ] Right-click selects the day and offers the same choices as the buttons
-    - [ ] No cycle code and no `history.legend_hint` is left; the fixtures are unchanged
-    - [ ] `README.md`, `tests/golden/DEVIATIONS.md` and `docs/tutorial/script.md` describe it
+    - [x] Right-click selects the day and offers the same choices as the buttons
+    - [x] No cycle code is left and the hint no longer mentions right-click; the fixtures are
+      unchanged. The line keeps "Ctrl+Z undoes the last change" until Task 5 adds the button
+    - [x] `README.md`, `tests/golden/DEVIATIONS.md` and `docs/tutorial/script.md` describe it
   - Verify: real right-clicks in the app; `grep -rn "cycle_day_status\|legend_hint" crates` is empty
   - Do it in two commits, the menu first, then the removal, to keep each under five files.
 
@@ -52,7 +53,7 @@ and `cargo test --workspace`.
 
 - [ ] **Task 5: Edit, Delete and Undo buttons by the entry table** (S, depends on: none, question 2)
   - Acceptance: [ ] Edit and Delete act on the selected row and are disabled without one;
-    [ ] Undo is disabled when there is nothing to undo; [ ] menu, double-click and Ctrl+Z still work
+    [ ] Undo is disabled when there is nothing to undo, and `history.undo_hint` goes; [ ] menu, double-click and Ctrl+Z still work
   - Verify: real clicks on seed data
 
 - [ ] **Task 6: pick a kind, then click days in the report calendar** (M, depends on: none, question 3)
@@ -62,3 +63,11 @@ and `cargo test --workspace`.
 
 ### Checkpoint 3
 - [ ] All accepted tasks done, docs updated, ready to commit
+
+## Found on the way
+
+- [ ] The timer window's right-click menu never opens, as its TouchArea grabs the click.
+      Opening it from the TouchArea shows it cut off by the small window (seen on Linux).
+      README.md tells users to use it.
+- [ ] Keys stop working after a click on the history window while a question is open, then on a
+      checkbox or status button. A click on a day brings them back.

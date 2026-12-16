@@ -129,7 +129,7 @@ fn an_archived_name_offers_restore_and_an_active_namesake_wins() {
 }
 
 #[test]
-fn the_cycle_leaves_entries_that_cross_midnight() {
+fn an_absence_leaves_entries_that_cross_midnight() {
     let tasks = [
         task(1, "Dev", TaskKind::Work, false),
         task(8, "Vacation", TaskKind::Vacation, false),
@@ -142,10 +142,18 @@ fn the_cycle_leaves_entries_that_cross_midnight() {
         date: date("2026-03-06"),
         status: DayStatus::Vacation,
     };
-    let outcome = cycle_day_status(date("2026-03-06"), &ctx(Lang::En), &tasks, &entries, &[]);
-    assert_eq!(outcome, Outcome::Ask(question.clone()));
-    let Outcome::Apply(plan) = cycle_day_status(
+    let outcome = set_day_status(
         date("2026-03-06"),
+        Some(TimeOffKind::Vacation),
+        &ctx(Lang::En),
+        &tasks,
+        &entries,
+        &[],
+    );
+    assert_eq!(outcome, Outcome::Ask(question.clone()));
+    let Outcome::Apply(plan) = set_day_status(
+        date("2026-03-06"),
+        Some(TimeOffKind::Vacation),
         &ctx(Lang::En),
         &tasks,
         &entries,
@@ -169,7 +177,14 @@ fn going_to_sickness_asks_before_it_deletes_work() {
         entry(23, 1, "2026-03-09 17:30", Some("2026-03-09 18:00")),
     ];
     assert_eq!(
-        cycle_day_status(date("2026-03-09"), &ctx(Lang::En), &tasks, &entries, &[]),
+        set_day_status(
+            date("2026-03-09"),
+            Some(TimeOffKind::Sickness),
+            &ctx(Lang::En),
+            &tasks,
+            &entries,
+            &[]
+        ),
         Outcome::Ask(Question::ReplaceWork {
             date: date("2026-03-09"),
             status: DayStatus::Sickness
@@ -178,10 +193,11 @@ fn going_to_sickness_asks_before_it_deletes_work() {
 }
 
 #[test]
-fn the_cycle_restores_an_archived_vacation_task_or_creates_one_in_the_language() {
+fn an_absence_restores_an_archived_task_or_creates_one_in_the_language() {
     let archived = [task(8, "Urlaub", TaskKind::Vacation, true)];
-    let planned = changes(cycle_day_status(
+    let planned = changes(set_day_status(
         date("2026-03-12"),
+        Some(TimeOffKind::Vacation),
         &ctx(Lang::En),
         &archived,
         &[],
@@ -192,8 +208,9 @@ fn the_cycle_restores_an_archived_vacation_task_or_creates_one_in_the_language()
         TaskChoice::Restore(TaskId(8))
     );
 
-    let planned = changes(cycle_day_status(
+    let planned = changes(set_day_status(
         date("2026-03-12"),
+        Some(TimeOffKind::Vacation),
         &ctx(Lang::De),
         &[],
         &[],
@@ -225,8 +242,9 @@ fn undo_deletes_what_the_change_created_and_puts_back_what_it_removed() {
         date: date("2026-03-12"),
         status: DayStatus::Vacation,
     };
-    let Outcome::Apply(plan) = cycle_day_status(
+    let Outcome::Apply(plan) = set_day_status(
         date("2026-03-12"),
+        Some(TimeOffKind::Vacation),
         &ctx(Lang::En),
         &tasks,
         std::slice::from_ref(&work),
@@ -377,7 +395,7 @@ fn a_new_entry_undoes_by_deleting_it() {
 }
 
 #[test]
-fn time_off_is_its_own_status_and_clears_on_the_next_click() {
+fn time_off_is_its_own_status_and_clears_after_a_question() {
     let tasks = [task(3, "Gleitzeit", TaskKind::TimeOff, false)];
     let entries = [entry(1, 3, "2026-03-12 09:00", Some("2026-03-12 16:30"))];
     let views = day_views(
@@ -389,7 +407,14 @@ fn time_off_is_its_own_status_and_clears_on_the_next_click() {
     );
     assert_eq!(views[0].status, DayStatus::TimeOff);
     assert_eq!(
-        cycle_day_status(date("2026-03-12"), &ctx(Lang::En), &tasks, &entries, &[]),
+        set_day_status(
+            date("2026-03-12"),
+            None,
+            &ctx(Lang::En),
+            &tasks,
+            &entries,
+            &[]
+        ),
         Outcome::Ask(Question::ClearStatus {
             date: date("2026-03-12"),
             status: DayStatus::TimeOff

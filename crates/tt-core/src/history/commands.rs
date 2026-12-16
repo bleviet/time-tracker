@@ -415,24 +415,6 @@ fn entries_within(date: NaiveDate, ctx: &HistoryContext, entries: &[TimeEntry]) 
         .collect()
 }
 
-/// The right-click on a calendar day: work, then vacation, then sickness, then work again.
-/// Arguments as for [`set_day_status`].
-pub fn cycle_day_status(
-    date: NaiveDate,
-    ctx: &HistoryContext,
-    tasks: &[Task],
-    entries: &[TimeEntry],
-    confirmed: &[Question],
-) -> Outcome {
-    let parts = segments(entries, tasks, ctx.zone, ctx.now);
-    let next = match day_status(date, &parts, &ctx.rules.calendar) {
-        DayStatus::Work | DayStatus::Holiday => Some(TimeOffKind::Vacation),
-        DayStatus::Vacation => Some(TimeOffKind::Sickness),
-        DayStatus::Sickness | DayStatus::TimeOff => None,
-    };
-    set_day_status(date, next, ctx, tasks, entries, confirmed)
-}
-
 /// Makes `date` a day of `absence`, or a work day for `None`. `entries` must hold every entry
 /// that touches `date`, and `tasks` every task.
 ///

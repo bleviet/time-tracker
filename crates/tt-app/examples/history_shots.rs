@@ -1,7 +1,7 @@
 //! Renders the history window and its dialogs to PNG with Slint's software renderer, in
 //! English and German, light and dark, by driving the real app on a scratch copy of a
 //! database: March 2026 on a plain day, a day with regulation warnings, the manual entry
-//! dialog, the question of the day status cycle, and the report window that Generate Report
+//! dialog, the question before a status replaces work, and the report window that Generate Report
 //! opens on the selected month.
 //!
 //! cargo run -p tt-app --example history_shots -- <out-dir> <seed.sqlite> <user_prefs.json> [font-scale]
@@ -16,6 +16,7 @@ use tt_app::history;
 use tt_app::shell::{self, App, Clock, Msg, Setup};
 use tt_core::i18n::Lang;
 use tt_core::model::{FontScale, Theme};
+use tt_core::reports::TimeOffKind;
 use tt_core::timer::TimerRules;
 use tt_store::{Store, prefs};
 
@@ -145,8 +146,11 @@ fn plan(
     steps.push(history(history::Msg::Add));
     steps.push(shot("entry", "history-entry"));
     steps.push(history(history::Msg::CloseForm));
-    steps.push(history(history::Msg::Cycle(day("2026-03-12"))));
-    steps.push(shot("history-question", "history-cycle"));
+    steps.push(history(history::Msg::Select(day("2026-03-12"))));
+    steps.push(history(history::Msg::SetStatus(Some(
+        TimeOffKind::Vacation,
+    ))));
+    steps.push(shot("history-question", "history-status"));
     steps.push(history(history::Msg::Answer(false)));
     steps.push(history(history::Msg::Report));
     steps.push(shot("reports", "history-report"));

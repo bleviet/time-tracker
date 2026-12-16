@@ -39,7 +39,6 @@ pub enum Msg {
     SetStatus(Option<TimeOffKind>),
     /// A right-click on a day, at a place in the grid.
     DayMenu(NaiveDate, f32, f32),
-    Cycle(NaiveDate),
     Add,
     Edit(EntryId),
     Delete(EntryId),
@@ -229,7 +228,6 @@ impl History {
             | Msg::Select(_)
             | Msg::Move(_)
             | Msg::SetStatus(_)
-            | Msg::Cycle(_)
             | Msg::Delete(_)
             | Msg::Undo
             | Msg::Resume => {
@@ -254,7 +252,6 @@ impl History {
                     Msg::SetStatus(absence) => {
                         model.change(Change::SetStatus(model.selected(), absence), store, ctx)?
                     }
-                    Msg::Cycle(date) => model.change(Change::Cycle(date), store, ctx)?,
                     Msg::Delete(id) => model.change(Change::Delete(id), store, ctx)?,
                     Msg::Undo => model.undo(store, ctx)?,
                     _ => model.resume(store, ctx)?,
@@ -507,11 +504,6 @@ impl Ui {
                 send(Msg::DayMenu(date, x, y));
             }
         });
-        window.on_cycle(|date| {
-            if let Ok(date) = date.parse() {
-                send(Msg::Cycle(date));
-            }
-        });
         window.on_add_entry(|| send(Msg::Add));
         window.on_edit_entry(|id| send(Msg::Edit(EntryId(i64::from(id)))));
         window.on_delete_entry(|id| send(Msg::Delete(EntryId(i64::from(id)))));
@@ -635,7 +627,7 @@ pub(super) fn labels(lang: Lang, prefs: &Preferences) -> HistoryLabels {
         sickness: t("status.sickness"),
         holiday: t("status.holiday"),
         time_off: t("status.time_off"),
-        hint: t("history.legend_hint"),
+        hint: t("history.undo_hint"),
         work_day: t("history.work_day"),
         regulations: t("regulations.title"),
         target: t("regulations.daily_target"),
@@ -695,6 +687,7 @@ pub mod dev {
     use slint::ComponentHandle as _;
     use slint::winit_030::{EventResult, WinitWindowAccessor as _, winit};
     use tt_core::model::EntryId;
+    use tt_core::reports::TimeOffKind;
 
     use super::{History, HistoryWindow, Msg};
     use crate::shell::{self, App};
@@ -772,7 +765,7 @@ pub mod dev {
     /// | `history close` | closes the window (it hides, as the close button does) |
     /// | `history month <n>` | the month arrows, `n` months on; prints `MEASURE history_month_ms` |
     /// | `history select <date>` | a click on the day |
-    /// | `history cycle <date>` | a right-click on the day |
+    /// | `history set <work\|vacation\|sickness\|time_off>` | the status button, for the selected day |
     /// | `history add <date>\|<start>\|<end>\|<task>\|<notes>` | Add, the fields typed, OK |
     /// | `history edit <id>\|<date>\|<start>\|<end>\|<task>\|<notes>` | Edit on the entry's row, the fields typed, OK |
     /// | `history delete <id>` | Delete on the entry's row |
@@ -804,9 +797,15 @@ pub mod dev {
                 }
                 Err(_) => eprintln!("dev: bad month count in {line:?}"),
             },
-            "select" | "cycle" => match rest.parse() {
-                Ok(date) if verb == "select" => send(app, Msg::Select(date)),
-                Ok(date) => send(app, Msg::Cycle(date)),
+            "set" => match rest {
+                "work" => send(app, Msg::SetStatus(None)),
+                "vacation" => send(app, Msg::SetStatus(Some(TimeOffKind::Vacation))),
+                "sickness" => send(app, Msg::SetStatus(Some(TimeOffKind::Sickness))),
+                "time_off" => send(app, Msg::SetStatus(Some(TimeOffKind::Other))),
+                _ => eprintln!("dev: bad status in {line:?}"),
+            },
+            "select" => match rest.parse() {
+                Ok(date) => send(app, Msg::Select(date)),
                 Err(_) => eprintln!("dev: bad date in {line:?}"),
             },
             "add" => {

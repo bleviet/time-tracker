@@ -1,6 +1,6 @@
 //! The history window: a month calendar colored by day status, the selected day's entries
 //! and summary, the regulation warnings, and the changes the user makes there (manual entry,
-//! edit, delete, day status cycle, undo).
+//! edit, delete, day status, undo).
 //!
 //! [`Model`] is the window's state without Slint: the month on screen, the selected day, the
 //! month's day views, the undo stack, and the change that waits for an answer. Every change
@@ -20,8 +20,8 @@ use tt_core::calendar::is_weekend;
 use tt_core::days::day_bounds;
 use tt_core::history::{
     DayStatus, DayView, HistoryContext, ManualEntry, Outcome, Prompt, PromptKind, Question,
-    UndoRecord, cycle_day_status, day_views, delete_entry, duration_text, fetch_range, month_range,
-    overtime_text, set_day_status, undo,
+    UndoRecord, day_views, delete_entry, duration_text, fetch_range, month_range, overtime_text,
+    set_day_status, undo,
 };
 use tt_core::i18n::{Lang, tr, tr_args};
 use tt_core::model::{EntryId, Preferences, Task, TimeEntry};
@@ -309,7 +309,6 @@ pub enum Change {
     Delete(EntryId),
     /// An absence on the day, or a work day for `None`.
     SetStatus(NaiveDate, Option<TimeOffKind>),
-    Cycle(NaiveDate),
 }
 
 impl Change {
@@ -543,10 +542,6 @@ impl Model {
                 set_day_status(*date, *absence, ctx, &tasks, &on(*date)?, confirmed),
                 None,
             ),
-            Change::Cycle(date) => (
-                cycle_day_status(*date, ctx, &tasks, &on(*date)?, confirmed),
-                None,
-            ),
         };
         match outcome {
             Outcome::Unchanged => Ok(Reply::Nothing),
@@ -569,7 +564,7 @@ impl Model {
                 self.undo.push(plan.undo_record(&created));
                 let shown = match &pending.change {
                     Change::Add(form) | Change::Edit(_, form) => form.date,
-                    Change::Delete(_) | Change::SetStatus(..) | Change::Cycle(_) => self.selected,
+                    Change::Delete(_) | Change::SetStatus(..) => self.selected,
                 };
                 self.select(shown, store, ctx)?;
                 self.reload(store, ctx)?;
