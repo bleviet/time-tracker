@@ -20,6 +20,8 @@ export struct ReportDay {
 export struct ReportTask {
     name: string,
     excluded: bool,
+    // Its time in the month, as HH:MM, or "" for none.
+    time: string,
 }
 
 component DayCell inherits Rectangle {
@@ -79,6 +81,9 @@ export component ReportWindow inherits Window {
     in property <string> holidays-of;
     in property <[ReportDay]> days;
     in property <[ReportTask]> tasks;
+    in property <int> excluded-count;
+    // Every listed task is excluded.
+    in-out property <bool> all-excluded;
     in-out property <int> kind-index;
     in-out property <int> language-index;
     in property <string> status;
@@ -90,6 +95,7 @@ export component ReportWindow inherits Window {
     callback next-month();
     callback toggle-day(int);
     callback toggle-task(int, bool);
+    callback toggle-all-tasks(bool);
     callback generate();
     callback close-window();
     callback show-timer();
@@ -183,15 +189,48 @@ export component ReportWindow inherits Window {
 
                     Hint { text: Tr.t("report.excluded_hint"); }
 
+                    // Above the scrolling list: exclude all, then include single tasks.
+                    HorizontalLayout {
+                        CheckBox {
+                            text: Tr.t("report.excluded_all");
+                            enabled: root.tasks.length > 0;
+                            checked <=> root.all-excluded;
+                            toggled => { root.toggle-all-tasks(self.checked); }
+                        }
+
+                        Hint {
+                            text: root.excluded-count + "/" + root.tasks.length;
+                            horizontal-stretch: 1;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: Palette.border;
+                    }
+
                     ScrollView {
                         min-height: 8rem;
                         vertical-stretch: 1;
 
                         VerticalLayout {
-                            for task[i] in root.tasks: CheckBox {
-                                text: task.name;
-                                checked: task.excluded;
-                                toggled => { root.toggle-task(i, self.checked); }
+                            for task[i] in root.tasks: HorizontalLayout {
+                                // Clear of the scroll bar.
+                                padding-right: 1rem;
+
+                                CheckBox {
+                                    text: task.name;
+                                    checked: task.excluded;
+                                    horizontal-stretch: 1;
+                                    toggled => { root.toggle-task(i, self.checked); }
+                                }
+
+                                Hint {
+                                    text: task.time;
+                                    vertical-alignment: center;
+                                }
                             }
                         }
                     }

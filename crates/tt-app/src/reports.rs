@@ -5,7 +5,7 @@
 //!
 //! Generate opens the save dialog; the file is written when the dialog answers.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Datelike, Months, NaiveDate, Utc};
@@ -13,8 +13,10 @@ use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, VecModel};
 use tt_core::calendar::Calendar;
+use tt_core::days::segments;
+use tt_core::history::duration_text;
 use tt_core::i18n::{Lang, tr, tr_args};
-use tt_core::model::{Preferences, Task, TimeEntry, names_match};
+use tt_core::model::{Preferences, Task, TaskId, TimeEntry, names_match};
 use tt_core::regulations::WorkRules;
 use tt_core::reports::{
     ReportData, ReportInput, ReportKind, ReportOptions, TimeOffDays, TimeOffKind, YearMonth,
@@ -38,6 +40,8 @@ pub enum Msg {
     ToggleDay(usize),
     /// A task's box in the excluded list.
     ToggleTask(usize, bool),
+    /// The box above the excluded list: excludes or includes every listed task.
+    ToggleAllTasks(bool),
     Generate,
     /// The save dialog's answer.
     Save(Option<PathBuf>),
@@ -169,6 +173,13 @@ impl ReportForm {
         }
     }
 
+    /// Excludes or includes every task in `names`.
+    pub fn set_all_excluded(&mut self, names: &[String], excluded: bool) {
+        for name in names {
+            self.set_excluded(name, excluded);
+        }
+    }
+
     /// The tasks and days the report leaves out and adds. A month's marked days count as
     /// time off of their kind for the daily target (`work_hours_per_day`) each; the row
     /// names a task of that kind when there is one.
@@ -265,35 +276,53 @@ pub fn month_days(
         .collect()
 }
 
-/// The tasks the excluded list offers, by name: active tasks, archived tasks with time in
-/// the month (their hours count, quirk 1), and names already excluded.
+/// One row of the excluded list: every task of one name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExcludeRow {
+    pub name: String,
+    pub excluded: bool,
+    /// The time in the month, as the report counts it.
+    pub seconds: i64,
+}
+
+/// The tasks the excluded list offers: active tasks, archived tasks with time in the month
+/// (their hours count, quirk 1), and names already excluded. Those with time in the month
+/// come first, as only they change the report; each group is sorted by name.
 pub fn excludable(
+    period: YearMonth,
     tasks: &[Task],
     entries: &[TimeEntry],
     excluded: &BTreeSet<String>,
-) -> Vec<(String, bool)> {
-    let mut names: Vec<String> = Vec::new();
-    let mut add = |name: &str| {
-        if !names.iter().any(|n| names_match(n, name)) {
-            names.push(name.to_owned());
+    zone: Tz,
+    now: DateTime<Utc>,
+) -> Vec<ExcludeRow> {
+    let mut seconds: HashMap<TaskId, i64> = HashMap::new();
+    for segment in segments(entries, tasks, zone, now) {
+        if YearMonth::of(segment.date) == period {
+            *seconds.entry(segment.task_id).or_default() += segment.seconds;
         }
-    };
+    }
+    let mut rows: Vec<ExcludeRow> = Vec::new();
+    let mut add =
+        |name: &str, seconds: i64| match rows.iter_mut().find(|row| names_match(&row.name, name)) {
+            Some(row) => row.seconds += seconds,
+            None => rows.push(ExcludeRow {
+                name: name.to_owned(),
+                excluded: excluded.iter().any(|n| names_match(n, name)),
+                seconds,
+            }),
+        };
     for task in tasks {
-        if !task.is_archived() || entries.iter().any(|e| e.task_id == task.id) {
-            add(&task.name);
+        let seconds = seconds.get(&task.id).copied().unwrap_or(0);
+        if !task.is_archived() || seconds > 0 {
+            add(&task.name, seconds);
         }
     }
     for name in excluded {
-        add(name);
+        add(name, 0);
     }
-    names.sort_by_key(|n| n.to_lowercase());
-    names
-        .into_iter()
-        .map(|name| {
-            let is_excluded = excluded.iter().any(|n| names_match(n, &name));
-            (name, is_excluded)
-        })
-        .collect()
+    rows.sort_by_key(|row| (row.seconds == 0, row.name.to_lowercase()));
+    rows
 }
 
 /// `report_01_2027.xlsx`, as the Python window named reports; the detailed CSV gets its own
@@ -451,6 +480,11 @@ impl App {
                         model.set_row_data(row, task);
                     }
                 }
+                self.show_excluded_count();
+            }
+            Msg::ToggleAllTasks(excluded) => {
+                reports.form.set_all_excluded(&reports.listed, excluded);
+                self.show_report_tasks();
             }
             Msg::Generate => self.choose_report_file(),
             Msg::Save(path) => {
@@ -556,16 +590,6 @@ impl App {
             }
             Err(e) => return self.show_error(&e.to_string()),
         }
-        let listed = excludable(&reports.tasks, &reports.entries, &reports.form.excluded);
-        let rows: Vec<ReportTask> = listed
-            .iter()
-            .map(|(name, excluded)| ReportTask {
-                name: name.into(),
-                excluded: *excluded,
-            })
-            .collect();
-        reports.listed = listed.into_iter().map(|(name, _)| name).collect();
-        reports.window.set_tasks(ModelRc::new(VecModel::from(rows)));
         let state = self.prefs.german_state;
         let note = tr_args(
             self.lang,
@@ -573,7 +597,51 @@ impl App {
             &[("state", &crate::settings::state_label(state, self.lang))],
         );
         reports.window.set_holidays_of(note.into());
+        self.show_report_tasks();
         self.show_report_days();
+    }
+
+    /// Fills the excluded list. The new model also resets boxes the user clicked.
+    fn show_report_tasks(&mut self) {
+        let Some(reports) = &mut self.forms.reports else {
+            return;
+        };
+        let listed = excludable(
+            reports.form.period,
+            &reports.tasks,
+            &reports.entries,
+            &reports.form.excluded,
+            self.zone,
+            self.clock.now(),
+        );
+        let rows: Vec<ReportTask> = listed
+            .iter()
+            .map(|row| ReportTask {
+                name: row.name.as_str().into(),
+                excluded: row.excluded,
+                time: if row.seconds > 0 {
+                    duration_text(row.seconds).into()
+                } else {
+                    Default::default()
+                },
+            })
+            .collect();
+        reports.listed = listed.into_iter().map(|row| row.name).collect();
+        reports.window.set_tasks(ModelRc::new(VecModel::from(rows)));
+        self.show_excluded_count();
+    }
+
+    /// Shows how many listed tasks are excluded, and ticks the box above the list when all are.
+    fn show_excluded_count(&self) {
+        let Some(reports) = &self.forms.reports else {
+            return;
+        };
+        let tasks = reports.window.get_tasks();
+        let excluded = tasks.iter().filter(|t| t.excluded).count();
+        reports.window.set_excluded_count(excluded as i32);
+        reports
+            .window
+            .set_all_excluded(excluded > 0 && excluded == tasks.row_count());
     }
 
     fn show_report_days(&mut self) {
@@ -633,6 +701,7 @@ fn wire(window: &ReportWindow) {
     window.on_next_month(|| post(AppMsg::Reports(Msg::NextMonth)));
     window.on_toggle_day(|i| post(AppMsg::Reports(Msg::ToggleDay(i as usize))));
     window.on_toggle_task(|i, on| post(AppMsg::Reports(Msg::ToggleTask(i as usize, on))));
+    window.on_toggle_all_tasks(|on| post(AppMsg::Reports(Msg::ToggleAllTasks(on))));
     window.on_generate(|| post(AppMsg::Reports(Msg::Generate)));
     window.on_close_window(|| post(AppMsg::Reports(Msg::Close)));
     window.on_show_timer(|| post(AppMsg::Command(Command::ShowTimer)));

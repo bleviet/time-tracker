@@ -218,6 +218,7 @@
  "report.dashboard.work_distribution": "Work Distribution",
  "report.done": "Done!",
  "report.excel_note": "The totals in the Excel file are formulas: correct hours there and they update. Corrections in the file do not reach the app; change the entries in History for that.",
+ "report.excluded_all": "All tasks",
  "report.excluded_hint": "Listed in the report, left out of every total.",
  "report.excluded_tasks": "Excluded tasks",
  "report.failed": "Failed to generate report:\n{error}",

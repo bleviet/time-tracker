@@ -132,31 +132,79 @@ fn options_carry_the_marked_kind_and_exclude_by_name() {
     assert!(form.options(&tasks, &prefs).excluded.is_empty());
 }
 
-#[test]
-fn the_excluded_list_offers_active_tasks_and_archived_ones_with_time() {
-    let tasks = [
-        task(1, "dev", TaskKind::Work, false),
-        task(2, "Old", TaskKind::Work, true),
-        task(3, "Gone", TaskKind::Work, true),
-        task(4, "Dev", TaskKind::Work, true),
-    ];
-    let start = at("2027-01-05T08:00:00Z");
-    let entries = [TimeEntry {
-        id: EntryId(1),
-        task_id: TaskId(2),
+fn entry(id: i64, task: i64, start: &str, end: &str) -> TimeEntry {
+    let (start, end) = (at(start), at(end));
+    TimeEntry {
+        id: EntryId(id),
+        task_id: TaskId(task),
         start,
-        end: Some(start + TimeDelta::hours(1)),
-        duration_seconds: 3600,
+        end: Some(end),
+        duration_seconds: (end - start).num_seconds(),
         interruption: Interruption::Uninterrupted,
         notes: None,
         created_at: start,
         heartbeat_at: None,
-    }];
+    }
+}
+
+#[test]
+fn the_excluded_list_puts_tasks_with_time_in_the_month_first() {
+    let tasks = [
+        task(1, "admin", TaskKind::Work, false),
+        task(2, "Old", TaskKind::Work, true),
+        task(3, "Gone", TaskKind::Work, true),
+        task(4, "Dev", TaskKind::Work, false),
+        task(5, "DEV", TaskKind::Work, true),
+        task(6, "Before", TaskKind::Work, true),
+    ];
+    let entries = [
+        entry(1, 2, "2027-01-05T08:00:00Z", "2027-01-05T09:00:00Z"),
+        // 23:00 to 02:00 Berlin time into January: two of the three hours count.
+        entry(2, 4, "2026-12-31T22:00:00Z", "2027-01-01T01:00:00Z"),
+        entry(3, 5, "2027-01-06T08:00:00Z", "2027-01-06T08:30:00Z"),
+        // Ends at the month's first instant.
+        entry(4, 6, "2026-12-31T22:00:00Z", "2026-12-31T23:00:00Z"),
+    ];
     let excluded = BTreeSet::from(["OLD".to_owned()]);
+    let rows: Vec<(String, bool, i64)> = excludable(
+        january(),
+        &tasks,
+        &entries,
+        &excluded,
+        chrono_tz::Europe::Berlin,
+        at("2027-02-01T00:00:00Z"),
+    )
+    .into_iter()
+    .map(|row| (row.name, row.excluded, row.seconds))
+    .collect();
     assert_eq!(
-        excludable(&tasks, &entries, &excluded),
-        [("dev".to_owned(), false), ("Old".to_owned(), true)]
+        rows,
+        [
+            ("Dev".to_owned(), false, 9000),
+            ("Old".to_owned(), true, 3600),
+            ("admin".to_owned(), false, 0),
+        ]
     );
+}
+
+#[test]
+fn excluding_all_then_including_one_leaves_the_rest_excluded() {
+    let tasks = [
+        task(1, "Dev", TaskKind::Work, false),
+        task(2, "Lunch", TaskKind::Work, false),
+        task(3, "Admin", TaskKind::Work, false),
+    ];
+    let mut form = form(january());
+    form.set_excluded("LUNCH", true);
+    let names = ["Admin", "Dev", "Lunch"].map(str::to_owned);
+
+    form.set_all_excluded(&names, true);
+    form.set_excluded("Dev", false);
+    let options = form.options(&tasks, &Preferences::default());
+    assert_eq!(options.excluded, BTreeSet::from([TaskId(2), TaskId(3)]));
+
+    form.set_all_excluded(&names, false);
+    assert!(form.excluded.is_empty());
 }
 
 #[test]
